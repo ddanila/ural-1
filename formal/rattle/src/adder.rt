@@ -1,0 +1,52 @@
+#![dialect(Rattle)]
+
+#[total]
+pub fn fold(n: u64) -> u64
+    ensures { result ≡ specs.fold n }
+{
+    n % 8796093022208 + n / 8796093022208
+}
+
+#[total]
+pub fn encode(m: u64, neg: bool) -> u64
+    ensures { result ≡ specs.encode m neg }
+{
+    let v = m % 4398046511104;
+    if neg { 8796093022207 - v } else { v }
+}
+
+#[total]
+pub fn magnitude(a: u64) -> u64
+    ensures { result ≡ specs.magnitude a }
+{
+    if a >= 4398046511104 { 8796093022207u64.saturating_sub(a) } else { a }
+}
+
+#[total]
+pub fn overflow(a: u64) -> bool
+    ensures { result ≡ specs.overflow a }
+{
+    a >= 2199023255552 && a < 6597069766656
+}
+
+#[total]
+pub fn add(a: u64, b: u64) -> u64
+    ensures { result ≡ specs.add a b }
+{
+    fold(a % 8796093022208 + b % 8796093022208)
+}
+
+#[total]
+pub fn rounded(m: u64) -> u64
+    ensures { result ≡ specs.rounded m }
+{
+    (m % 4398046511104 + 32) / 64
+}
+
+#[total]
+pub fn finish(a: u64) -> u64
+    ensures { result ≡ specs.finish a }
+{
+    let v = rounded(magnitude(a)) * 64;
+    if a >= 4398046511104 { 8796093022207 - v } else { v }
+}

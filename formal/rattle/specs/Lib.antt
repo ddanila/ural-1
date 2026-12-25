@@ -1,0 +1,105 @@
+from native.Nat use mul-suc
+from std.Path use ◌≡◌
+from Prim.Native.Nat use suc, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌≤◌
+from native.Bool use leb
+from std.Bool use Bool, cond, false, true, not, ◌&&◌
+
+abbrev pub fold : ℕ → ℕ
+fold n = n % 8796093022208 + n / 8796093022208
+
+
+abbrev pub encode : ℕ → Bool → ℕ
+encode m neg = cond neg (8796093022207 - m % 4398046511104) (m % 4398046511104)
+
+abbrev pub magnitude : ℕ → ℕ
+magnitude a = cond (leb 4398046511104 a) (8796093022207 - a) a
+
+abbrev pub overflow : ℕ → Bool
+overflow a = leb 2199023255552 a && not (leb 6597069766656 a)
+
+abbrev pub add : ℕ → ℕ → ℕ
+add a b = fold (a % 8796093022208 + b % 8796093022208)
+
+abbrev pub rounded : ℕ → ℕ
+rounded m = (m % 4398046511104 + 32) / 64
+
+pub signed : (m : ℕ) (neg : Bool) → m < 4398046511104 →
+    magnitude (encode m neg) ≡ m
+signed m false h = grind_qf
+signed m true h = grind_qf
+
+pub sign : (m : ℕ) (neg : Bool) → m < 4398046511104 →
+    leb 4398046511104 (encode m neg) ≡ neg
+sign m false h = grind_qf
+sign m true h = grind_qf
+
+pub carry : (a b : ℕ) → a < 8796093022208 → b < 8796093022208 →
+    add a b + 8796093022207 * ((a + b) / 8796093022208) ≡ a + b
+carry a b ha hb = omega
+
+pub closed : (a b : ℕ) → a < 8796093022208 → b < 8796093022208 →
+    add a b < 8796093022208
+closed a b ha hb = omega
+
+pub flags : (a : ℕ) → a < 8796093022208 →
+    overflow a ≡ leb 2199023255552 (magnitude a)
+flags a h = grind_qf
+
+pub nearest : (m : ℕ) → m < 4398046511104 →
+    rounded m ≡ m / 64 + cond (leb 32 (m % 64)) 1 0
+nearest m h = grind_qf
+
+-- Inputs below unity, measured in units of 2^-41.
+pub like_signs : (a b : ℕ) (neg : Bool) → a < 2199023255552 → b < 2199023255552 →
+    add (encode a neg) (encode b neg) ≡ encode (a + b) neg
+like_signs a b false ha hb = grind_qf
+like_signs a b true ha hb = grind_qf
+
+pub unlike_signs : (a b : ℕ) → a < 2199023255552 → b < 2199023255552 →
+    add (encode a false) (encode b true) ≡ encode (a - b + (b - a)) (leb a b)
+unlike_signs a b ha hb = grind_qf
+
+pub commutes : (a b : ℕ) → add a b ≡ add b a
+commutes a b = omega
+
+pub limit : (m : ℕ) → m < 4398046511104 →
+    64 * rounded m ≤ m + 32
+limit m h = omega
+
+pub lower : (m : ℕ) → m < 4398046511104 →
+    m < 64 * rounded m + 32
+lower m h = omega
+
+abbrev pub finish : ℕ → ℕ
+finish a =
+    let v = rounded (magnitude a) * 64 in
+    cond (leb 4398046511104 a) (8796093022207 - v) v
+
+-- For a multiplier result before rounding, express the guard-bit rule
+-- directly on its raw code, including sign extension of the six extras.
+pub positive_guard : (a : ℕ) → a < 4398046511104 →
+    finish a ≡ (a / 64 + cond (leb 32 (a % 64)) 1 0) * 64
+positive_guard a h = grind_qf
+
+pub negative_guard : (a : ℕ) → 4398046511104 ≤ a → a < 8796093022208 →
+    finish a ≡ (a / 64 - cond (leb 32 (a % 64)) 0 1) * 64 + 63
+negative_guard a lo hi = grind_qf
+
+-- Unsigned division in units of 2^-35. Assume Euclidean quotient q,
+-- remainder r, and a guard bit from comparing twice r against d.
+abbrev pub quotient : ℕ → ℕ → ℕ → ℕ
+quotient q r d = cond (leb d (2 * r)) (suc q) q
+
+pub below_half : (q r d : ℕ) → 2 * r < d → quotient q r d ≡ q
+below_half q r d h = grind_qf
+
+pub at_least_half : (q r d : ℕ) → d ≤ 2 * r → quotient q r d ≡ q + 1
+at_least_half q r d h = grind_qf
+
+pub division_rounding : (a d q r : ℕ) → a < d → d < 34359738368 →
+    34359738368 * a ≡ d * q + r → r < d →
+    (2 * (d * quotient q r d) ≤ 68719476736 * a + d) ×
+    (68719476736 * a < 2 * (d * quotient q r d) + d)
+division_rounding a d q r proper width invariant rem =
+    let inc : d * (suc q) ≡ d * q + d = mul-suc d q in
+    (grind_qf, grind_qf)

@@ -1,0 +1,194 @@
+// Ural-1 arithmetic unit. See README.md for page references and timing assumptions.
+module ural(
+    input wire clk, reset, start,
+    input wire [4:0] op,
+    input wire [35:0] operand,
+    output wire ready,
+    output reg tact,
+    output wire [36:0] s,
+    output reg [35:0] r,
+    output wire [5:0] extra,
+    output reg omega, phi,
+    output reg [35:0] store
+);
+    localparam [4:0] ADD=1, LOAD=2, SUB=3, DIFF=4, MAC=5, MUL=6, DIV=7,
+                     NORM=5'o15, REGLOAD=5'o17, SUM=5'o26;
+    localparam [2:0] IDLE=0, PRODUCT=1, ROUND=2, DIVIDE=3, TRANSFER=4,
+                     LEFT=5, EXPONENT=6;
+    reg [2:0] phase;
+    reg [5:0] count;
+    reg [42:0] acc;
+    assign {s, extra} = acc;
+    assign ready = phase == IDLE;
+
+    function automatic [42:0] add43(input [42:0] a, b);
+        reg [43:0] sum;
+        begin
+            sum = {1'b0,a} + {1'b0,b};
+            add43 = sum[42:0] + {42'b0,sum[43]};
+        end
+    endfunction
+
+    function automatic [42:0] encode(input negative, input [34:0] magnitude);
+        encode = {43{negative}} ^ {2'b0,magnitude,6'b0};
+    endfunction
+
+    // R[35] exposes the shared sign trigger. See T130, T141 and T166.
+    wire [34:0] magnitude = s[34:0] ^ {35{r[35]}};
+    wire [42:0] argument = encode(operand[35] ^ (op==SUB), operand[34:0]);
+    wire [42:0] added = (op==LOAD) ? argument :
+                        (op==DIFF) ? add43(encode(0,magnitude), encode(1,operand[34:0])) :
+                                     add43(acc,argument);
+
+    // One right shift of the multiplicand for each multiplier fraction bit.
+    reg [34:0] multiplier;
+    reg [5:0] r_low;
+    reg accumulate;
+    wire [40:0] shifted_r = {r[34:0],r_low} >> 1;
+    wire [42:0] partial = {2'b0,shifted_r} ^ {43{r[35]}};
+    wire [36:0] rounded = s[36] ? s - {36'b0,!extra[5]} :
+                                  s + {36'b0, extra[5]};
+
+    // The six high quotient positions occupy the extra accumulator.
+    reg [29:0] q;
+    reg equal;
+    wire [42:0] first = add43(acc,encode(!s[36],operand[34:0]));
+    wire [36:0] twice = {s[35:0],s[36]};
+    wire [36:0] adjust = {2'b0,r[34:0]} ^ {37{!twice[36]}};
+    wire [37:0] trial = {1'b0,twice} + {1'b0,adjust};
+    wire [36:0] remainder = trial[36:0] + {36'b0,trial[37]};
+    wire digit = twice[36] == r[35];
+    wire guard_digit = remainder[36] == r[35];
+    wire [35:0] next_q = {extra[4:0],q,digit};
+    wire [35:0] quotient = next_q + {35'b0,guard_digit};
+    // Last of 36 transfer shifts. Copy overflow to sign, toggle by phi,
+    // then subtract one low unit for a negative quotient (T149-151).
+    wire qsign = s[34] ^ phi;
+    wire [36:0] result = {qsign,s[34:0],extra[5]} - {36'b0,qsign};
+
+    reg right;
+    wire [35:0] exponent = {!right,11'b0,count,18'b0};
+
+    always @(posedge clk) begin
+        tact <= 0;
+        store <= 0;
+        if (reset) begin
+            phase <= IDLE;
+            acc <= 0;
+            r <= 0;
+            omega <= 0;
+            phi <= 0;
+            q <= 0;
+        end else case (phase)
+            IDLE: if (start) begin
+                omega <= 0;
+                phi <= 0;
+                count <= 0;
+                case (op)
+                    LOAD, ADD, SUB, SUM, DIFF: begin
+                        acc <= added;
+                        r <= {added[42],operand[34:0]};
+                        omega <= added[42];
+                        phi <= (op==ADD || op==SUB) && (added[42] ^ added[41]);
+                        tact <= 1;
+                    end
+                    REGLOAD: begin
+                        r <= operand;
+                        omega <= !(|operand[34:0]);
+                        tact <= 1;
+                    end
+                    MAC, MUL: begin
+                        accumulate <= op==MAC;
+                        if (op==MUL) acc <= 0;
+                        r <= {r[35] ^ operand[35], op==MAC ? r[34:0] : magnitude};
+                        r_low <= 0;
+                        multiplier <= operand[34:0];
+                        phase <= PRODUCT;
+                    end
+                    DIV: begin
+                        acc <= first;
+                        r <= operand;
+                        phi <= s[36] == first[42];
+                        equal <= &first[42:6];
+                        q <= 0;
+                        phase <= DIVIDE;
+                        tact <= 1;
+                    end
+                    NORM: begin
+                        right <= s[36] ^ s[35];
+                        if (s[36] != s[35]) begin
+                            r <= {r[35],1'b1,magnitude[34:1]};
+                            acc <= {2'b00,1'b1,magnitude,5'b0} ^ {43{r[35]}};
+                            count <= 1;
+                            phase <= EXPONENT;
+                            tact <= 1;
+                        end else begin
+                            r <= {r[35],magnitude};
+                            phase <= LEFT;
+                        end
+                    end
+                    default: phase <= IDLE;
+                endcase
+            end
+            PRODUCT: begin
+                {r[34:0],r_low} <= shifted_r;
+                multiplier <= multiplier << 1;
+                if (multiplier[34]) acc <= add43(acc,partial);
+                count <= count + 1'b1;
+                if (count==34) phase <= ROUND;
+            end
+            ROUND: begin
+                acc <= {rounded,{6{rounded[36]}}};
+                // T105 lists only MAC among the products writing back the sign.
+                r <= {accumulate ? rounded[36] : r[35],35'b0};
+                omega <= rounded[36];
+                phi <= accumulate && (rounded[36] ^ rounded[35]);
+                phase <= IDLE;
+                tact <= 1;
+            end
+            DIVIDE: begin
+                acc[42:6] <= remainder;
+                count <= count + 1'b1;
+                if (count==35) begin
+                    {acc[5:0],q} <= quotient;
+                    if (equal && !r[35]) phi <= !phi;
+                    count <= 0;
+                    phase <= TRANSFER;
+                    tact <= 1;
+                end else begin
+                    {acc[5:0],q} <= next_q;
+                    tact <= count==17;
+                end
+            end
+            TRANSFER: begin
+                count <= count + 1'b1;
+                if (count==35) begin
+                    acc <= {result,{6{qsign}}};
+                    r <= {qsign,35'b0};
+                    omega <= qsign;
+                    phi <= phi || equal;
+                    phase <= IDLE;
+                    tact <= 1;
+                end else {acc,q} <= {acc[41:0],q,1'b0};
+            end
+            LEFT: begin
+                if (s[34] != r[35] || !(|r[34:0]) || count==35) begin
+                    omega <= !(|r[34:0]);
+                    phase <= EXPONENT;
+                    tact <= 1;
+                end else begin
+                    acc[42:6] <= twice;
+                    count <= count + 1'b1;
+                end
+            end
+            EXPONENT: begin
+                store <= {s[35],magnitude};
+                r <= exponent;
+                acc <= encode(exponent[35],exponent[34:0]);
+                phase <= IDLE;
+                tact <= 1;
+            end
+            default: phase <= IDLE;
+        endcase
+    end
+endmodule

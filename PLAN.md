@@ -18,7 +18,7 @@ rules for contributors and agents are in [AGENTS.md](AGENTS.md).
 
 | Participant | Responsibility | Scope | Location |
 |---|---|---|---|
-| Manual cases | Expected results worked out from the books | Everything they cover | This repository, `evidence/` |
+| Manual cases | Expected results worked out from the books | Everything they cover | This repository, `evidence/`, with sources in `reference/` and `isa/` |
 | C | Portable, instance-based machine core for native replay and WebAssembly | Whole machine | [dac-emulation](https://github.com/ddanila/dac-emulation), `machines/ural1/` |
 | EMURAL | External C++ comparison executable | Whole machine | [ddanila/emural](https://github.com/ddanila/emural) |
 | Rattle | Executable arithmetic specification with explicit proof assumptions | Arithmetic | This repository, `formal/rattle/` |
@@ -59,15 +59,16 @@ identified drawings and independently checked connections.
 
 The main sources are the Ural technical description, Zhdanyuk’s operator
 manual, Smolnikov’s programming material, the Kitov and Krinitsky textbooks
-and Yushchenko’s address-language examples. Page IDs and edition hashes follow the
-[fork’s register](https://github.com/ddanila/emural/tree/dbc8d26ac4fd760a90e571daaa72a971d3e6e750/reference).
-Check the local scans against those hashes before citing them. Keep scans
+and Yushchenko’s address-language examples. Page IDs and edition hashes are in
+the [source register](reference/README.md). Check the local scans against
+those hashes before citing them. Keep scans
 and raw OCR out of Git.
 
 For each behavioral claim record the edition, scan, printed page, figure or
-table, confidence and unresolved alternatives. The fork’s evidence notes are
-an index to the books. They also describe what EMURAL does, so confirm each
-reading on the scan before a model relies on it.
+table, confidence and unresolved alternatives. The notes in
+`reference/` and `isa/` came from the fork. They index the books and also
+describe what EMURAL does, so confirm each reading on the scan before a model
+relies on it.
 
 ### What agreement can show
 
@@ -79,9 +80,8 @@ books define the operation. A majority never settles a disagreement.
 
 ### Open readings
 
-Start the register with the open entries in the fork’s
-[discrepancies.csv](https://github.com/ddanila/emural/blob/dbc8d26ac4fd760a90e571daaa72a971d3e6e750/reference/discrepancies.csv).
-These include:
+Start with the open entries in
+[discrepancies.csv](reference/discrepancies.csv). These include:
 
 - the result of division by zero, including zero by zero
 - the sign of a product with a zero operand
@@ -96,10 +96,9 @@ agreement totals. Only documentary evidence can close one.
 - This repository and the C core are MIT licensed. EMURAL is GPL-3.0. Keep
   its source, translated code, headers, UI assets and build dependencies out.
   Run its executable separately on ordinary machine images.
-- The fork’s `reference/` and `isa/` notes were written by Danila Sukharev
-  and may be reused here under MIT. Quoted book passages keep their own
-  rights, so cite the page and quote only what a claim needs. Check authorship
-  in Git history before reusing any other file from the fork.
+- The [notice](NOTICE.md) records what came from the fork and what the MIT
+  license does not cover. Cite the page and quote only what a claim needs.
+  Check authorship in Git history before reusing another file from the fork.
 - Write each model from the evidence register and the books. While writing
   one, do not open the source of EMURAL or of another model. Use a separate
   agent session per model and record it in the commit message.
@@ -152,6 +151,30 @@ An accepted difference needs an entry in `evidence/disagreements.json` with
 its reason, source and exact observed values. An unlisted or changed split
 fails the run. Report measured agreement separately from formal proofs.
 
+## Moving research from the fork
+
+The fork remains an emulator. It keeps its rewritten CPU, tape and Qt code,
+`tools/ural-run.cpp`, the C++ tests and a small regression set. Research moves
+here. The book registers and instruction catalogue have moved, and
+`make evidence-check` checks them. These steps remain and do not block
+milestone 1:
+
+1. Ask the project owner how to publish the transcribed book programs. The
+   Smolnikov routines and derived tapes in `library/` are machine words from
+   the book. Classify `examples/` in the same review.
+2. Move the other `tools/*.py` files with their `.asm` sources, `library/`,
+   `examples/`, the Python tests that use them, `reference/books/era.*` and
+   the related make targets as one change. They depend on each other. Keep
+   `tests/loader.py` and `tests/loader.upt` in the fork for its own tests.
+3. Run every moved suite against the pinned `ural-run`. All of them passed in
+   the fork at that revision with Python 3.14. Label their expected results as
+   EMURAL regressions until a source page supports them, and keep them out of
+   sessions that write a model.
+4. Tag the fork `research-2026-12`, then remove the moved files in an ordinary
+   commit. Keep `isa/names.hpp` for the Qt build and `reference/audit.md` as
+   the emulator’s own record. Update the README, Makefile, CI and links, and
+   pass the CPU and Qt tests before pushing. Do not rewrite history.
+
 ## Milestones
 
 A milestone is complete when its commands pass from a clean checkout and its
@@ -160,7 +183,7 @@ stays in `build/`.
 
 ### 1 · Contract and first comparison
 
-1. Create the evidence register and fixture format, with manual cases for
+1. Extend the evidence register with a fixture format and manual cases for
    `01`, `02`, `03` and `07`.
 2. Write the C arithmetic for these four instructions and an adapter for the
    pinned `ural-run`.

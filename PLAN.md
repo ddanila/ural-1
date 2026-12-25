@@ -159,9 +159,11 @@ here. The book registers and instruction catalogue have moved, and
 `make evidence-check` checks them. These steps remain and do not block
 milestone 1:
 
-1. Ask the project owner how to publish the transcribed book programs. The
-   Smolnikov routines and derived tapes in `library/` are machine words from
-   the book. Classify `examples/` in the same review.
+1. Sort `library/` and `examples/` into transcribed listings, reconstructions
+   and original work. The project owner has approved publishing all three.
+   Credit each transcribed listing to its book and page, note any corrections,
+   and exclude it from the MIT license in [NOTICE.md](NOTICE.md). Do not
+   describe it as public domain. Label tapes built from it the same way.
 2. Move the other `tools/*.py` files with their `.asm` sources, `library/`,
    `examples/`, the Python tests that use them, `reference/books/era.*` and
    the related make targets as one change. They depend on each other. Keep
@@ -310,7 +312,8 @@ Treat each item as a separate deliverable, in this order:
 3. The seven Chapter VII applications
 4. The 31 exercises
 
-Decide reuse rights before importing each program. Start with short
+Record the source and terms of each program. The programs in the fork’s
+`library/` and `examples/` are already approved. Start with short
 diagnostic decks and compare long runs at named checkpoints. Preserve
 independent mathematical checks. Add selected programs to the DAC workbench.
 

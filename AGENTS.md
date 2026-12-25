@@ -14,7 +14,9 @@ milestone unless asked otherwise.
   the source of EMURAL or another model. Use a separate session per model.
 - Do not change an expected result to make a run pass. Change it only with
   corrected evidence, and explain the correction in the commit message.
-- Never commit scans, raw OCR or material with unclear reuse rights.
+- Never commit scans, raw OCR or material with unclear reuse rights. The book
+  programs in the fork’s `library/` and `examples/` are approved. Credit them
+  and list them in [NOTICE.md](NOTICE.md) as outside the MIT license.
 
 ## Stop and ask
 

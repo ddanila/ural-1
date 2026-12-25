@@ -1,0 +1,347 @@
+"""Reproducible Ural comparison, replay and negative controls."""
+
+import argparse
+import csv
+import hashlib
+import json
+import struct
+import subprocess
+from pathlib import Path
+
+from cases import ARITH, SEED, arithmetic_cases, check, controls, cpu, validate
+from compare import ALL, compare, matrix, participants
+from restore import PIN, verify
+from runners import BIN, COMMANDS, DAC, EM, run
+
+OUT = Path("build/quorum")
+EVIDENCE = json.loads(Path("evidence/readings.json").read_text())
+EM_REV = "dbc8d26ac4fd760a90e571daaa72a971d3e6e750"
+OPEN = {
+    r["id"]: r
+    for r in csv.DictReader(
+        Path("reference/discrepancies.csv").read_text().splitlines()
+    )
+    if r["status"] == "open"
+}
+
+
+def save(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+
+
+def git(path, *args):
+    return subprocess.check_output(["git", "-C", path, *args], text=True).strip()
+
+
+def revisions():
+    verify(BIN)
+    rev = git(DAC, "rev-parse", "HEAD")
+    check(git(".", "rev-parse", ":" + str(DAC)) == rev, "wrong dac-emulation pin")
+    check(git(EM, "rev-parse", "HEAD") == EM_REV, "wrong EMURAL pin")
+    return {
+        "C": rev,
+        "EMURAL": EM_REV,
+        "Rattle": PIN,
+        "RTL": git(".", "rev-parse", "HEAD:rtl"),
+        "suite": git(".", "rev-parse", "HEAD"),
+        "binary_sha256": {
+            k: hashlib.sha256(Path(v[-1]).read_bytes()).hexdigest()
+            for k, v in COMMANDS.items()
+        },
+    }
+
+
+def collect(case, fault=None):
+    validate(case)
+    traces = {}
+    for name in participants(case):
+        traces[name] = run(name, case, interrupt=fault == [name, "exit"])
+        last = traces[name][-1]
+        if fault == [name, "flip"]:
+            last["s"] = f"{int(last['s'], 8) ^ 1:013o}"
+        if fault == [name, "missing"]:
+            del last["omega"]
+    return {
+        name: [{field: row.get(field) for field in ALL} for row in rows]
+        for name, rows in traces.items()
+    }
+
+
+def judge(case, allowed, folder, fault=None):
+    key = case["id"]
+    traces = {}
+    rec = {
+        "id": key,
+        "source": case["source"],
+        "models": participants(case),
+        "fields": {},
+        "splits": [],
+    }
+    try:
+        check(case["source"] in EVIDENCE, "unknown citation")
+        traces = collect(case, fault)
+        rec.update(compare(case, traces))
+        known = allowed.get(key, {}).get("observations", [])
+        check(rec["splits"] == known, "changed or unlisted observations")
+        if case.get("reading"):
+            rec.update(status="unresolved", reading=OPEN[case["reading"]])
+        else:
+            rec["status"] = "accepted" if rec["splits"] else "pass"
+            if known:
+                rec["reason"] = allowed[key]["reason"]
+    except (
+        ValueError,
+        TypeError,
+        KeyError,
+        IndexError,
+        struct.error,
+        OSError,
+        subprocess.SubprocessError,
+    ) as err:
+        rec.update(status="failed", error=str(err))
+    path = folder / "replay" / (key + ".json")
+    rec["replay"] = str(path)
+    rec["first"] = next(iter(rec["splits"]), None)
+    save(
+        path,
+        {
+            "protocol": 1,
+            "case": case,
+            "fault": fault,
+            "status": rec["status"],
+            "events": rec["splits"],
+            "error": rec.get("error"),
+            "observations": traces,
+        },
+    )
+    if rec["first"] and not fault and not key.endswith("-prefix"):
+        # Smallest temporal prefix reaching the first split. Keep the
+        # original fixture untouched, even if a shorter one also fails.
+        cut = rec["first"]["tact"]
+        short = case.copy()
+        if "program" in case:
+            short = dict(
+                case,
+                program=case["program"][
+                    : sum(r["done"] for r in traces["C"][: cut - 1]) + 1
+                ],
+            )
+        else:
+            short["limit"] = cut
+        short.update(id=key + "-prefix", expected={})
+        if len(short.get("program", [])) < len(case.get("program", [])) or (
+            "program" not in case and cut < len(traces["C"])
+        ):
+            try:
+                small = collect(short)
+                reduced = compare(short, small)
+                if reduced["splits"] and reduced["splits"][0] == rec["first"]:
+                    save(
+                        folder / "prefix" / path.name,
+                        {
+                            "protocol": 1,
+                            "case": short,
+                            "fault": None,
+                            "status": rec["status"],
+                            "events": reduced["splits"],
+                            "observations": small,
+                        },
+                    )
+            except (ValueError, subprocess.SubprocessError):
+                pass
+    return rec
+
+
+def accepted():
+    entries = json.loads(Path("evidence/disagreements.json").read_text())
+    out = {}
+    for row in entries:
+        check(
+            row["reason"]
+            and row["source"]
+            and row["observations"]
+            and row["id"] not in out,
+            "bad exception",
+        )
+        out[row["id"]] = row
+    return out
+
+
+def replay(path):
+    data = json.loads(path.read_text())
+    check(data["protocol"] == 1, "unsupported replay")
+    case = data["case"]
+    validate(case)
+    allowed = accepted()
+    if case["id"].endswith("-prefix"):
+        original = allowed.get(case["id"].removesuffix("-prefix"), {})
+        if original:
+            allowed[case["id"]] = {
+                "reason": original["reason"],
+                "observations": [
+                    s
+                    for s in original["observations"]
+                    if s["tact"] <= len(data["observations"]["C"])
+                ],
+            }
+    result = judge(case, allowed, OUT / "rerun", data.get("fault"))
+    actual = json.loads(Path(result["replay"]).read_text())
+    check(actual["observations"] == data["observations"], "replay trace changed")
+    check(
+        result["status"] == data["status"]
+        and result["splits"] == data["events"]
+        and result.get("error") == data.get("error"),
+        "replay changed",
+    )
+    print(case["id"], result["status"], result.get("first") or result.get("error"))
+    check(
+        result["status"] != "failed" or data.get("fault"),
+        "unregistered split reproduced",
+    )
+
+
+def negative():
+    case = next(c for c in arithmetic_cases(0) if c["id"] == "thirteen-sixteenths")
+    check(judge(case, {}, OUT)["status"] == "pass", "baseline failure")
+    results = []
+    for name in participants(case):
+        for fault in ("flip", "missing", "exit"):
+            rec = judge(
+                dict(case, id=f"{name.lower()}-{fault}"),
+                {},
+                OUT / "negative",
+                [name, fault],
+            )
+            check(
+                rec["status"] == "failed"
+                and not any(r["totals"] for r in matrix([rec]).values()),
+                "fault escaped or gained coverage",
+            )
+            if fault == "flip":
+                check(
+                    rec["first"]["field"] == "s" and rec["first"]["tact"] == 5,
+                    "wrong fault location",
+                )
+            if fault == "missing":
+                check("missing omega" in rec["error"], "missing field escaped")
+            if fault == "exit":
+                check("runner stopped" in rec["error"], "stopped runner escaped")
+            results.append(rec)
+    save(OUT / "negative/report.json", results)
+    print("Detected 12 faults with zero credited fields")
+
+
+def report(cases, models):
+    counts = matrix(cases)
+    lines = [
+        "# Ural-1 measured observations",
+        "",
+        "Counts are agreeing / observed field comparisons over all subsets of each size. Unresolved fixtures and failures contribute zero. Formal proofs are separate.",
+        "",
+        "| Opcode | Status | Pairs | Triples | Quartets |",
+        "|---|---|---:|---:|---:|",
+    ]
+    for op, row in counts.items():
+        t = row["totals"]
+        data = [f"{t[k]} / {t[k + '_seen']}" for k in ("two", "three", "four")]
+        lines.append(f"| {op} | {row['status']} | " + " | ".join(data) + " |")
+    lines.extend(
+        [
+            "",
+            "## Open readings",
+            "",
+            *(f"- {k} — {v['reading']} / {v['previous']}" for k, v in OPEN.items()),
+            "",
+            f"Operand seed {SEED}",
+            "",
+            "## Participants",
+            "",
+            *(f"- {k} — {v}" for k, v in models.items()),
+            "",
+            "## Cases and first differences",
+            "",
+        ]
+    )
+    for r in cases:
+        detail = (
+            r.get("error") or r.get("reason") or r.get("reading", {}).get("reading", "")
+        )
+        lines.append(
+            f"- {r['id']} ({r['source']}, {', '.join(r['models'])}) — {r['status']} {detail}"
+        )
+        for cleared in r.get("cleared_r", []):
+            if cleared["ambiguous"]:
+                lines.append(
+                    f"  Ambiguous cleared R sign at tact {cleared['tact']} — raw {cleared['raw']}"
+                )
+        if "replay" in r:
+            lines.append(f"  [Replay](replay/{r['id']}.json) `{r.get('first')}`")
+    save(
+        OUT / "report.json",
+        {
+            "protocol": 1,
+            "seed": SEED,
+            "models": models,
+            "evidence": EVIDENCE,
+            "open_readings": OPEN,
+            "opcodes": counts,
+            "cases": cases,
+        },
+    )
+    (OUT / "report.md").write_text("\n".join(lines) + "\n")
+    for status in ("pass", "accepted", "unresolved", "failed"):
+        print(status, sum(r["status"] == status for r in cases))
+    for r in cases:
+        if r["status"] == "failed":
+            print(r["id"], r.get("error"), r.get("first"))
+    check(all(r["status"] != "failed" for r in cases), "unexpected differences")
+    check(all(o["status"] != "untested" for o in counts.values()), "missing opcode")
+    check(
+        all(counts[f"{op:02o}"]["totals"]["four"] for op in ARITH),
+        "arithmetic participant missing",
+    )
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--replay", type=Path)
+    mode.add_argument("--negative", action="store_true")
+    mode.add_argument("--extended", action="store_true")
+    args = parser.parse_args()
+    models = revisions()
+    if args.replay:
+        return replay(args.replay)
+    if args.negative:
+        return negative()
+    allowed = accepted()
+    batch = [*arithmetic_cases(32 if args.extended else 8), *controls()]
+    if not args.extended:
+        # Keep every observed product rounding boundary in the short run.
+        batch.extend(
+            c
+            for c in arithmetic_cases(32)
+            if c["id"]
+            in {
+                "seed-1958-8-05",
+                "seed-1958-13-06",
+                "seed-1958-18-05",
+                "seed-1958-23-05",
+                "seed-1958-29-06",
+            }
+        )
+    check(len({c["id"] for c in batch}) == len(batch), "duplicate fixture")
+    cases = [judge(case, allowed, OUT) for case in batch]
+    check(
+        run("C", cpu("group", "K33", [0o310000]))[0]["stop"] == "unsupported",
+        "31 support changed",
+    )
+    report(cases, models)
+    if args.extended:
+        check(allowed.keys() <= {r["id"] for r in cases}, "stale exception")
+    (OUT / "demo.json").write_bytes((OUT / "replay/one-seventh.json").read_bytes())
+
+
+if __name__ == "__main__":
+    main()

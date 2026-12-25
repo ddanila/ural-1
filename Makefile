@@ -15,3 +15,30 @@ books:
 	reference/ocr/vision-env/bin/python reference/books_ocr.py
 	$(PYTHON) reference/books.py --build
 	$(PYTHON) reference/books.py --local
+
+EMURAL ?= ../emural
+export EMURAL
+CASE ?= build/quorum/demo.json
+
+.PHONY: quorum-tools quorum-ci quorum-negative quorum-replay quorum-extended rattle-prove
+quorum-tools:
+	$(MAKE) -C third_party/dac-emulation build/ural1-run
+	$(MAKE) -C "$(EMURAL)" build/ural-run
+	$(MAKE) -C rtl
+	$(PYTHON) quorum/restore.py
+
+quorum-ci: evidence-check quorum-tools
+	$(PYTHON) -m unittest discover -s quorum
+	$(PYTHON) quorum/main.py
+
+quorum-extended: evidence-check quorum-tools
+	$(PYTHON) quorum/main.py --extended
+
+quorum-negative: quorum-tools
+	$(PYTHON) quorum/main.py --negative
+
+quorum-replay: quorum-tools
+	$(PYTHON) quorum/main.py --replay "$(CASE)"
+
+rattle-prove:
+	$(MAKE) -C formal/rattle prove

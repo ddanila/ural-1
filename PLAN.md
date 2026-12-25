@@ -10,8 +10,9 @@ see why the machine produced each result.
 
 This work builds on the evidence and experiments in the
 [EMURAL research fork](https://github.com/ddanila/emural/tree/dbc8d26ac4fd760a90e571daaa72a971d3e6e750).
-All milestones below are planned. The first deliverable is a reproducible
-comparison of four arithmetic instructions between C and EMURAL. Working
+Milestones 1–3 are implemented. The [measured results](evidence/README.md)
+include known disagreements and unresolved readings. Milestone 4 is next.
+Working
 rules for contributors and agents are in [AGENTS.md](AGENTS.md).
 
 ## Participants
@@ -180,7 +181,7 @@ milestone 1:
 ## Milestones
 
 A milestone is complete when its commands pass from a clean checkout and its
-results are committed. Commands below are targets to implement. Build output
+results are committed. Build output
 stays in `build/`.
 
 ### 1 · Contract and first comparison

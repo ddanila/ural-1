@@ -8,10 +8,35 @@ the [book and evidence register](reference/README.md) and an
 [instruction card](isa/card.md). Run `make evidence-check` with Python 3.11
 or later to check the registers.
 
-The first experiment will compare four arithmetic instructions in a new C
-core and EMURAL with results worked out from the original manuals.
-No machine implementation is included yet. Contributors and agents should
-also read the [working rules](AGENTS.md).
+Milestones 1–3 compare a [C core](third_party/dac-emulation),
+an external EMURAL executable and independent [Rattle](formal/rattle/README.md)
+and [RTL](rtl/README.md) arithmetic models. See the
+[results and replay format](evidence/README.md) and [working rules](AGENTS.md).
+
+## Run on x86-64 Linux
+
+Install Git, Make, Python 3.11+, C and C++17 compilers, curl and Icarus
+Verilog. From this checkout use a fresh sibling directory for EMURAL.
+
+```sh
+git submodule update --init
+git clone https://github.com/ddanila/emural.git ../emural
+git -C ../emural checkout --detach dbc8d26ac4fd760a90e571daaa72a971d3e6e750
+make quorum-ci quorum-negative quorum-replay
+make quorum-replay CASE=build/quorum/replay/self-modify.json
+make quorum-extended
+```
+
+Set `EMURAL` to an existing checkout at that revision if preferred.
+The suite verifies the [release binary](quorum/model.json) by SHA-256
+before running it. Set `URAL_RATTLE` to a verified local copy for offline
+use. No scans or Rattle compiler are needed. Read `build/quorum/report.md`
+or inspect per-field counts and first differences in `report.json`
+alongside it. The extended run replaces these reports.
+
+For proof builds use the [existing toolchain](formal/rattle/README.md)
+and `make rattle-prove`. Run `make -C rtl test synth` with Yosys installed
+for separate RTL tests and synthesis checks.
 
 Original work here is [MIT licensed](LICENSE). See the [notice](NOTICE.md)
 for sources and exceptions. Andrey Skvortsov’s

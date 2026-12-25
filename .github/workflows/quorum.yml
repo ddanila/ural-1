@@ -1,0 +1,28 @@
+name: Ural comparison
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: ural-1
+          submodules: true
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: ddanila/emural
+          ref: dbc8d26ac4fd760a90e571daaa72a971d3e6e750
+          path: emural
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y iverilog
+      - run: make quorum-ci quorum-negative quorum-replay
+        working-directory: ural-1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: observations
+          path: ural-1/build/quorum

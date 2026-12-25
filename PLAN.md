@@ -225,15 +225,20 @@ executables out of the visitor build.
 
 #### Front panel
 
-Draw an original SVG panel in the style of a technical illustration, with
-flat shapes and even line weights. Start with the lamp panel, then add the
-desk controls that the pinned tape needs.
+Draw the surviving machine’s panel as an original SVG in the style of a
+technical illustration, with flat shapes and even line weights. Someone who
+has seen the real panel should recognize it. Start with the lamp panel, then
+add the desk controls that the pinned tape needs.
 
-- **Reference.** Take the layout from Zhdanyuk’s manual: figure 1 (scan Z23)
-  for control locations and figure 6 (Z22) for indications. Use photographs
-  of the surviving machine to check colors and details. Record differences
-  between the book and that machine. Do not trace or embed the photographs
-  or EMURAL’s panel images.
+- **Layout and look.** Follow photographs of the surviving machine, whose
+  nameplate is dated 1959. The fork’s `images/` folder has a set. Restore
+  missing lamps and note each restoration.
+- **Function.** Follow Zhdanyuk’s manual for what each control does, with
+  figure 1 (scan Z23) for locations and figure 6 (Z22) for indications.
+  Record differences between the book and the machine.
+- **Rights.** Do not trace or embed the photographs or EMURAL’s panel images.
+  A photograph may appear beside the drawing as a view of the real machine
+  once its author and terms are known and permit it.
 - **Faithful parts.** Keep the order of the lamp rows, the groups of three
   lamps per octal digit, the Russian lettering, the clock, the nameplate and
   the red, white and black key columns.
@@ -248,6 +253,10 @@ desk controls that the pinned tape needs.
   from the C core’s observations. The panel holds no machine state of its
   own. Support keyboard use, reduced motion and small screens, and never
   convey a state by color alone.
+
+First draw a static lamp panel and show it to the project owner beside the
+photograph and the book figure. Wait for approval of the direction before
+connecting it to the core or drawing the desk.
 
 **Exit check**
 

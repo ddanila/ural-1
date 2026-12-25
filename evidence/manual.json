@@ -1,0 +1,9 @@
+[
+  {"id":"load-positive","source":"T34","program":[["02","352551035746"]],"expected":{"s":"0352551035746","r":"352551035746","extra":"00","omega":0,"phi":0}},
+  {"id":"load-negative","source":"T34","program":[["02","752551035746"]],"expected":{"s":"1425226742031","r":"752551035746","extra":"77","omega":1,"phi":0}},
+  {"id":"negative-overflow","source":"T37","program":[["02","720264724722"],["01","757513053057"]],"expected":{"s":"1077777777776","omega":1,"phi":1,"extra":"77"}},
+  {"id":"subtraction","source":"T39","program":[["02","252005520055"],["03","151001250152"]],"expected":{"s":"0101004247703","omega":0,"phi":0,"extra":"00"}},
+  {"id":"magnitudes","source":"T40","program":[["02","450507705050"],["04","017170001010"]],"expected":{"s":"0031317704040","omega":0,"phi":0}},
+  {"id":"accumulate","source":"T45","program":[["02","000000000000"],["17","527000000032"],["05","250000000002"]],"expected":{"s":"1706717777755","omega":1,"phi":0,"extra":"77"}},
+  {"id":"thirteen-sixteenths","source":"T50","program":[["02","133000000000"],["07","160000000000"]],"expected":{"s":"0320000000000","omega":0,"phi":0}}
+]

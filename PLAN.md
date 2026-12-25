@@ -8,9 +8,9 @@ separately written models, and bring the C implementation to
 A visitor should be able to load a tape, step through a calculation and
 see why the machine produced each result.
 
-This roadmap continues the seven milestones of the
+This work builds on the evidence and experiments in the
 [EMURAL research fork](https://github.com/ddanila/emural/tree/dbc8d26ac4fd760a90e571daaa72a971d3e6e750).
-Milestones 8–15 are planned. The first deliverable is a reproducible
+All milestones below are planned. The first deliverable is a reproducible
 comparison of four arithmetic instructions between C and EMURAL. Working
 rules for contributors and agents are in [AGENTS.md](AGENTS.md).
 
@@ -24,7 +24,7 @@ rules for contributors and agents are in [AGENTS.md](AGENTS.md).
 | Rattle | Executable arithmetic specification with explicit proof assumptions | Arithmetic | This repository, `formal/rattle/` |
 | RTL | Datapath, registers and arithmetic sequencing | Arithmetic | This repository, `rtl/` |
 
-Rattle and RTL stay limited to arithmetic until milestone 15. Division,
+Rattle and RTL stay limited to arithmetic until milestone 8. Division,
 carry and rounding are where a proof and a register-level model add most.
 
 The evidence register, fixtures, comparator and replay tools live here.
@@ -158,7 +158,7 @@ A milestone is complete when its commands pass from a clean checkout and its
 results are committed. Commands below are targets to implement. Build output
 stays in `build/`.
 
-### 8 · Contract and first comparison
+### 1 · Contract and first comparison
 
 1. Create the evidence register and fixture format, with manual cases for
    `01`, `02`, `03` and `07`.
@@ -174,7 +174,7 @@ stays in `build/`.
   Each fault is reported and none raises the coverage.
 - `make quorum-replay CASE=path/to/case.json` reproduces a saved split.
 
-### 9 · Arithmetic in four models
+### 2 · Arithmetic in four models
 
 Extend C to subtraction of magnitudes, multiplication, accumulation and
 normalization. Write the Rattle and RTL models, starting with addition and
@@ -192,7 +192,7 @@ division tacts and the held PC where they can be observed.
 - `make rattle-prove` proves the addition and rounding properties named in
   `formal/rattle/README.md`.
 
-### 10 · CPU, control and drum
+### 3 · CPU, control and drum
 
 Cover all 32 opcode positions in C and EMURAL, including idle codes,
 half and full addressing, indexing, command modification, branches, loop
@@ -207,7 +207,7 @@ Separate architectural tact counts from assumptions about drum rotation.
 - Replays cover address wrap, odd half-word writes, self-modifying
   instructions and overflow stops.
 
-### 11 · Punched tape, printer and console
+### 4 · Punched tape, printer and console
 
 Model punched input, initial start, printer output, single step, stop and
 reset. Keep logical tape timing distinct from measured mechanical timing.
@@ -216,7 +216,7 @@ reset. Keep logical tape timing distinct from measured mechanical timing.
 substitute input from initial start through halt. C and EMURAL agree on
 printer events and the final drum.
 
-### 12 · First DAC exhibit
+### 5 · First DAC exhibit
 
 Build the C core for WebAssembly and run it in a DAC Web Worker. Offer one
 pinned tape with the vector front panel described below, tape loading, run,
@@ -268,7 +268,7 @@ connecting it to the core or drawing the desk.
 - Every visible control either works or is marked inactive, and has a source
   page.
 
-### 13 · Magnetic tape and full operator controls
+### 6 · Magnetic tape and full operator controls
 
 Add search, playback, recording, write protection and the remaining console
 controls. Document the historical spurious addition after full-word transfer
@@ -278,7 +278,7 @@ panel with these controls.
 **Exit check** — `make quorum-ci` covers successful, protected and interrupted
 recordings and compares the resulting media and drum.
 
-### 14 · Historical software
+### 7 · Historical software
 
 Treat each item as a separate deliverable, in this order:
 
@@ -296,7 +296,7 @@ participating models, first divergence, input provenance and a replay command
 for each program. Restricted inputs are optional, and public CI passes
 without them.
 
-### 15 · Wider proofs and upstream fixes
+### 8 · Wider proofs and upstream fixes
 
 Extend Rattle and RTL to selected control behavior. Compare C and RTL with
 the specification and publish assumptions, counterexamples and proof

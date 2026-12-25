@@ -25,7 +25,7 @@ Continue with independent work where possible, and ask when:
 - reuse rights for something you need are unclear
 - the books support several readings and the choice affects the default model
 - a milestone’s scope or exit check needs to change
-- the static front panel in milestone 12 is ready for approval
+- the static front panel in milestone 5 is ready for approval
 - something would be sent to the upstream EMURAL project or its author
 
 ## Working on main

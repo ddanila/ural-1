@@ -7,12 +7,12 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           path: ural-1
           submodules: true
           persist-credentials: false
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: ddanila/emural
           ref: dbc8d26ac4fd760a90e571daaa72a971d3e6e750
@@ -21,7 +21,7 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y iverilog
       - run: make quorum-ci quorum-negative quorum-replay
         working-directory: ural-1
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: observations

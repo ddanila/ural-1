@@ -12,8 +12,7 @@ This work builds on the evidence and experiments in the
 [EMURAL research fork](https://github.com/ddanila/emural/tree/dbc8d26ac4fd760a90e571daaa72a971d3e6e750).
 Milestones 1–3 are implemented. The [measured results](evidence/README.md)
 include known disagreements and unresolved readings. Milestone 4 is next.
-Working
-rules for contributors and agents are in [AGENTS.md](AGENTS.md).
+Working rules for contributors and agents are in [AGENTS.md](AGENTS.md).
 
 ## Participants
 
@@ -181,8 +180,7 @@ milestone 1:
 ## Milestones
 
 A milestone is complete when its commands pass from a clean checkout and its
-results are committed. Build output
-stays in `build/`.
+results are committed. Build output stays in `build/`.
 
 ### 1 · Contract and first comparison
 

@@ -219,20 +219,52 @@ printer events and the final drum.
 ### 12 · First DAC exhibit
 
 Build the C core for WebAssembly and run it in a DAC Web Worker. Offer one
-pinned tape with original console artwork, tape loading, run, step, pause
-and reset, a view of S, R and the drum, and printer output. Link the
-explanations to their sources. Keep verification executables out of the
-visitor build.
+pinned tape with the vector front panel described below, tape loading, run,
+step, pause and reset, a drum view and printer output. Keep verification
+executables out of the visitor build.
 
-**Exit check** — A browser test matches the native observations for the
-pinned tape from initial start through halt, and exercises step, pause,
-reset and printer capture.
+#### Front panel
+
+Draw an original SVG panel in the style of a technical illustration, with
+flat shapes and even line weights. Start with the lamp panel, then add the
+desk controls that the pinned tape needs.
+
+- **Reference.** Take the layout from Zhdanyuk’s manual: figure 1 (scan Z23)
+  for control locations and figure 6 (Z22) for indications. Use photographs
+  of the surviving machine to check colors and details. Record differences
+  between the book and that machine. Do not trace or embed the photographs
+  or EMURAL’s panel images.
+- **Faithful parts.** Keep the order of the lamp rows, the groups of three
+  lamps per octal digit, the Russian lettering, the clock, the nameplate and
+  the red, white and black key columns.
+- **Color.** Use a dark grey-green panel with cream lines. Reserve amber for
+  lit lamps and active data paths.
+- **Explanations.** Show the octal digit under each lamp group. Highlight
+  transfers between the drum, R and S as an instruction runs. Fade controls
+  that the current tape does not use. Each control offers its name, an
+  English translation and the source page. Mark these additions as modern
+  aids and let the visitor turn them off.
+- **Implementation.** Give every lamp and control a stable ID and drive it
+  from the C core’s observations. The panel holds no machine state of its
+  own. Support keyboard use, reduced motion and small screens, and never
+  convey a state by color alone.
+
+**Exit check**
+
+- A browser test matches the native observations for the pinned tape from
+  initial start through halt, and exercises step, pause, reset and printer
+  capture.
+- At selected steps the test reads the lamps back as S, R, PC, command, ω
+  and φ and compares them with the core.
+- Every visible control either works or is marked inactive, and has a source
+  page.
 
 ### 13 · Magnetic tape and full operator controls
 
 Add search, playback, recording, write protection and the remaining console
 controls. Document the historical spurious addition after full-word transfer
-and retain corrected behavior by default. Add these controls to the exhibit.
+and retain corrected behavior by default. Complete the desk in the vector
+panel with these controls.
 
 **Exit check** — `make quorum-ci` covers successful, protected and interrupted
 recordings and compares the resulting media and drum.

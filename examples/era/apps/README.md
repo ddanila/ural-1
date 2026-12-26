@@ -61,7 +61,7 @@ Run `make era-sigma`. Start with a clear drum, mount
 `reload.upt` in the punched reader and use **Начальный пуск**.
 Inspect the first full result at 4060. It should be `202000000007`,
 packed 65. The nominal 10 ms tact makes this a long job on a timed panel.
-The [offscreen test](../../../tests/panel.cpp) uses the same drives at full
+The [offscreen test](https://github.com/ddanila/emural/blob/research-2026-12/tests/panel.cpp) uses the same drives at full
 speed. To produce your own recording, first boot `translate.upt` with a
 blank writable tape, save at the 1402 halt, clear the drum and replay as above.
 
@@ -155,5 +155,5 @@ and the exact tolerance boundary.
 
 `make test-era-apps` covers the chapter inventory, boundary queries,
 the printed conflicts, all six production fixtures, a skipped group,
-input rejection and media parity. It also runs under `make test`.
+input rejection and media parity. It also runs under `make regression`.
 `make test-era-apps-extended` adds 36 seeded jobs and nine more triangle sizes.

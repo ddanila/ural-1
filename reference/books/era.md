@@ -54,7 +54,7 @@ See the [library conventions](../../library/reconstruction.md).
 * On Qt, insert `translate.upt`, create a blank writable magnetic tape
   and use **Начальный пуск**. At the halt save the magnetic image. Clear
   the drum, mount the recording, insert `reload.upt` and boot again.
-  The [offscreen panel test](../../tests/panel.cpp) exercises this path.
+  The [offscreen panel test](https://github.com/ddanila/emural/blob/research-2026-12/tests/panel.cpp) exercises this path.
 
 ## Write a deck
 

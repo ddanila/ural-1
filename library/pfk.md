@@ -11,7 +11,7 @@ relocator as an independent check of the final drum.
 ## Reproduce an individual job
 
 ```sh
-make
+make build/ural-run
 python3 tools/pfk.py asin2 --base 1200 -o build/asin2
 build/ural-run build/asin2.mem
 build/ural-run build/asin2.upt --magnetic build/asin2.umt --trace build/asin2.trace --dump-drum build/asin2.end

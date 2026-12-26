@@ -23,7 +23,7 @@ even octal base. The following example includes the smallest positive
 fraction, one half and the largest positive fraction.
 
 ```sh
-make
+make build/ural-run
 python3 tools/smolnikov.py --base 1200 000000000001 200000000000 377777777777 -o build/my.mem
 build/ural-run build/my.mem --trace build/my.trace
 python3 tools/smolnikov.py 200000000000 -o build/my.upt
@@ -124,7 +124,7 @@ workflow](../reference/README.md) for tooling and model provenance.
 
 ## Numerical and timing audit
 
-Run `make test` for the routine CI campaign or `make test-library-extended`
+Run `make regression` for the routine CI campaign or `make test-library-extended`
 for the larger one. [Tests](../tests/library.py) use the production CPU
 with default overflow handling. Inputs include normalization boundaries,
 neighbors of powers of two and of the reduced polynomial center, the

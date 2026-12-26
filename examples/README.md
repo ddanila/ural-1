@@ -23,13 +23,13 @@ A full word occupies two successive lines.
 Run from the checkout root with Python 3 and a C++17 compiler.
 
 ```sh
-make
+make build/ural-run
 python3 tools/ural.py asm examples/sequential.asm -o build/loop.mem \
   --listing build/loop.lst --symbols build/loop.json --tape build/loop.upt
 build/ural-run build/loop.mem --trace build/loop.trace --dump-drum build/end.mem
 build/ural-run build/loop.upt --max-tacts 200
 python3 tools/ural.py dis build/loop.mem -o build/recovered.asm
-python3 tools/ural.py dis tests/loader.upt --zone 3 --origin 0011 -o build/zone3.asm
+python3 tools/ural.py dis ../emural/tests/loader.upt --zone 3 --origin 0011 -o build/zone3.asm
 ```
 
 A direct start takes 32 tacts for this example. The same program started

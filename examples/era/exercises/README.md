@@ -190,5 +190,5 @@ verification. A small computed determinant alone does not establish rank.
 Run `make test-era-exercises`, `make test-era-exercises-extended` or
 `make test-era-chapter7`. The extended suite adds seeded differential
 cases across the sequence, vector, search and matrix families. The full
-CPU suite runs the standard exercise tests and the offscreen Qt suite boots
+CPU suite runs the standard exercise tests and the [archived Qt suite](https://github.com/ddanila/emural/blob/research-2026-12/tests/panel.cpp) boots
 E15, E14 and E30 through the panel drives.

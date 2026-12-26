@@ -249,6 +249,74 @@ M identifies a one-based scan of Smolnikov_programmirovanie_ural.djvu
 in [SHA256SUMS](SHA256SUMS). These are additional checks outside the
 265-scan T/Z inventory. Printed pages in this selection are scan minus one.
 
+### M94–104 and M329–331 · Smolnikov, 1961
+
+Printed p. 93 points to the plates at the back. The two unnumbered
+foldouts and the correction slip follow the numbered text. The owner's
+paper copy agrees with the digital edition on these sheets. The photographs
+and scans remain local. See [the two working consoles](../evidence/devices.md#dac-publication).
+
+**II.7 · Панель сигнализации (M329).** Read left to right with the
+most significant position first. The accumulator has two sign positions
+and 35 magnitude positions. The arithmetic register has one sign position
+and 35 magnitude positions. Its sign lamp at a stop is unreliable (M95
+p. 94). The control register has 36 positions. Below these sit the five
+decoder lamps, eleven counter lamps, φ and ω over the clock and eighteen
+command lamps. The first command lamp is unnumbered. At an automatic
+stop distinguish the previous operation from the next command and its
+address (M96 p. 95). The octal overlay in DAC shows raw bits, including
+both accumulator sign positions.
+
+The eight mode lamps are magnetic record/playback, punched tape input,
+result printing, perforation, program printing I and II, repeated output
+and stop. M97 p. 96 omits perforation from its enumeration. The plate
+explicitly labels it. Three causes of stopping indicate power failure,
+magnetic access and punched access. The remaining five indicate service
+control, command reset inhibit, drum and tape write inhibits and φ block.
+The clock has a subsidiary seconds dial. The lamp surrounds are hexagonal.
+
+**II.8 · Пульт управления (M330).** The drawn plate reads СССР ☆ МП и СА,
+Универсальная автоматическая цифровая вычислительная машина, Урал,
+САМ, 1957, № 009. These identify the illustration. They do not establish
+the provenance of a surviving machine. The left group has a 0–300 V meter,
+two selectors, mains, heater/bias and anode controls, followed by drum
+and tape controls. The erase buttons are far apart (M102 p. 101).
+
+The six command and twelve accumulator columns run from 7 to 0 downwards.
+Вз and И flank the outside ends. The central + and − markings have
+**unresolved** switching semantics. M103–104 pp. 102–103 describe octal
+entry, release and transfer. The drawing alone cannot establish how ±
+would modify an already signed entry. The lower row places punched access,
+initial start/reset, stop, start, single step, skip, repeat and command
+reset inhibit beneath the keyboard.
+
+At right the stop enable precedes address bits 11–1 (M97). The φ controls
+are block, reset and stop (M97–98). Block takes priority in the text.
+Printing controls include program I/II, octal/decimal and accumulator
+print. Transfer switches ascend 1–7 above control address switches 12–1.
+Both decimal selectors must be on for decimal printing (M101 p. 100).
+
+**Desk replay (M104 p. 103).** Transfer 22 1345 with И and single step.
+Read 1345 on СЧК. For the separate decimal example the printed target is
++0.123695875. Enter 022155126072 on the accumulator keyboard. Its packed
+digits with the implicit low bit restored are 0x123695874. The final digit
+must be even (M95, M101). Printing gives +123695874 with both decimal
+switches on and 022155126072 with either off. The difference in the last
+digit is outside the correction slip.
+
+### M331 · Замеченные опечатки · order 297
+
+| Printed page | Scan | Correct reading and scope |
+|---|---|---|
+| 100 | M101–102 | Read the 23 0004 branching example on p. 101 after the clause about taking one of several branches. It illustrates the transfer switches. |
+| 114 | M115 | The opcode spans positions 17 through 13 inclusive. Position 18 is separate and the address occupies 12–1. |
+| 192 | M193 | Line 19 from the top refers to the previous case, в предыдущем. |
+| 194 | M195 | Line 2 gives A₁ + A₂ = A₃. The third term is the result. |
+| 249 | M250 | Line 3 contrasts fixed and arbitrary (произвольными) subroutine addresses. |
+| 323 | M324 | Third and fourth lines from the bottom together read 00 0076 followed by 00 0075 in page order. See [zone 0066](../library/reconstruction.md). |
+
+The slip attributes the first five to the printer and the last to the publisher.
+
 ### M99–101 · с. 98–100
 
 > Первый режим печати позволяет последовательно вывести на печать в восьмеричной системе счисления содержимое неполных ячеек магнитного барабана, начиная с ячейки m.

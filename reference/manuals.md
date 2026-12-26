@@ -160,7 +160,7 @@ Z11 p. 10. The rule above the example says an enabled key executes the
 successor. The example says key 6 **on** at 0127 (23 0006) skips
 0130 (22 0214) and reaches 0131 (37 7422), stopping with the contents
 of 7422 in S. Off takes the jump to 0214. Tests use the example.
-Smolnikov M119–120 independently confirms the example. Follow enabled
+Smolnikov M101–102 (read in M331 order) and M119–120 confirm the example. Follow enabled
 = skip, preserving the contradictory sentence in the transcription.
 M121 specifies that 37 loads the operand and stops at the next command.
 

@@ -96,11 +96,31 @@ to DAC's `public/ural-1/`. Copy `build/visitor.json` to
 Only the C executable is delivered to visitors. The browser worker advances
 bounded batches and sends snapshots to an original vector drawing.
 
-Z23 fig. 1 provides control locations and Z22 fig. 6 the lamp functions.
+Open [Smolnikov’s desk](https://ddanila.github.io/dac/ural-1.html?console=1957)
+or choose **Console** to switch views while retaining the machine, paper,
+media, switch settings and pending keyboard digits. The 1959 view opens
+by default. Z23 fig. 1 provides control locations and Z22 fig. 6 the lamp functions.
 The 1959 console photographs in the research checkout show a missing
 S lamp at position 17 and a missing drum-heater lens. Both are drawn.
 The surviving heater caption takes the place of the figure's punch lamp.
-The nameplate is simplified. Power, heating, the clock and transport
+Its nameplate is simplified.
+
+The **1957** view uses Smolnikov (1961) II.7–8, M329–330, including
+the illustrated nameplate date and number. See the [plate inventory,
+desk replay and errata](../reference/transcriptions.md#m94104-and-m329331--smolnikov-1961).
+Both views share one C core. The 1957 magnetic lamp combines recording
+and playback. Perforation replaces the heater and follows punched output.
+Both φ switches can be set. Block overrides stop until released, and
+both off means skip (M97–98 pp. 96–97). The 1959 selector displays the
+effective response. Program I and II select mutually exclusive listing
+modes. Press the active switch again to turn listing off.
+The auxiliary strip houses the split-step, printer decimal, perforation and
+group controls outside II.8. The service lamp reflects the core's split
+switch as a proxy. The association is **unresolved**. The centre ± symbols
+are illustrative. Enter sign in the high octal digit. Paint, dimensions
+and key colours are reconstruction choices for these monochrome plates.
+
+Power, heating, the clock and transport
 mechanics are illustrative. The two erase buttons latch for keyboard
 access. Modern single-tact debugging can enter a group, whereas the
 historical single-step key cannot (Z5–6 pp. 4–5). Split normalization

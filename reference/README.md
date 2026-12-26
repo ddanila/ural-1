@@ -149,3 +149,5 @@ correction of both, using the repeated operand in the register row.
 Keep Tesseract for historical comparison only. Retain the DjVu, rendered
 pages, raw readings, queues and model files locally. Publish checked
 text with its scan number and mark incomplete coverage explicitly.
+
+[Smolnikov’s foldouts and all six errata](transcriptions.md#m94104-and-m329331--smolnikov-1961) cover the signal panel, desk, instruction fields and library correction.

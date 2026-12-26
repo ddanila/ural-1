@@ -53,6 +53,13 @@ with tempfile.TemporaryDirectory() as tmp:
         assert {r["name"] for r in manifest if r["checksum"] != r["computed"]} == (
             set(pfk.CORRECTIONS) if variant == "printed" else set()
         )
+        # M324 p. 323 vs M331. Check the word itself independently of the
+        # correction table and regenerated checksums.
+        tape = (d / f"{variant}.umt").read_text().splitlines()
+        start = tape.index("zone 0066") + 1
+        pair = start + 0o142 // 2
+        assert tape[pair] == ("000075000076" if variant == "printed" else "000076000075")
+        assert tape[pair + 1] == "513457162205"
         output = d / f"{variant}-cpu.umt"
         for ext in ["upt", "mem"]:
             _, _, events = run(

@@ -47,15 +47,36 @@ Internet Archive.
 Volume I covers the general description, instructions, element symbols and
 the plug-in packages, with tube-level circuit diagrams and parts lists. Volume
 II covers chapters 7–8, volume III the drum, punched tape, magnetic tape and
-control unit (chapters 9–12), and volume IV power, construction, test
-equipment, keyboard, verifier, punch and printer (chapters 14–20).
+control unit and their joint work in group transfers (chapters 9–13), and
+volume IV power, construction, test equipment, keyboard, verifier, punch and
+printer (chapters 14–20).
 
-**These page ranges come from a first look at the scans.** Most pages have
-not been checked for completeness or legibility. Volume I runs backwards, and
-parts of the other volumes separate facing pages or run backwards. Some pages
-are photographed more than once. The introduction to volume I (PDF 266)
-warns that the drawings were still being corrected and may not be exact.
-The embedded OCR is unusable for the Russian text.
+Cite the first file as A and the second as B with the one-based PDF page, so
+A393 is volume II p. 149. The [page register](description/pages.csv) gives the
+volume, printed pages and figures of every scan. Volume I uses the stamped
+sheet numbers and runs backwards. Volumes II and III photograph one side of
+each leaf forwards and the other backwards. Basis `read` means the printed
+number was recognized, `sequence` that it follows from neighbouring scans
+(an unnumbered fold-out can show the number of a page beside it),
+`figure` that the [other scan](scans.csv) ties the plate to that page and
+`checked` that it was read by eye. [Gaps](description/gaps.csv) lists printed
+pages and figures not located. [Corrections](description/corrections.csv)
+says whether a figure was identified from its caption or from a citation in
+the text. A location says nothing about legibility.
+
+The introduction to volume I (A266) warns that the drawings were still being
+corrected and may not be exact. Figure 8.47 already contradicts its text.
+
+```sh
+python3 reference/description.py                    # check the registers
+ocr/vision-env/bin/python description_ocr.py         # from reference/
+ocr/vision-env/bin/python description_ocr.py --tiles # reread hard pages
+python3 reference/description.py --build
+python3 reference/description.py --search 'клапан'
+```
+
+Search folds letters this typescript and model confuse, such as ы with н and
+ж with х, and can return false matches. Check every reading on the scan.
 
 Keep the PDFs in the ignored `ocr/source/` and check them from this directory
 with `sha256sum -c technical-description.sha256`. Reuse rights are unclear,
@@ -156,10 +177,10 @@ repository root. Add `--local` to verify the scans and OCR report alignment.
 
 **Pagination exception.** T164 (p. 148) refers to figures 8.46, 8.47
 and 8.48. T165 carries 8.46, T166 starts at p. 150, and T169 carries
-8.48. No separate scan has been identified for p. 149 or 8.47. Keep this
-gap open when reconstructing normalization timing. The register follows
-the contents on T240 and Z21. Page numbers on inserts are deliberately
-left unassigned where they would shift later folios.
+8.48. This scan lacks p. 149 with figure 8.47, the timing of Нр1. The CIA
+copy has it at A393 (see [above](#complete-technical-description-volumes-iiv)).
+The register follows the contents on T240 and Z21. Page numbers on inserts
+are deliberately left unassigned where they would shift later folios.
 
 ## Reviewed evidence
 

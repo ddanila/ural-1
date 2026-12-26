@@ -4,6 +4,7 @@ PYTHON ?= python3
 .PHONY: evidence-check catalog books
 evidence-check:
 	$(PYTHON) reference/check.py
+	$(PYTHON) reference/description.py
 	$(PYTHON) reference/books.py
 	$(PYTHON) tools/catalog.py --check
 

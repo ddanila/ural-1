@@ -135,7 +135,7 @@ def compare(case, traces):
 def matrix(records):
     out = {
         f"{i:02o}": {
-            "status": "unsupported" if i == 0o31 else "untested",
+            "status": "untested",
             "fields": {},
             "totals": Counter(),
         }

@@ -8,6 +8,10 @@ the [book and evidence register](reference/README.md) and an
 [instruction card](isa/card.md). Run `make evidence-check` with Python 3.11
 or later to check the registers.
 
+[Operate the Ural-1 in DAC](https://ddanila.github.io/dac/ural-1.html).
+See [punched input, magnetic recording and the browser build](evidence/devices.md)
+for milestones 4–6.
+
 Milestones 1–3 compare a [C core](third_party/dac-emulation),
 an external EMURAL executable and independent [Rattle](formal/rattle/README.md)
 and [RTL](rtl/README.md) arithmetic models. See the

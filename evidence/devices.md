@@ -1,0 +1,96 @@
+# Tape drives and operator console
+
+[Operate Ural-1 in DAC](https://ddanila.github.io/dac/ural-1.html)
+or run `make quorum-ci`. To inspect the two historical loaders use
+
+```sh
+make quorum-replay CASE=build/quorum/replay/zhdanyuk.json
+make quorum-replay CASE=build/quorum/replay/load-runnable.json
+```
+
+[Scan IDs and editions](../reference/README.md) identify all pages below.
+The [console and media notes](https://github.com/ddanila/dac-emulation/blob/48746e7f/machines/ural1/README.md)
+describe the independent C model. Its source is in the pinned
+[dac-emulation repository](https://github.com/ddanila/dac-emulation/tree/48746e7f/machines/ural1).
+The external reference uses only the pinned executable and credited media.
+
+## Initial start and output
+
+Zhdanyuk Z18–20 pp. 17–19 and Smolnikov M103 p. 102, M106 p. 105
+describe the zone 2 boot. The initial counter shows 0001 and command
+00 0002 while seeking. Our C model folds the implied jump into the last
+bootstrap write. During the next search PC holds 0004 and РГК shows
+01 0003, changing to 00 1723 during input. The second group holds
+0010 and reads signed packed decimal data through 7402.
+
+The Zhdanyuk case uses the seven published halves and the documented
+halt at 0011. Z13 p. 12 supplies the example −0.937689432, packed as
+623355045031. Its placement and the zero padding are editorial. Both
+runners stop with PC 0012 and no printing. In the visitor deck the
+substitute program divides 91/256 by 7/16 (T50 p. 47), prints
+320000000000 and advances the paper. All transferred halves, final
+drum cells and printer events agree. See Z8–11 pp. 7–10, M99–101
+pp. 98–100 for program listing, print format and accumulator output.
+
+## Magnetic tests and limits
+
+M139–143 pp. 138–142 and K34 p. 258 cover the three-line group,
+inclusive endpoints and recording. The M142–143 hardware fault could
+issue a false addition at the end of full transfers. Use corrected
+behavior. Odd full endpoints and the recording limit retain their
+[registered qualifications](../reference/discrepancies.csv).
+
+The two generated recorders each write 21 zones byte for byte, using
+the printed and corrected variants from the [credited decks](../NOTICE.md).
+Replacement commits only at the end of a zone. In the four-tact interruption
+test C has staged four halves and EMURAL two. Both preserve the old zone.
+A protected mount stops without changes. Missing zones return a media error.
+The small public round trip records operands in 0011 and reads them back.
+A second deck uses only playback.
+
+The repaired Smolnikov loader (M262–263 pp. 261–262) uses labelled
+substitute application and decimal data from the research fork. The
+printed library stops at 3722 with −0. The runnable variant passes 3720
+with +0 and ends at 3731. Both models reproduce all 96 converted values
+within two units of 2⁻³⁵ of their exact rational inputs. The separate
+application prints 160342031701 and 101103000614 in both runners.
+
+**Unresolved arithmetic difference.** Input transfers agree. Six converted
+words beginning at half addresses 1526, 1564, 1620, 1646, 1706 and 1760
+differ by two low units each. The independent 43-bit end-around sum of
+4000–7774, including the six extra bits, reproduces each machine's own
+result at 7776. C reports 523767333664 and EMURAL reports 523767333650.
+The application also differs at 1121. The [exact observations](disagreements.json)
+are regression checks. They do not identify which conversion is historical.
+
+## Observation boundary
+
+Protocol 2 embeds the input deck, optional tape, ordered resume addresses,
+write permission, limits and both observations in every device replay.
+The comparator checks ordered zone selections, data halves, commits,
+halts, final PC and R, printer events, full drum and exported medium.
+Each field counts once per case. The first difference is the first
+differing compared field in report order. Instructions inside the
+library are outside this comparison. Device cases never add four-way
+arithmetic coverage. Search scheduling differs between runners, so the
+logical tact totals are recorded separately. No motor speed is inferred.
+
+## DAC publication
+
+With Emscripten on PATH (tested with 4.0.23) run `make exhibit`.
+Copy the four files listed in `build/media/manifest.json` and that manifest
+to DAC's `public/ural-1/`. Copy `build/visitor.json` to
+`tests/ural-native.json` there and run `npx playwright test tests/ural.spec.js`.
+Only the C executable is delivered to visitors. The browser worker advances
+bounded batches and sends snapshots to an original vector drawing.
+
+Z23 fig. 1 provides control locations and Z22 fig. 6 the lamp functions.
+The 1959 console photographs in the research checkout show a missing
+S lamp at position 17 and a missing drum-heater lens. Both are drawn.
+The surviving heater caption takes the place of the figure's punch lamp.
+The nameplate is simplified. Power, heating, the clock and transport
+mechanics are illustrative. The two erase buttons latch for keyboard
+access. Modern single-tact debugging can enter a group, whereas the
+historical single-step key cannot (Z5–6 pp. 4–5). Split normalization
+does not emulate the undocumented incorrect numerical result. See the
+[operator notes](../reference/manuals.md) for additional differences.

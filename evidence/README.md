@@ -1,4 +1,4 @@
-# Reproducing the first three milestones
+# Reproducing the Ural comparison
 
 The [register](../reference/README.md) identifies editions and checksums.
 T is the technical description volume 2, K the Krinitsky excerpts,
@@ -56,11 +56,11 @@ tact boundary for CPU programs.
 
 | Suite | Matching | Documented splits | Unresolved | Unexpected |
 |---|---:|---:|---:|---:|
-| Eight pairs from seed 1958 plus directed cases and five product witnesses | 106 | 21 | 5 | 0 |
-| All 32 pairs and directed cases | 293 | 45 | 5 | 0 |
+| Eight pairs from seed 1958 plus directed cases and five product witnesses | 116 | 24 | 5 | 0 |
+| All 32 pairs and directed cases | 303 | 48 | 5 | 0 |
 
-All 31 supported positions were exercised. Group 31 has a separate C
-unsupported-stop probe. Odd group transfers remain open. The five
+All 32 positions are exercised. See [device checks](devices.md) for
+group 31 and the three library discrepancies. Odd group transfers remain open. The five
 unscored cases cover division by zero, 0/0, two zero products and odd
 full addressing. Even the zero accumulation on which all runners agree
 stays open. The twelve fault injections (changed S bit, absent ω and

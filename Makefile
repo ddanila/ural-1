@@ -42,3 +42,9 @@ quorum-replay: quorum-tools
 
 rattle-prove:
 	$(MAKE) -C formal/rattle prove
+
+.PHONY: exhibit
+exhibit:
+	$(MAKE) -C third_party/dac-emulation wasm-ural1 build/ural1-run
+	$(PYTHON) quorum/media.py
+	$(PYTHON) quorum/package.py

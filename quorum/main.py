@@ -8,7 +8,9 @@ import struct
 import subprocess
 from pathlib import Path
 
-from cases import ARITH, SEED, arithmetic_cases, check, controls, cpu, validate
+import devices
+import media
+from cases import ARITH, SEED, arithmetic_cases, check, controls, validate
 from compare import ALL, compare, matrix, participants
 from restore import PIN, verify
 from runners import BIN, COMMANDS, DAC, EM, run
@@ -170,6 +172,16 @@ def accepted():
 
 def replay(path):
     data = json.loads(path.read_text())
+    if data["protocol"] == 2:
+        rec = devices.judge(data["case"], accepted(), OUT / "rerun", save)
+        check(
+            rec["status"] != "failed"
+            and json.loads(Path(rec["replay"]).read_text())["observations"]
+            == data["observations"],
+            "device replay changed",
+        )
+        print(rec["id"], rec["status"], rec.get("first"))
+        return
     check(data["protocol"] == 1, "unsupported replay")
     case = data["case"]
     validate(case)
@@ -333,10 +345,7 @@ def main():
         )
     check(len({c["id"] for c in batch}) == len(batch), "duplicate fixture")
     cases = [judge(case, allowed, OUT) for case in batch]
-    check(
-        run("C", cpu("group", "K33", [0o310000]))[0]["stop"] == "unsupported",
-        "31 support changed",
-    )
+    cases.extend(devices.judge(c, allowed, OUT, save) for c in media.fixtures())
     report(cases, models)
     if args.extended:
         check(allowed.keys() <= {r["id"] for r in cases}, "stale exception")

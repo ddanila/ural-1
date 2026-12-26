@@ -10,8 +10,8 @@ see why the machine produced each result.
 
 This work builds on the evidence and experiments in the
 [EMURAL research fork](https://github.com/ddanila/emural/tree/dbc8d26ac4fd760a90e571daaa72a971d3e6e750).
-Milestones 1–3 are implemented. The [measured results](evidence/README.md)
-include known disagreements and unresolved readings. Milestone 4 is next.
+Milestones 1–6 are implemented. The [measured results](evidence/README.md)
+include known disagreements and unresolved readings. See the [device and DAC checks](evidence/devices.md). Milestone 7 is next.
 Working rules for contributors and agents are in [AGENTS.md](AGENTS.md).
 
 ## Participants

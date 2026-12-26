@@ -16,5 +16,8 @@
  "K33":["K33–34 pp.259,258 table 8.1","Idle positions, halt, group, feed and print","high"],
  "M120":["M120–121 pp.119–120","Successor addressing and bounded counter","medium"],
  "Z7":["Z7 p.6","Unblocked overflow stop","high"],
+ "Z19":["Z18–20 pp.17–19, M103 p.102, M106 p.105, T50 p.47","Initial start and two punched transfers. Substitute zone 3 and 4 contents.","high"],
+ "M142":["M139–143 pp.138–142, K34 p.258, Z5 p.4","Magnetic group and recording. Logical interruption boundaries are editorial.","medium"],
+ "M262":["M262–263 pp.261–262","Reconstructed library loader with substitute application and data. Conversion discrepancy unresolved.","medium"],
  "open":["reference/discrepancies.csv","Alternative readings excluded from totals","unresolved"]
 }

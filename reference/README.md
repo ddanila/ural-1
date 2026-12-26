@@ -33,6 +33,34 @@ The [additional textbook register](books/README.md)
 covers Kitov and Krinitsky (1959) and Yushchenko (1963). These PDFs
 have a [separate checksum file](historical.sha256) for local copies.
 
+## Complete technical description, volumes I–IV
+
+Two declassified CIA files together hold all four volumes of the 1958
+description. Each is a bitonal scan of about 420 dpi. Copies come from the
+Internet Archive.
+
+| File | Contents, one-based PDF pages | Pages |
+| --- | --- | ---: |
+| [CIA-RDP81-01043R004100100001-0](https://archive.org/details/cia-readingroom-document-cia-rdp81-01043r004100100001-0) | Cover sheet and separate operating instructions, volume I in an English translation (to 266), volume II in Russian (268–586) | 586 |
+| [CIA-RDP81-01043R004100090001-2](https://archive.org/details/cia-readingroom-document-cia-rdp81-01043r004100090001-2) | Volume IV (1–221), an unrelated cover (222), volume III (223–579). The catalogue title names only volume 4 | 579 |
+
+Volume I covers the general description, instructions, element symbols and
+the plug-in packages, with tube-level circuit diagrams and parts lists. Volume
+II covers chapters 7–8, volume III the drum, punched tape, magnetic tape and
+control unit (chapters 9–12), and volume IV power, construction, test
+equipment, keyboard, verifier, punch and printer (chapters 14–20).
+
+**These page ranges come from a first look at the scans.** Most pages have
+not been checked for completeness or legibility. Volume I runs backwards, and
+parts of the other volumes separate facing pages or run backwards. Some pages
+are photographed more than once. The introduction to volume I (PDF 266)
+warns that the drawings were still being corrected and may not be exact.
+The embedded OCR is unusable for the Russian text.
+
+Keep the PDFs in the ignored `ocr/source/` and check them from this directory
+with `sha256sum -c technical-description.sha256`. Reuse rights are unclear,
+so do not commit pages or raw text.
+
 ## Local Russian OCR with PP-OCRv5
 
 The current outputs live under `ocr/ppocr/`. The pipeline reads the original

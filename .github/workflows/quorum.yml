@@ -10,7 +10,7 @@ permissions:
 jobs:
   compare:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
         with:
@@ -22,6 +22,7 @@ jobs:
           repository: ddanila/emural
           ref: dbc8d26ac4fd760a90e571daaa72a971d3e6e750
           path: emural
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@v6
         with:
@@ -37,8 +38,28 @@ jobs:
         working-directory: ural-1
       - run: make workload-replay CASE=build/workloads/lib-sincos/replay.json
         working-directory: ural-1
+      - run: make quorum-control control-replay CASE=build/verification/replay/marked-group.json
+        working-directory: ural-1
       - if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-        run: make workloads-extended
+        uses: actions/checkout@v7
+        with:
+          repository: ddanila/rattle
+          ref: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+          path: rattle
+          persist-credentials: false
+      - if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        name: Restore proof tools
+        run: |
+          sudo apt-get install -y --no-install-recommends yosys
+          curl -fsSL --retry 3 https://github.com/diffblue/cbmc/releases/download/cbmc-6.6.0/ubuntu-24.04-cbmc-6.6.0-Linux.deb -o cbmc.deb
+          echo '8add27e726425984852b1de8ef44c7624e19e6b736a65ee2b8113da27c55a204  cbmc.deb' | sha256sum -c -
+          dpkg-deb -x cbmc.deb "$RUNNER_TEMP/solver"
+          echo "$RUNNER_TEMP/solver/usr/bin" >> "$GITHUB_PATH"
+          curl -fsSL --retry 3 https://github.com/ddanila/rattle/releases/download/toolchain-3237c1496/rattle-3237c1496-linux-x86_64.tar.gz -o rattle.tar.gz
+          echo '8d340c99a0e5428d0867e42c5c3ab8a4949a02995f79a84ef346674d47a799e0  rattle.tar.gz' | sha256sum -c -
+          tar -C rattle -xzf rattle.tar.gz rattle/build/rattle rattle/build/cargo/release/antt
+      - if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: make regression-extended verification-report
         working-directory: ural-1
       - uses: actions/upload-artifact@v7
         if: always()
@@ -47,6 +68,10 @@ jobs:
           path: |
             ural-1/build/quorum
             ural-1/build/workloads
+            ural-1/build/verification/*.json
+            !ural-1/build/verification/cbmc-*.json
+            ural-1/build/verification/report.md
+            ural-1/build/verification/replay
   regression:
     runs-on: ubuntu-24.04
     timeout-minutes: 15

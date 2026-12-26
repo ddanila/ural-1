@@ -53,3 +53,4 @@ exhibit:
 	$(PYTHON) quorum/package.py
 
 include software.mk
+include verification.mk

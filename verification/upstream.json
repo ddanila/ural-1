@@ -1,0 +1,23 @@
+{
+  "bases": {
+    "master": "a64fff04a446a351d5e8a8c058ddf2357a02df47",
+    "architecture_change": "bb197fbeb9065cb7707cde30499041eff626da80"
+  },
+  "fixes": {
+    "negative-overflow": {
+      "title": "Set omega for the negative overflow sign pair in 01",
+      "source": "Technical description II p. 36",
+      "revision": "c3b912bea197ccb545afd205ec80b026e70de35d"
+    },
+    "halt-37": {
+      "title": "Load the operand and stop at the next command for 37",
+      "source": "Zhdanyuk p. 10, Smolnikov p. 120, Krinitsky table 8.1 p. 259",
+      "revision": "aedea9946c5ca27fad3b150f77ce767017a6806c"
+    },
+    "overflow-fetch": {
+      "title": "Select the overflow successor before fetching its command",
+      "source": "Zhdanyuk pp. 6–7",
+      "revision": "bd98471b6d6e0baeaac3967d20766b357941d0c1"
+    }
+  }
+}

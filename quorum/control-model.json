@@ -1,0 +1,8 @@
+{
+  "tag": "control-1ac8a983",
+  "asset": "ural-control-x86_64-linux",
+  "source": "1ac8a983a010038915e7582132947cd29e92d889",
+  "compiler": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+  "sha256": "32a7306483cea16ba179b7c3af1f85496796fdcbc4f7e3c6d7f95b360ba3fe60",
+  "inputs": "e78625dcf93bed43af6ec39d6d04222fa74b81b6f74299c8d36d05830840c874"
+}

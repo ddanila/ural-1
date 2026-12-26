@@ -306,5 +306,11 @@
       {"tact": 4, "op": "07", "phase": 3, "field": "phi", "values": {"C": 1, "EMURAL": 0, "RTL": 1, "Rattle": 1}, "expected": null}]},
   {"id": "skip-over-wrap", "source": "T72 p.69, Z7 p.6", "reason": "EMURAL retains φ after overflow. The reconstruction resets it on the next non-division tact.",
     "observations": [
-      {"tact": 3, "op": "37", "phase": 1, "field": "phi", "values": {"C": 0, "EMURAL": 1}, "expected": null}]}
+      {"tact": 3, "op": "37", "phase": 1, "field": "phi", "values": {"C": 0, "EMURAL": 1}, "expected": null}]},
+  {"id": "control-overflow-skip", "status": "accepted", "source": "T72 p.69, Z7 p.6", "reason": "EMURAL retains φ on halt, C reports a new event only.", "observations": [{"step": 3, "field": "phi", "values": {"C": 0, "EMURAL": 1}}]},
+  {"id": "control-overflow-block", "status": "accepted", "source": "T72 p.69, Z7 p.6", "reason": "EMURAL retains φ on halt, C reports a new event only.", "observations": [{"step": 3, "field": "phi", "values": {"C": 0, "EMURAL": 1}}]},
+  {"id": "control-marked-group", "status": "unresolved", "source": "M130 p.129", "reason": "External-memory group excluded from indexed instructions. Diagnostic marked group held by EMURAL, indexed elsewhere.", "observations": [{"step": 1, "field": "command", "values": {"C": "710076", "EMURAL": "710100", "Rattle": "710076", "RTL": "710076"}}]},
+  {"id": "control-seed-1958-1", "status": "unresolved", "source": "M130 p.129", "reason": "External-memory group excluded from indexed instructions. Diagnostic marked group held by EMURAL, indexed elsewhere.", "observations": [{"step": 2, "field": "command", "values": {"C": "705674", "EMURAL": "711150", "Rattle": "705674", "RTL": "705674"}}]},
+  {"id": "control-seed-1958-12", "status": "unresolved", "source": "M130 p.129", "reason": "External-memory group excluded from indexed instructions. Diagnostic marked group held by EMURAL, indexed elsewhere.", "observations": [{"step": 2, "field": "command", "values": {"C": "710405", "EMURAL": "714151", "Rattle": "710405", "RTL": "710405"}}]},
+  {"id": "control-seed-1958-29", "status": "unresolved", "source": "M130 p.129", "reason": "External-memory group excluded from indexed instructions. Diagnostic marked group held by EMURAL, indexed elsewhere.", "observations": [{"step": 2, "field": "command", "values": {"C": "705161", "EMURAL": "711013", "Rattle": "705161", "RTL": "705161"}}]}
 ]

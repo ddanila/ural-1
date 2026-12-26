@@ -23,6 +23,11 @@ EMURAL. After setup, use `make workloads` for the matrix or
 Open [Historical software](https://ddanila.github.io/dac/ural-1.html#software)
 to explore the catalogue in DAC.
 
+Milestone 8 compares [control transitions](evidence/verification.md) across
+the four models. Run `make quorum-control` after setup. The full
+`make verification-report` adds proofs, witness replays, historical workloads
+and regressions for [three independent EMURAL fixes](evidence/upstream.md).
+
 ## Run on x86-64 Linux
 
 Install Git, Make, Python 3.11+, C and C++17 compilers, curl and Icarus

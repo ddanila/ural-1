@@ -72,6 +72,7 @@ def external(trace, summary, entry):
         rows.append(
             {
                 "pc": entry,
+                "stored": _original,
                 "command": command,
                 "s": s,
                 "r": r,
@@ -141,6 +142,9 @@ def machine(name, case, interrupt):
             + "".join(a + " " + v + "\n" for a, v in sorted(case["image"].items()))
         )
         args = [*COMMANDS[name], path, "--max-tacts", str(case["limit"])]
+        if case.get("keys"):
+            check(name == "C", "key input unavailable")
+            args += ["--keys", str(case["keys"])]
         if case["mode"] != "normal":
             args.append("--" + case["mode"] + "-phi")
         if name == "EMURAL":

@@ -10,7 +10,7 @@ see why the machine produced each result.
 
 This work builds on the evidence and experiments in the
 [EMURAL research fork](https://github.com/ddanila/emural/tree/dbc8d26ac4fd760a90e571daaa72a971d3e6e750).
-Milestones 1–7 are implemented. The [measured results](evidence/README.md)
+Milestones 1–8 are implemented. The [measured results](evidence/README.md)
 include known disagreements and unresolved readings. See the [device and DAC checks](evidence/devices.md). [Historical workload results](evidence/workloads.md) cover milestone 7.
 Working rules for contributors and agents are in [AGENTS.md](AGENTS.md).
 
@@ -21,11 +21,12 @@ Working rules for contributors and agents are in [AGENTS.md](AGENTS.md).
 | Manual cases | Expected results worked out from the books | Everything they cover | This repository, `evidence/`, with sources in `reference/` and `isa/` |
 | C | Portable, instance-based machine core for native replay and WebAssembly | Whole machine | [dac-emulation](https://github.com/ddanila/dac-emulation), `machines/ural1/` |
 | EMURAL | External C++ comparison executable | Whole machine | [ddanila/emural](https://github.com/ddanila/emural) |
-| Rattle | Executable arithmetic specification with explicit proof assumptions | Arithmetic | This repository, `formal/rattle/` |
-| RTL | Datapath, registers and arithmetic sequencing | Arithmetic | This repository, `rtl/` |
+| Rattle | Executable specification with explicit proof assumptions | Arithmetic and selected control | This repository, `formal/rattle/` |
+| RTL | Datapath, registers and sequencing | Arithmetic and selected control | This repository, `rtl/` |
 
-Rattle and RTL stay limited to arithmetic until milestone 8. Division,
-carry and rounding are where a proof and a register-level model add most.
+The [verification report guide](evidence/verification.md) defines the control
+projection, proof assumptions and remaining gaps. Only C and EMURAL execute
+the full historical workloads.
 
 The evidence register, fixtures, comparator and replay tools live here.
 DAC owns the visitor interface and uses the same C core as the native tests.

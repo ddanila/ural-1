@@ -1,4 +1,4 @@
-# Ural arithmetic RTL
+# Ural RTL
 
 From the repository root, `make -C rtl` builds an Icarus simulation.
 `make -C rtl test` checks the examples below, directed edge cases and
@@ -15,7 +15,7 @@ pairs on stdin. The octal codes 15, 17 and 26 therefore take decimal 13,
 15 and 22. A fresh process resets to zero. Each tact produces one decimal
 row `S R extra omega phi store`. Store is zero except at the end of 15,
 where it carries the direct word. The input word for 15 is ignored.
-There is no memory, PC, fetch or stop logic.
+This arithmetic bench omits memory, PC, fetch and stop logic.
 
 Present a valid instruction with `start` when `ready` is high. Rising edges
 clock the registers and synchronous reset. Sample outputs when `tact`
@@ -112,3 +112,77 @@ negative. Always assigning product sign parity to zero is a competing
 interpretation. For a zero divisor this circuit still performs the shifts
 and equality test. No saturation or special fallback is added. Neither
 this extrapolation nor a bounded zero result settles division by zero.
+
+## Control, drum interface and arithmetic integration
+
+`make -C rtl control-test` synthesizes `control_cpu` and runs short Icarus
+programs with a drum test double. Reset samples the command at half zero on
+the rising edge. Memory supplies `stored` at `fetch` and a direct word at
+`address` (a half occupies bits 35–18 with zeros below). For 30 the upper
+half must contain the addressed raw modifier. The caller handles alignment,
+forwards any normalization write to a coincident fetch and samples `store`
+at `write`. These combinational ports, synchronous reset, zero starting PC
+and unrestricted read bandwidth are test conventions. Drum rotation, odd
+full accesses and external devices are outside this model.
+
+Sample `tact` and `retire` before the rising edge. PC, F and the command
+advance together on retirement. The arithmetic unit runs once per issue,
+including a load for 37. A division test counts four tacts before advance.
+Control uses ω for branching and the current arithmetic result's φ for
+overflow. The exposed arithmetic latches hold across control-only steps.
+Other instructions outside the arithmetic and selected control subset
+assert `unsupported` and hold. Reset releases a stop.
+
+The separate `build/control.vvp` bench accepts unsigned decimal rows
+`pc cmd f active omega key modifier overflow response stored` and emits
+`next_pc next_f next_active effective stop`. Supply the current effective
+command, the selected switch, a fresh overflow event, and the raw half at
+the resulting PC. Response 0/1/2 selects normal/block/stop. Stop 0/1/2
+means running/halt/overflow. Unselected opcodes advance by one in this
+projection. The bench carries no state between rows.
+
+### Control evidence
+
+Page IDs refer to the [registered editions](../reference/README.md).
+The following rules have high confidence except where qualified.
+
+* Krinitsky K29–31 pp. 254–256 table 8.1 and Smolnikov M119–120
+  pp. 118–119 describe 21 (ω), 22 (always), 23 (skip on selected key
+  1–7), and 24/25. Test the count **before** stepping per M120.
+  M130–131 pp. 129–130 give the complemented count, stride and addition
+  of the low eleven F bits extended above with ones to a marked command.
+  The M131 test indexes 426430 by 2364 to get 424044.
+* K32 p. 257 and M120 p. 119, M129 p. 128 describe 30. Complement
+  the magnitude of a negative modifier, add to the raw command and
+  recirculate carry. The M129 test adds 502360 to 544130 to get 441550.
+* K33 p. 259 table 8.1 and M121 p. 120 give idle positions and halt
+  with a load and successor address. Zhdanyuk Z7 p. 6 gives the three
+  responses to φ. Use the K+2 variant, excluding the early machine
+  mentioned in the footnote.
+* Modeling assumptions include 11-bit PC wrap, key zero disabled, an
+  initially inactive F that stays active after exhaustion, low eleven
+  count bits wrapping independently on a double step, and modification
+  before indexing. The proof checks consistency with these choices.
+
+### SAT boundary
+
+After the report driver generates `build/verification/ref.sv`, run
+`make -C rtl equivalence-rtl`. Yosys checks simultaneous equality of all
+five outputs for arbitrary two-state inputs with response 0–2 and overflow
+permitted only on 01, 03–07. The miter includes unconstrained memory
+samples and F values. Each cover asks whether one such transition exists.
+No reachability from reset, drum consistency, clocked wrapper equivalence
+or arithmetic correctness follows from this combinational result.
+
+`build/verification/rtl.json` records each cover and deliberate fault with
+a decimal input row and both output rows. Feed the input row to
+`vvp build/control.vvp` to reproduce the unmodified output. The proof
+driver also compiles each temporary mutant and replays its SAT witness
+through both simulations. A missing witness or replay mismatch fails.
+
+The eight mutations saturate the sequential PC at 3777, restrict indexing
+to the twelve address bits, hold the PC on halt, invert the conditional
+branch, reverse the loop stride, drop end-around carry, ignore the modifier
+or disable overflow stop. For the indexing fault a borrow out of the
+address should change the operation field. For the halt fault the stop
+reason still agrees while the successor address differs.

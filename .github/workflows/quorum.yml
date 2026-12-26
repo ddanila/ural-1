@@ -1,11 +1,16 @@
 name: Ural comparison
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * 1'
 permissions:
   contents: read
 jobs:
   compare:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
         with:
@@ -18,13 +23,25 @@ jobs:
           ref: dbc8d26ac4fd760a90e571daaa72a971d3e6e750
           path: emural
           persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.14'
       - run: sudo apt-get update && sudo apt-get install -y iverilog
       - run: make quorum-ci quorum-negative quorum-replay
         working-directory: ural-1
       - run: make quorum-replay CASE=build/quorum/replay/load-runnable.json
         working-directory: ural-1
+      - run: make workloads-smoke
+        working-directory: ural-1
+      - run: make workload-replay CASE=build/workloads/lib-sincos/replay.json
+        working-directory: ural-1
+      - if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: make workloads-extended
+        working-directory: ural-1
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: observations
-          path: ural-1/build/quorum
+          path: |
+            ural-1/build/quorum
+            ural-1/build/workloads

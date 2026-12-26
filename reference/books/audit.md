@@ -24,7 +24,7 @@ the original review questions, including those since resolved.
   and distinguish the last decoded operation from the next command.
   Y202 describes 37 main and six extra accumulator positions. Y217
   confirms that bit 36 reaches the drum during overflow. See the
-  [checksum study](https://github.com/ddanila/emural/blob/dbc8d26ac4fd760a90e571daaa72a971d3e6e750/library/README.md).
+  [checksum study](../../library/README.md).
 * KK148 and KK150, table 30, corroborate Y209 and M119–120. A key
   switched on skips the next instruction. KK151 explains n+1 passes
   and n/2+1 for an even full-word offset. Operation 00 takes an idle tact.
@@ -44,7 +44,7 @@ the original review questions, including those since resolved.
 | Y216 | Odd logical operands enter the low half even with a full-width flag. | T162–163 confirm the low half for short operands. The raw odd full case remains open. |
 | Y216–217 | An odd full 15 or 16 selects the low half for storage. | The assembler rejects odd full cells. Raw full stores select the containing word. |
 | Y227, row 25 | The expression uses a, the printed register load uses d. | Test both variants with unequal values and keep the distinction explicit. |
-| Y237 | Two operands are blank. | The [sparse example](https://github.com/ddanila/emural/blob/dbc8d26ac4fd760a90e571daaa72a971d3e6e750/examples/historical/README.md) records both inferences. |
+| Y237 | Two operands are blank. | The [sparse example](../../examples/historical/README.md) records both inferences. |
 
 ### Reviewed Russian excerpts
 
@@ -58,7 +58,7 @@ the original review questions, including those since resolved.
 
 ## What runs
 
-Run `make test-historical`. The [address suite](https://github.com/ddanila/emural/blob/dbc8d26ac4fd760a90e571daaa72a971d3e6e750/tests/address_language.py)
+Run `make test-historical`. The [address suite](../../tests/address_language.py)
 instantiates Y225–228 rows 1–33 with octal data. It checks values and
 destinations, including successive modifiers, rank-four access, temporary
 storage and both product sequences in row 26. The tests choose concrete
@@ -69,7 +69,7 @@ The same suite covers the signed counter (Y211), squares (Y213),
 sign-preserving shift (Y215), three successive 24 instructions (Y218),
 self-modifying stride 0020 (Y219), reversed products (Y222) and the
 0300/0301 pair (Y223) that changes 03 4170 to 03 4572 on fetch.
-The [longer jobs](https://github.com/ddanila/emural/blob/dbc8d26ac4fd760a90e571daaa72a971d3e6e750/tests/historical_jobs.py) cover KK190–192 and
+The [longer jobs](../../tests/historical_jobs.py) cover KK190–192 and
 Y229–237. All run directly and through the punched bootstrap.
 
 ## Other Ural references

@@ -141,6 +141,7 @@ def quotient(x, y):
 
 def arithmetic_cases(count):
     yield from json.loads(Path("evidence/manual.json").read_text())
+    yield from json.loads(Path("evidence/conversions.json").read_text())
     for name, value in (("plus", 0), ("minus", U)):
         yield arithmetic(
             name + "-zero",

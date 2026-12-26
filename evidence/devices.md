@@ -9,9 +9,9 @@ make quorum-replay CASE=build/quorum/replay/load-runnable.json
 ```
 
 [Scan IDs and editions](../reference/README.md) identify all pages below.
-The [console and media notes](https://github.com/ddanila/dac-emulation/blob/48746e7f/machines/ural1/README.md)
+The [console and media notes](https://github.com/ddanila/dac-emulation/blob/2fb9546f/machines/ural1/README.md)
 describe the independent C model. Its source is in the pinned
-[dac-emulation repository](https://github.com/ddanila/dac-emulation/tree/48746e7f/machines/ural1).
+[dac-emulation repository](https://github.com/ddanila/dac-emulation/tree/2fb9546f/machines/ural1).
 The external reference uses only the pinned executable and credited media.
 
 ## Initial start and output
@@ -49,7 +49,7 @@ The small public round trip records operands in 0011 and reads them back.
 A second deck uses only playback.
 
 The repaired Smolnikov loader (M262–263 pp. 261–262) uses labelled
-substitute application and decimal data from the research fork. The
+substitute application and decimal data from the [library](../library/magnetic.md). The
 printed library stops at 3722 with −0. The runnable variant passes 3720
 with +0 and ends at 3731. Both models reproduce all 96 converted values
 within two units of 2⁻³⁵ of their exact rational inputs. The separate
@@ -62,6 +62,16 @@ differ by two low units each. The independent 43-bit end-around sum of
 result at 7776. C reports 523767333664 and EMURAL reports 523767333650.
 The application also differs at 1121. The [exact observations](disagreements.json)
 are regression checks. They do not identify which conversion is historical.
+
+The [six conversion fixtures](conversions.json) isolate the first different
+**completed** accumulator results in standalone M264–267 conversions.
+Load the routine at 1200. For 1526, 1564 and 1706 the first difference
+occurs at 1222 (06, tact 86). For 1620, 1646 and 1760 it occurs at
+1225 (05, tact 89). The 1564 and 1706 projections share operands.
+In each projection C, RTL and Rattle give one low unit less than EMURAL.
+Doubling at 1227 makes the difference two. This comparison excludes the
+transient division remainders described in the [arithmetic notes](README.md).
+The product rounding interpretation remains unresolved.
 
 ## Observation boundary
 

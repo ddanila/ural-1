@@ -159,6 +159,8 @@ def accepted():
     entries = json.loads(Path("evidence/disagreements.json").read_text())
     out = {}
     for row in entries:
+        if row["id"].startswith("workload-"):
+            continue
         check(
             row["reason"]
             and row["source"]

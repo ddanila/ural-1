@@ -115,3 +115,20 @@ regression: build/ural-run
 	done
 
 regression-extended: regression test-library-extended test-era-extended test-era-apps-extended test-era-overlays test-era-exercises-extended
+
+.PHONY: workload-tools workload workload-replay workloads workloads-smoke workloads-extended exhibit-software
+workload-tools:
+	$(MAKE) -C third_party/dac-emulation build/ural1-run
+	$(MAKE) -C "$(EMURAL)" build/ural-run
+
+workloads: workload-tools
+	$(PYTHON) tools/workloads.py
+workload: workload-tools
+	$(PYTHON) tools/workloads.py --case "$(ID)"
+workload-replay: workload-tools
+	$(PYTHON) tools/workloads.py --replay "$(CASE)"
+workloads-smoke: workload-tools
+	$(PYTHON) tools/workloads.py --smoke
+workloads-extended: regression-extended workloads quorum-extended
+exhibit-software: workloads
+	$(PYTHON) tools/exhibit_software.py

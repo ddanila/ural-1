@@ -114,4 +114,4 @@ def check(j, d, folder):
     rows = [actual[i : i + m] for i in range(0, len(actual), m)]
     for name, values in (("input", u), ("kernel", c), ("output", rows)):
         heatmap(folder / (name + ".svg"), "Weighted table · " + name, values)
-    return {"decoded": rows, "symmetric": d["symmetric"], "max_error": 0}
+    return {"reference": {"sums": expected}, "decoded": rows, "symmetric": d["symmetric"], "max_error": 0}

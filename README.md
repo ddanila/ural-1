@@ -17,6 +17,12 @@ an external EMURAL executable and independent [Rattle](formal/rattle/README.md)
 and [RTL](rtl/README.md) arithmetic models. See the
 [results and replay format](evidence/README.md) and [working rules](AGENTS.md).
 
+Milestone 7 runs [historical software](evidence/workloads.md) on C and
+EMURAL. After setup, use `make workloads` for the matrix or
+`make workload ID=era-demo` to translate and reload one job.
+Open [Historical software](https://ddanila.github.io/dac/ural-1.html#software)
+to explore the catalogue in DAC.
+
 ## Run on x86-64 Linux
 
 Install Git, Make, Python 3.11+, C and C++17 compilers, curl and Icarus

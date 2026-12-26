@@ -3,7 +3,7 @@
 The [page register](pages.csv) covers all 295 pages of Kitov and Krinitsky
 (1959, **KK**) and all 292 pages of Yushchenko (1963, **Y**). A citation
 like Y216 means the one-based PDF page. KK is separate from the K series
-of Krinitsky excerpts. See [source links and editions](https://github.com/ddanila/emural/blob/dbc8d26ac4fd760a90e571daaa72a971d3e6e750/examples/historical/README.md)
+of Krinitsky excerpts. See [source links and editions](../../examples/historical/README.md)
 and [hashes](../historical.sha256).
 
 [Sections](sections.csv) supplies editorial English search headings for
@@ -75,12 +75,12 @@ programs and metadata are committed. The PDFs and automatic text stay local.
 |---|---|
 | KK §§1–25 | Historical context, binary arithmetic, logic and implementation. KK106 specifically describes Ural. |
 | KK §§26–30 | Separate Strela and M-3 conventions from Ural §30. See the [machine audit](audit.md). |
-| KK §§31–39 | General programming, scaling, libraries and the [Euler replay](https://github.com/ddanila/emural/blob/dbc8d26ac4fd760a90e571daaa72a971d3e6e750/examples/historical/euler.asm). The following two-address program is for M-3. |
+| KK §§31–39 | General programming, scaling, libraries and the [Euler replay](../../examples/historical/euler.asm). The following two-address program is for M-3. |
 | KK §§40–55 | Checking, numerical methods, program transformations, PP-S and applications. These do not identify a Ural binary. |
 | Y I–IV | Address rank, sequence traversal and library methods provide the notation for VI. |
-| Y V | [ПП-Урал-Эра](https://github.com/ddanila/emural/blob/dbc8d26ac4fd760a90e571daaa72a971d3e6e750/reference/books/era.md) and its input encoding. |
-| Y VI | [Instruction evidence](audit.md), [address forms and operation examples](https://github.com/ddanila/emural/blob/dbc8d26ac4fd760a90e571daaa72a971d3e6e750/tests/address_language.py) and [programs 1–7](https://github.com/ddanila/emural/blob/dbc8d26ac4fd760a90e571daaa72a971d3e6e750/examples/historical/README.md). |
-| Y VII | [Application and exercise catalogue](applications.csv) and [seven executable reconstructions](https://github.com/ddanila/emural/blob/dbc8d26ac4fd760a90e571daaa72a971d3e6e750/examples/era/apps/README.md). |
+| Y V | [ПП-Урал-Эра](era.md) and its input encoding. |
+| Y VI | [Instruction evidence](audit.md), [address forms and operation examples](../../tests/address_language.py) and [programs 1–7](../../examples/historical/README.md). |
+| Y VII | [Application and exercise catalogue](applications.csv) and [seven executable reconstructions](../../examples/era/apps/README.md). |
 
 ### Chapter VII inventory
 
@@ -90,8 +90,8 @@ by exercises through number 31. Y283 explicitly numbers the instruction to rewor
 examples 1–7 as exercise 8. Y284 continues with exercise 9.
 
 Reviewed entries record a visual check of the relevant algorithm or
-exercise prompt. The [application guide](https://github.com/ddanila/emural/blob/dbc8d26ac4fd760a90e571daaa72a971d3e6e750/examples/era/apps/overlays.md) maps the
+exercise prompt. The [application guide](../../examples/era/apps/overlays.md) maps the
 selected readings on Y244–281 to the four overlay jobs and records the
-conflicts and editorial choices. See the [31 worked exercises](https://github.com/ddanila/emural/blob/dbc8d26ac4fd760a90e571daaa72a971d3e6e750/examples/era/exercises/README.md).
+conflicts and editorial choices. See the [31 worked exercises](../../examples/era/exercises/README.md).
 The implementation column names a directory under `examples/era/apps` for
 applications and `examples/era/exercises` for exercises.

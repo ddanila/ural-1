@@ -311,6 +311,7 @@ def check(j, d, folder):
                     )
         svg.save(folder / (name.lower() + ".svg"))
     return {
+        "reference": {"operations": expected},
         "decoded": {
             "operations": rows,
             "machines": bymachine,

@@ -10,7 +10,7 @@ The names NOP and Ноп are editorial. K33 calls these codes unused.
   tact. 37 performs 02 then stops. K30–32 preserve ω across loop
   control and command modification. K34 distinguishes magnetic input and output from
   punched input. M142 gives the magnetic head selector. All three
-  paths are implemented for [logical media](https://github.com/ddanila/emural/blob/dbc8d26ac4fd760a90e571daaa72a971d3e6e750/library/magnetic.md).
+  paths are implemented for [logical media](../library/magnetic.md).
 * M115–121 give command fields and operation families. M122–124 give
   arithmetic usage examples. M125 specifies bits 19–24 for shifts
   (4107 means right seven), corroborated by K26. M126–128 discuss
@@ -55,7 +55,7 @@ This hardware effect explains Y216 despite the programming restriction
 to even operands. These transfer paths take precedence over K26–27.
 
 On 11, I4 leaves the shifted bits in R, then I5 copies to S. The
-[35-input detector](https://github.com/ddanila/emural/blob/dbc8d26ac4fd760a90e571daaa72a971d3e6e750/library/pfk.md#the-shift-zero-detector) excludes
+[35-input detector](../library/pfk.md#the-shift-zero-detector) excludes
 the separate sign. Shifts of 36 bits or more leave zero.
 For 14 the emulator follows T60's mismatch rule. The tiny
 ω relation on K27 is hard to distinguish. For 15, tact one exposes the
@@ -65,11 +65,11 @@ For 01, 03 and 26 the six extra positions persist across successive
 additions. T35 and T127 route carry from the sign position to the
 lowest of these six. T68, T168 and T171 distinguish the sign trigger
 that controls inversion from the overflow bit copied directly into
-the stored sign. See [the library checksum checks](https://github.com/ddanila/emural/blob/dbc8d26ac4fd760a90e571daaa72a971d3e6e750/library/README.md).
+the stored sign. See [the library checksum checks](../library/README.md).
 
 F holds the complemented 12-bit count, including the stride bit.
 The emulator applies 30 before indexing the selected command. A group
 continuation, a manual command and a listing bypass automatic indexing.
 The model preserves a separate active state since even an all-zero F
 can occur inside a nonterminating stride-two loop. See the
-[examples](https://github.com/ddanila/emural/blob/dbc8d26ac4fd760a90e571daaa72a971d3e6e750/examples/README.md) for runnable checks.
+[examples](../examples/README.md) for runnable checks.

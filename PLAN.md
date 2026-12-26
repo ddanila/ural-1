@@ -10,8 +10,8 @@ see why the machine produced each result.
 
 This work builds on the evidence and experiments in the
 [EMURAL research fork](https://github.com/ddanila/emural/tree/dbc8d26ac4fd760a90e571daaa72a971d3e6e750).
-Milestones 1–6 are implemented. The [measured results](evidence/README.md)
-include known disagreements and unresolved readings. See the [device and DAC checks](evidence/devices.md). Milestone 7 is next.
+Milestones 1–7 are implemented. The [measured results](evidence/README.md)
+include known disagreements and unresolved readings. See the [device and DAC checks](evidence/devices.md). [Historical workload results](evidence/workloads.md) cover milestone 7.
 Working rules for contributors and agents are in [AGENTS.md](AGENTS.md).
 
 ## Participants
@@ -151,31 +151,15 @@ An accepted difference needs an entry in `evidence/disagreements.json` with
 its reason, source and exact observed values. An unlisted or changed split
 fails the run. Report measured agreement separately from formal proofs.
 
-## Moving research from the fork
+## Research and emulator boundaries
 
-The fork remains an emulator. It keeps its rewritten CPU, tape and Qt code,
-`tools/ural-run.cpp`, the C++ tests and a small regression set. Research moves
-here. The book registers and instruction catalogue have moved, and
-`make evidence-check` checks them. These steps remain and do not block
-milestone 1:
-
-1. Sort `library/` and `examples/` into transcribed listings, reconstructions
-   and original work. The project owner has approved publishing all three.
-   Credit each transcribed listing to its book and page, note any corrections,
-   and exclude it from the MIT license in [NOTICE.md](NOTICE.md). Do not
-   describe it as public domain. Label tapes built from it the same way.
-2. Move the other `tools/*.py` files with their `.asm` sources, `library/`,
-   `examples/`, the Python tests that use them, `reference/books/era.*` and
-   the related make targets as one change. They depend on each other. Keep
-   `tests/loader.py` and `tests/loader.upt` in the fork for its own tests.
-3. Run every moved suite against the pinned `ural-run`. All of them passed in
-   the fork at that revision with Python 3.14. Label their expected results as
-   EMURAL regressions until a source page supports them, and keep them out of
-   sessions that write a model.
-4. Tag the fork `research-2026-12`, then remove the moved files in an ordinary
-   commit. Keep `isa/names.hpp` for the Qt build and `reference/audit.md` as
-   the emulator’s own record. Update the README, Makefile, CI and links, and
-   pass the CPU and Qt tests before pushing. Do not rewrite history.
+This repository maintains the evidence registers, historical software,
+assembler, examples, datasets and Python suites. See the [credits](NOTICE.md)
+and [regression commands](evidence/workloads.md). The EMURAL fork maintains
+the emulator, Qt UI, headless runner and its own focused tests. The
+[research tag](https://github.com/ddanila/emural/tree/research-2026-12)
+preserves the comparison revision. Keep the executable pinned even when
+the fork advances.
 
 ## Milestones
 

@@ -831,7 +831,7 @@ def build(key, d, folder, runner, variant):
             variant=variant,
             technique=style,
             decoded=a.outputs,
-            reference=a.references,
+            reference=a.references or {"printed": [str(v) for v, kind in a.printed]},
         )
         from era_workbook import diagram
 

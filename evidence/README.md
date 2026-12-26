@@ -56,8 +56,8 @@ tact boundary for CPU programs.
 
 | Suite | Matching | Documented splits | Unresolved | Unexpected |
 |---|---:|---:|---:|---:|
-| Eight pairs from seed 1958 plus directed cases and five product witnesses | 116 | 24 | 5 | 0 |
-| All 32 pairs and directed cases | 303 | 48 | 5 | 0 |
+| Eight pairs from seed 1958 plus directed cases and product witnesses | 116 | 30 | 5 | 0 |
+| All 32 pairs and directed cases | 303 | 54 | 5 | 0 |
 
 All 32 positions are exercised. See [device checks](devices.md) for
 group 31 and the three library discrepancies. Odd group transfers remain open. The five

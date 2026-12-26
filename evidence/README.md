@@ -56,15 +56,28 @@ tact boundary for CPU programs.
 
 | Suite | Matching | Documented splits | Unresolved | Unexpected |
 |---|---:|---:|---:|---:|
-| Eight pairs from seed 1958 plus directed cases and product witnesses | 116 | 30 | 5 | 0 |
-| All 32 pairs and directed cases | 303 | 54 | 5 | 0 |
+| Eight pairs from seed 1958 plus directed cases and product witnesses | 121 | 17 | 26 | 0 |
+| All 32 pairs and directed cases | 308 | 41 | 26 | 0 |
 
 All 32 positions are exercised. See [device checks](devices.md) for
-group 31 and the three library discrepancies. Odd group transfers remain open. The five
-unscored cases cover division by zero, 0/0, two zero products and odd
-full addressing. Even the zero accumulation on which all runners agree
-stays open. The twelve fault injections (changed S bit, absent ω and
-interrupted process for each participant) scored zero.
+group 31 and the three library discrepancies. Odd group transfers remain open. The unscored
+cases cover division by zero, 0/0, two zero products, odd full addressing,
+seven quotients of one or more, and every product or library run that depends
+on the [product rounding](../reference/discrepancies.csv) reading. Even the zero
+accumulation on which all runners agree stays open.
+
+Seeded 01–06, 15 and 26 have final values from exact integer calculation
+in `quorum/cases.py`. The report lists the twenty scored fixtures without an
+independent final value under “Agreement without an independent result”.
+They cover logic, shifts, loops, command modification and some stores and
+normalizations. Their results still need a check against the books.
+23 is tested only with the keys off, as the EMURAL runner cannot set them.
+
+`make quorum-negative` injects 48 faults, all of which score zero. Three
+per participant change an S bit, remove ω or interrupt the process. Nine
+more give one participant a wrong operand, once per arithmetic opcode.
+`make quorum-mutants` changes one line of the C or RTL source at a time and
+requires a fixture to notice each of the 45 changes.
 
 * T50–51 pp.47–48. All four models give S = 0320000000000 for
   (91/256)/(7/16) = 13/16, with matching observed division tacts.
@@ -81,7 +94,13 @@ interrupted process for each participant) scored zero.
   are respectively 30, 26, 22, 27 and 25 in decimal, below 32, while
   each exact discarded fraction exceeds half. The final S differs
   by one unit. This identifies two reproducible calculations without
-  establishing the original hardware's behavior by vote.
+  establishing the original hardware's behavior by vote. The reading
+  stays open. With the exact rounding substituted in the C core, the
+  library, sine, tangent and linear programming runs match EMURAL, so
+  these [differences](workloads.md) have this one cause.
+* For equal operands and dividends above the divisor all four models agree
+  on the final S, ω and φ. EMURAL differs in S or φ during the first three
+  tacts. See `division-overflow` in the register.
 * T35 p.34 and T127 p.117. With U = 2^35, five copies of U−1 give
   `5*(U-1)*64 mod (2^43-1) = (U-5)*64+1`. Subtracting U−4 gives
   all ones in main S and 00 in the extra places. Clearing the extra

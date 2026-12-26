@@ -1,5 +1,6 @@
 """Generate a common image and a straight-line arithmetic projection."""
 
+import csv
 import json
 import random
 from pathlib import Path
@@ -19,6 +20,14 @@ WIDTH = {
     "pc": 11,
     "command": 18,
     "f": 12,
+}
+
+OPEN = {
+    r["id"]: r
+    for r in csv.DictReader(
+        Path("reference/discrepancies.csv").read_text().splitlines()
+    )
+    if r["status"] == "open"
 }
 
 
@@ -116,6 +125,7 @@ def validate(case):
         (case["source"] == "open") == bool(case.get("reading")),
         "inconsistent open reading",
     )
+    check(not case.get("reading") or case["reading"] in OPEN, "unknown reading")
     c = project(case)
     number(c["entry"], 11)
     check(type(c["limit"]) is int and 0 < c["limit"] <= 4096, "tact limit")
@@ -137,6 +147,51 @@ def quotient(x, y):
     # Exact rational oracle for proper positive fractions, including bit 36.
     q, r = divmod(x * U, y)
     return octal(q + int(2 * r >= y), 37)
+
+
+def signed(word):
+    return U - word if word >= U else word
+
+
+def completed(value, overflow=False):
+    """Final S and flags for an exact nonzero result in units of 2^-35."""
+    return {
+        "s": octal(SIGN + value if value < 0 else value, 37),
+        "omega": int(value < 0),
+        "phi": int(overflow and abs(value) >= U),
+    }
+
+
+def products(addend, x, y):
+    """Final values with one exact rounding and with six guard places."""
+    m, n = abs(x), abs(y)
+    sign = 1 if (x < 0) == (y < 0) else -1
+    parts = sum((m << (i + 6)) >> 35 for i in range(35) if n >> i & 1)
+    out = []
+    for total, unit in ((addend * U + sign * m * n, U), (addend * 64 + sign * parts, 64)):
+        size = (2 * abs(total) + unit) // (2 * unit)
+        out.append(size if total > 0 else -size)
+    return out
+
+
+def seeded(op, x, y):
+    """Integer result of one seeded operation, and the open reading if any.
+
+    x is the loaded word and, with the sign, the multiplicand of 05.
+    """
+    a, b = signed(x), signed(y)
+    if op in (5, 6):
+        factor = signed((y % U) + (x & U)) if op == 5 else a
+        exact, guarded = products(a if op == 5 else 0, factor, b)
+        if exact != guarded:
+            return {}, "product-rounding"
+        return completed(exact, op == 5), None
+    if op == 0o15:
+        # T65. Left shifts return a negative count at position 19.
+        shifts = 35 - abs(a).bit_length()
+        return {"s": octal(SIGN - (shifts << 18), 37)}, None
+    value = {1: a + b, 0o26: a + b, 2: b, 3: a - b, 4: abs(a) - abs(b)}[op]
+    return completed(value, op in (1, 3)), None
 
 
 def arithmetic_cases(count):
@@ -182,7 +237,8 @@ def arithmetic_cases(count):
         ("pluszero", 0),
         ("minuszero", U),
     ):
-        yield arithmetic("norm-" + name, "T65", [(2, x), (0o15, 0)])
+        expected = seeded(0o15, x, 0)[0] if x % U else None
+        yield arithmetic("norm-" + name, "T65", [(2, x), (0o15, 0)], expected)
     yield arithmetic("norm-excess", "T65", [(2, U - 1), (1, 1), (0o15, 0)])
     for name, ops, reading in (
         ("div-zero", [(2, 1), (7, 0)], "division-zero"),
@@ -209,6 +265,19 @@ def arithmetic_cases(count):
         {"phi": 1, "s": octal(U, 37)},
     )
     yield arithmetic("norm-negative-excess", "T65", [(2, 2 * U - 1), (3, 1), (0o15, 0)])
+    half = U // 2
+    for name, x, y in (
+        ("equal", half, half),
+        ("equal-negative-divisor", half, half + U),
+        ("equal-negative-dividend", half + U, half),
+        ("equal-negative", half + U, half + U),
+        ("above", half + half // 2, half),
+        ("above-negative-dividend", half + half // 2 + U, half),
+        ("above-negative-divisor", half + half // 2, half + U),
+    ):
+        yield arithmetic(
+            "div-" + name, "open", [(2, x), (7, y)], reading="division-overflow"
+        )
     rng = random.Random(SEED)
     for i in range(count):
         x = rng.randrange(1, U)
@@ -227,7 +296,7 @@ def arithmetic_cases(count):
             (0o26, "T70"),
         ]:
             ops = [(2, x + sx), (op, y + sy)]
-            expected = {}
+            reading = None
             if op == 7:
                 lo, hi = sorted((x, y))
                 ops = [(2, lo + sx), (7, hi + sy)]
@@ -239,7 +308,15 @@ def arithmetic_cases(count):
                 ops = ops[1:]
             elif op == 0o15:
                 ops[-1] = (op, 0)
-            yield arithmetic(f"seed-{SEED}-{i}-{op:02o}", ref, ops, expected)
+            if op != 7:
+                expected, reading = seeded(op, x + sx, y + sy)
+            yield arithmetic(
+                f"seed-{SEED}-{i}-{op:02o}",
+                "open" if reading else ref,
+                ops,
+                expected,
+                reading,
+            )
 
 
 def controls():
@@ -340,6 +417,27 @@ def controls():
         [0o250002, 0o620001, 0o240101, halt],
         {0: halt},
         expected={"pc": "0001", "f": "7776"},
+    )
+    # Agreement only. No book result has been checked for these six.
+    yield cpu(
+        "logic-sign-only",
+        "K26",
+        [0o024200, 0o124202, halt],
+        {0o200: 0o400000, 0o202: 0o400000},
+    )
+    for name, count, data in (
+        ("long", 0o200043, {0o201: 7}),
+        ("into-sign", 0o200001, {0o200: 0o200000}),
+        ("negative-zero", 0o204000, {0o200: 0o400000}),
+    ):
+        yield cpu("shift-" + name, "K26", [count, 0o174200, 0o110000, halt], data)
+    yield cpu("index-inactive", "K30", [0o600010, halt])
+    yield cpu(
+        "skip-over-wrap",
+        "Z7",
+        [0o024200, 0o014200],
+        {0o200: 0o300000, 1: halt},
+        start=0o3776,
     )
     yield cpu(
         "odd-full",

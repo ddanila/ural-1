@@ -86,6 +86,9 @@ Start with the open entries in
 - the result of division by zero, including zero by zero
 - the sign of a product with a zero operand
 - full-word operations and group transfers with odd addresses
+- the rounding of products, which alone explains the differing library and
+  workload results
+- the tact in which 07 indicates a quotient of one or more
 
 Fixtures for an open reading carry the status `unresolved` and list the
 alternatives. Report what each model does and leave these cases out of the

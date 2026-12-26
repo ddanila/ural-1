@@ -35,6 +35,8 @@ git -C ../emural checkout --detach dbc8d26ac4fd760a90e571daaa72a971d3e6e750
 make quorum-ci quorum-negative quorum-replay
 make quorum-replay CASE=build/quorum/replay/self-modify.json
 make quorum-extended
+make quorum-mutants
+make -j4 regression
 ```
 
 Set `EMURAL` to an existing checkout at that revision if preferred.

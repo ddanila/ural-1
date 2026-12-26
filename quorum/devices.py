@@ -6,7 +6,7 @@ import tempfile
 from collections import Counter
 from pathlib import Path
 
-from cases import SIGN, U, check, octal
+from cases import OPEN, SIGN, U, check, octal
 from runners import COMMANDS, invoke
 
 
@@ -240,9 +240,12 @@ def judge(c, allowed, folder, save):
             rec["splits"] == allowed.get(key, {}).get("observations", []),
             "changed or unlisted device split",
         )
-        rec["status"] = "accepted" if rec["splits"] else "pass"
-        if rec["splits"]:
-            rec["reason"] = allowed[key]["reason"]
+        if c.get("reading"):
+            rec.update(status="unresolved", reading=OPEN[c["reading"]])
+        else:
+            rec["status"] = "accepted" if rec["splits"] else "pass"
+            if rec["splits"]:
+                rec["reason"] = allowed[key]["reason"]
         # One observation per device boundary field. Drum contents count once.
         rec["fields"]["31"] = {
             f: Counter(two=int(a[f] == b[f]), two_seen=1, C=1, EMURAL=1) for f in a

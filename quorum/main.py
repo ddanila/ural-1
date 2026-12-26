@@ -1,7 +1,6 @@
 """Reproducible Ural comparison, replay and negative controls."""
 
 import argparse
-import csv
 import hashlib
 import json
 import struct
@@ -10,7 +9,7 @@ from pathlib import Path
 
 import devices
 import media
-from cases import ARITH, SEED, arithmetic_cases, check, controls, validate
+from cases import ARITH, OPEN, SEED, U, arithmetic_cases, check, controls, validate
 from compare import ALL, compare, matrix, participants
 from restore import PIN, verify
 from runners import BIN, COMMANDS, DAC, EM, run
@@ -18,13 +17,6 @@ from runners import BIN, COMMANDS, DAC, EM, run
 OUT = Path("build/quorum")
 EVIDENCE = json.loads(Path("evidence/readings.json").read_text())
 EM_REV = "dbc8d26ac4fd760a90e571daaa72a971d3e6e750"
-OPEN = {
-    r["id"]: r
-    for r in csv.DictReader(
-        Path("reference/discrepancies.csv").read_text().splitlines()
-    )
-    if r["status"] == "open"
-}
 
 
 def save(path, data):
@@ -54,11 +46,21 @@ def revisions():
     }
 
 
+def damaged(case):
+    """Flip one operand digit. The runner then calculates a wrong result."""
+    program = [row.copy() for row in case["program"]]
+    # For 15 change the leading digit of the loaded word, hence the count.
+    row, bit = (program[-2], U >> 1) if program[-1][0] == "15" else (program[-1], U >> 2)
+    row[1] = f"{int(row[1], 8) ^ bit:012o}"
+    return dict(case, program=program)
+
+
 def collect(case, fault=None):
     validate(case)
     traces = {}
     for name in participants(case):
-        traces[name] = run(name, case, interrupt=fault == [name, "exit"])
+        given = damaged(case) if fault == [name, "operand"] else case
+        traces[name] = run(name, given, interrupt=fault == [name, "exit"])
         last = traces[name][-1]
         if fault == [name, "flip"]:
             last["s"] = f"{int(last['s'], 8) ^ 1:013o}"
@@ -79,6 +81,7 @@ def judge(case, allowed, folder, fault=None):
         "models": participants(case),
         "fields": {},
         "splits": [],
+        "independent": bool(case["expected"]),
     }
     try:
         check(case["source"] in EVIDENCE, "unknown citation")
@@ -242,12 +245,41 @@ def negative():
             if fault == "exit":
                 check("runner stopped" in rec["error"], "stopped runner escaped")
             results.append(rec)
+    for op in ARITH:
+        name = f"seed-{SEED}-0-{op:02o}"
+        case = next(c for c in arithmetic_cases(1) if c["id"] == name)
+        for model in participants(case):
+            rec = judge(
+                dict(case, id=f"{model.lower()}-operand-{op:02o}"),
+                {name: {}},
+                OUT / "negative",
+                [model, "operand"],
+            )
+            wrong = [
+                s
+                for s in rec["splits"]
+                if s["op"] == f"{op:02o}"
+                and s["values"].get(model) not in (None, s["expected"])
+                and s["expected"] is not None
+            ]
+            check(
+                rec["status"] == "failed"
+                and wrong
+                and not any(r["totals"] for r in matrix([rec]).values()),
+                f"{model} arithmetic fault escaped in {op:02o}",
+            )
+            results.append(rec)
     save(OUT / "negative/report.json", results)
-    print("Detected 12 faults with zero credited fields")
+    print(f"Detected {len(results)} faults with zero credited fields")
 
 
 def report(cases, models):
     counts = matrix(cases)
+    unsupported = [
+        r
+        for r in cases
+        if r["status"] in ("pass", "accepted") and not r.get("independent", True)
+    ]
     lines = [
         "# Ural-1 measured observations",
         "",
@@ -272,6 +304,12 @@ def report(cases, models):
             "## Participants",
             "",
             *(f"- {k} — {v}" for k, v in models.items()),
+            "",
+            "## Agreement without an independent result",
+            "",
+            "These scored fixtures have no final value from a book or an exact calculation. They show only that the models agree.",
+            "",
+            *(f"- {r['id']}" for r in unsupported),
             "",
             "## Cases and first differences",
             "",
@@ -300,12 +338,14 @@ def report(cases, models):
             "evidence": EVIDENCE,
             "open_readings": OPEN,
             "opcodes": counts,
+            "agreement_only": [r["id"] for r in unsupported],
             "cases": cases,
         },
     )
     (OUT / "report.md").write_text("\n".join(lines) + "\n")
     for status in ("pass", "accepted", "unresolved", "failed"):
         print(status, sum(r["status"] == status for r in cases))
+    print("agreement only", len(unsupported))
     for r in cases:
         if r["status"] == "failed":
             print(r["id"], r.get("error"), r.get("first"))
@@ -332,18 +372,13 @@ def main():
     allowed = accepted()
     batch = [*arithmetic_cases(32 if args.extended else 8), *controls()]
     if not args.extended:
-        # Keep every observed product rounding boundary in the short run.
+        # Keep every seeded product with an open rounding in the short run.
         batch.extend(
             c
             for c in arithmetic_cases(32)
-            if c["id"]
-            in {
-                "seed-1958-8-05",
-                "seed-1958-13-06",
-                "seed-1958-18-05",
-                "seed-1958-23-05",
-                "seed-1958-29-06",
-            }
+            if c["id"].startswith("seed-")
+            and c["reading"] == "product-rounding"
+            and int(c["id"].split("-")[2]) >= 8
         )
     check(len({c["id"] for c in batch}) == len(batch), "duplicate fixture")
     cases = [judge(case, allowed, OUT) for case in batch]

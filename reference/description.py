@@ -224,6 +224,9 @@ def check():
     for chapter, found in shown.items():
         missing |= {("figure", f"{chapter}.{n}") for n in range(1, LAST[chapter] + 1) if n not in found}
     assert missing == gaps, (sorted(missing - gaps), sorted(gaps - missing))
+    diagrams = [r["figure"] for r in read_csv("diagrams.csv")]
+    located = {f"{chapter}.{n}" for chapter, found in shown.items() for n in found}
+    assert len(set(diagrams)) == len(diagrams) and set(diagrams) <= located
     print(len(rows), "scans,", sum(map(len, pages.values())), "printed pages,",
           sum(map(len, shown.values())), "figures,", len(gaps), "recorded gaps")
 

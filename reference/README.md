@@ -64,6 +64,12 @@ pages and figures not located. [Corrections](description/corrections.csv)
 says whether a figure was identified from its caption or from a citation in
 the text. A location says nothing about legibility.
 
+[Diagrams](description/diagrams.csv) sorts the figures of chapters 8, 9 and 12,
+and the main ones of 10 and 11, by unit and block. Kinds include `functional`
+(logic), `timing`, `wiring` (tubes and parts of a block) and `cell` (one plug-in
+type). Subjects follow the citing text or the title block. They do not show
+that a drawing was traced. The captions of 8.6 and 8.9 are interchanged.
+
 The introduction to volume I (A266) warns that the drawings were still being
 corrected and may not be exact. Figure 8.47 already contradicts its text.
 

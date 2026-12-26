@@ -16,7 +16,7 @@ books:
 	$(PYTHON) reference/books.py --build
 	$(PYTHON) reference/books.py --local
 
-EMURAL ?= ../emural
+EMURAL ?= $(if $(wildcard build/emural-pinned/.git),build/emural-pinned,../emural)
 export EMURAL
 CASE ?= build/quorum/demo.json
 
@@ -48,3 +48,5 @@ exhibit:
 	$(MAKE) -C third_party/dac-emulation wasm-ural1 build/ural1-run
 	$(PYTHON) quorum/media.py
 	$(PYTHON) quorum/package.py
+
+include software.mk

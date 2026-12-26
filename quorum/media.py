@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from runners import EM
+
 
 
 def zone(number, values, decimal=False):
@@ -75,7 +75,7 @@ def recorder(tape):
 
 
 def library(file):
-    return (EM / "library/media" / file).read_text()
+    return (Path("library/media") / file).read_text()
 
 
 def fixtures():

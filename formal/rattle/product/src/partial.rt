@@ -1,0 +1,53 @@
+#![dialect(Rattle)]
+
+#[total]
+pub fn shift(m: u64) -> u64
+    ensures { result ≡ specs.shift m }
+{
+    m / 2
+}
+
+#[total]
+pub fn term(m: u64, neg: bool) -> u64
+    ensures { result ≡ specs.term m neg }
+{
+    let v = m % 2199023255552;
+    if neg { 8796093022207 - v } else { v }
+}
+
+#[total]
+pub fn add(a: u64, b: u64) -> u64
+    ensures { result ≡ specs.add a b }
+{
+    let s = a % 8796093022208 + b % 8796093022208;
+    s % 8796093022208 + s / 8796093022208
+}
+
+#[total]
+pub fn pulse(a: u64, m: u64, neg: bool, selected: bool) -> u64
+    ensures { result ≡ specs.pulse a m neg selected }
+{
+    if selected { add(a, term(shift(m), neg)) } else { a }
+}
+
+#[total]
+pub fn magnitude(a: u64) -> u64
+    ensures { result ≡ specs.magnitude a }
+{
+    if a >= 4398046511104 { 8796093022207u64.saturating_sub(a) } else { a }
+}
+
+#[total]
+pub fn rounded(m: u64) -> u64
+    ensures { result ≡ specs.rounded m }
+{
+    (m % 4398046511104 + 32) / 64
+}
+
+#[total]
+pub fn finish(a: u64) -> u64
+    ensures { result ≡ specs.finish a }
+{
+    let v = rounded(magnitude(a)) * 64;
+    if a >= 4398046511104 { 8796093022207 - v } else { v }
+}

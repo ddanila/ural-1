@@ -1,0 +1,36 @@
+#![targets("x86_64-linux")]
+#![dialect(Rust)]
+
+mod partial;
+use partial::{shift, pulse, finish};
+use std::io::{self, Read, Write};
+
+fn main() -> io::Result<()> {
+    let mut input = Vec::new();
+    io::stdin().read_to_end(&mut input)?;
+    assert_eq!(input.len() % 24, 0);
+    let mut out = Vec::new();
+    for row in input.chunks(24) {
+        let mut values = [0u64; 3];
+        for (i, bytes) in row.chunks(8).enumerate() {
+            let mut word = [0u8; 8];
+            word.copy_from_slice(bytes);
+            values[i] = u64::from_le_bytes(word);
+        }
+        let [mut a, p, q] = values;
+        let sign = 1u64 << 35;
+        assert!(a < (1 << 43) && p < 2 * sign && q < 2 * sign);
+        let neg = (p >= sign) != (q >= sign);
+        let mut m = (p % sign) * 64;
+        for i in 0..35 {
+            let selected = q & (sign >> (i + 1)) != 0;
+            a = pulse(a, m, neg, selected);
+            m = shift(m);
+            for v in [m, selected as u64, a] {
+                out.extend_from_slice(&v.to_le_bytes());
+            }
+        }
+        out.extend_from_slice(&finish(a).to_le_bytes());
+    }
+    io::stdout().write_all(&out)
+}

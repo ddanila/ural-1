@@ -1,0 +1,77 @@
+from std.Path use ◌≡◌
+from Prim.Native.Nat use ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌≤◌
+from native.Bool use leb
+from std.Bool use Bool, cond, true, false
+
+-- One A5 magnitude pulse, after the sign pulse. u = 2^35.
+abbrev pub shift : ℕ → ℕ
+shift m = m / 2
+
+abbrev pub term : ℕ → Bool → ℕ
+term m neg = cond neg (8796093022207 - m % 2199023255552) (m % 2199023255552)
+
+abbrev pub add : ℕ → ℕ → ℕ
+add a b =
+    let s = a % 8796093022208 + b % 8796093022208 in
+    s % 8796093022208 + s / 8796093022208
+
+abbrev pub pulse : ℕ → ℕ → Bool → Bool → ℕ
+pulse a m neg selected = cond selected (add a (term (shift m) neg)) a
+
+abbrev pub magnitude : ℕ → ℕ
+magnitude a = cond (leb 4398046511104 a) (8796093022207 - a) a
+
+abbrev pub rounded : ℕ → ℕ
+rounded m = (m % 4398046511104 + 32) / 64
+
+abbrev pub finish : ℕ → ℕ
+finish a =
+    let v = rounded (magnitude a) * 64 in
+    cond (leb 4398046511104 a) (8796093022207 - v) v
+
+pub narrowing : (m : ℕ) → m < 2199023255552 → shift m < 1099511627776
+narrowing m h = omega
+
+-- Exact contribution e = u * shifted + remainder, in sub-guard units.
+-- The old register m is the floor of 2*e/u. Carrying the loss forward
+-- requires the discarded low register bit as well as the old remainder.
+pub residual : (m e r : ℕ) → 2 * e ≡ 34359738368 * m + r → r < 34359738368 →
+    (34359738368 * shift m ≤ e) × (e < 34359738368 * shift m + 34359738368)
+residual m e r inv small = (omega, omega)
+
+-- At most one guard unit lost per selected partial product.
+pub accumulate : (m e total approx n : ℕ) →
+    34359738368 * shift m ≤ e → e < 34359738368 * shift m + 34359738368 →
+    34359738368 * approx ≤ total → total ≤ 34359738368 * approx + 34359738367 * n →
+    (34359738368 * (approx + shift m) ≤ total + e) ×
+    (total + e ≤ 34359738368 * (approx + shift m) + 34359738367 * (n + 1))
+accumulate m e total approx n lo hi old bound = (omega, omega)
+
+pub omitted : (a m : ℕ) (neg : Bool) → pulse a m neg false ≡ a
+omitted a m neg = grind_qf
+
+pub closed : (a b : ℕ) → a < 8796093022208 → b < 8796093022208 →
+    add a b < 8796093022208
+closed a b ha hb = omega
+
+pub carry : (a b : ℕ) → a < 8796093022208 → b < 8796093022208 →
+    add a b + 8796093022207 * ((a + b) / 8796093022208) ≡ a + b
+carry a b ha hb = omega
+
+pub positive : (m : ℕ) → m < 2199023255552 → term m false ≡ m
+positive m h = grind_qf
+
+pub negative : (m : ℕ) → m < 2199023255552 → term m true + m ≡ 8796093022207
+negative m h = grind_qf
+
+pub nearest : (m : ℕ) → m < 4398046511104 →
+    (64 * rounded m ≤ m + 32) × (m < 64 * rounded m + 32)
+nearest m h = (omega, omega)
+
+pub positive_guard : (a : ℕ) → a < 4398046511104 →
+    finish a ≡ (a / 64 + cond (leb 32 (a % 64)) 1 0) * 64
+positive_guard a h = grind_qf
+
+pub negative_guard : (a : ℕ) → 4398046511104 ≤ a → a < 8796093022208 →
+    finish a ≡ (a / 64 - cond (leb 32 (a % 64)) 0 1) * 64 + 63
+negative_guard a lo hi = grind_qf

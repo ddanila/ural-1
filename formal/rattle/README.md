@@ -107,3 +107,9 @@ division recurrence, normalization, flags dispatch, I/O and agreement with histo
 hardware are outside the contracts. Trust the pinned research compiler,
 checker and native natural-number extension subject to the
 [toolchain limitations](https://github.com/ddanila/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL.md).
+
+## Control transition
+
+A [separate target](control/README.md) checks successor selection, loop
+state, modification, indexing and stop requests. Run `make control-prove`
+from this directory with the same toolchain.

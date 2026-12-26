@@ -1,0 +1,143 @@
+from std.Path use ◌≡◌
+from Prim.Native.Nat use ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌≤◌
+from native.Bool use leb
+from std.Bool use cond, ◌&&◌
+
+abbrev pub opcode : ℕ → ℕ
+opcode cmd = ((cmd / 4096) % 32)
+
+abbrev pub looping : ℕ → ℕ → ℕ
+looping f active = (cond ((leb 1 active) && (leb (f % 2048) 2046)) 1 0)
+
+abbrev pub advance : ℕ → ℕ
+advance f = ((((f / 2048) % 2) * 2048) + (((f % 2048) + (2 - (f / 2048))) % 2048))
+
+abbrev pub nextf : ℕ → ℕ → ℕ → ℕ
+nextf cmd f active =
+    (cond ((leb 21 (opcode cmd)) && (leb (opcode cmd) 21)) (4095 - (cmd % 4096))
+    (cond ((leb 20 (opcode cmd)) && (leb (opcode cmd) 20))
+        (cond (leb 1 (looping f active)) (advance f) f) f))
+
+abbrev pub nextactive : ℕ → ℕ → ℕ → ℕ
+nextactive cmd f active =
+    (cond ((leb 21 (opcode cmd)) && (leb (opcode cmd) 21)) 1
+    active)
+
+abbrev pub skip : ℕ → ℕ → ℕ → ℕ → ℕ
+skip cmd key overflow response =
+    (cond ((leb 19 (opcode cmd)) && (leb (opcode cmd) 19)) (cond (leb 1 (cmd % 8)) (key % 2) 0)
+    (cond ((leb 1 overflow) && (leb response 0)) 1
+    (cond ((leb 1 overflow) && (leb 2 response)) 1 0)))
+
+abbrev pub branch : ℕ → ℕ → ℕ → ℕ → ℕ
+branch cmd f active omega =
+    (cond ((leb 17 (opcode cmd)) && (leb (opcode cmd) 17)) omega
+    (cond ((leb 18 (opcode cmd)) && (leb (opcode cmd) 18)) 1
+    (cond ((leb 20 (opcode cmd)) && (leb (opcode cmd) 20)) (looping f active) 0)))
+
+abbrev pub nextpc : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ
+nextpc pc cmd f active omega key overflow response =
+    (cond (leb 1 (branch cmd f active omega)) (cmd % 2048)
+        ((((pc % 2048) + 1) + (skip cmd key overflow response)) % 2048))
+
+abbrev pub stop : ℕ → ℕ → ℕ → ℕ
+stop cmd overflow response =
+    (cond (leb 31 (opcode cmd)) 1 (cond ((leb 1 overflow) && (leb 2 response)) 2 0))
+
+abbrev pub cyclic : ℕ → ℕ → ℕ
+cyclic x y = ((((x % 262144) + (y % 262144)) % 262144) + (((x % 262144) + (y % 262144)) / 262144))
+
+abbrev pub modify : ℕ → ℕ → ℕ → ℕ
+modify cmd modifier stored =
+    (cond ((leb 24 (opcode cmd)) && (leb (opcode cmd) 24))
+        (cyclic stored (cond (leb 131072 modifier) (393215 - modifier) modifier)) stored)
+
+abbrev pub indexed : ℕ → ℕ → ℕ → ℕ
+indexed word counter enabled =
+    (cond ((leb 1 enabled) && (leb 131072 word)) (cyclic word (260096 + (counter % 2048))) word)
+
+abbrev pub effective : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ
+effective cmd f active modifier stored =
+    (indexed (modify cmd modifier stored) (nextf cmd f active) (nextactive cmd f active))
+
+-- 21 takes the low eleven address bits when omega is set.
+pub conditional : (pc cmd f a k r : ℕ) → opcode cmd ≡ 17 →
+    nextpc pc cmd f a 1 k 0 r ≡ cmd % 2048
+conditional pc cmd f a k r h = grind_qf
+
+-- 21 falls through modulo 2048 when omega is clear.
+pub fallthrough : (pc cmd f a k r : ℕ) → opcode cmd ≡ 17 →
+    nextpc pc cmd f a 0 k 0 r ≡ (pc + 1) % 2048
+fallthrough pc cmd f a k r h = grind_qf
+
+-- 22 transfers regardless of omega.
+pub unconditional : (pc cmd f a w k r : ℕ) → opcode cmd ≡ 18 →
+    nextpc pc cmd f a w k 0 r ≡ cmd % 2048
+unconditional pc cmd f a w k r h = grind_qf
+
+-- 23 skips one instruction for a selected nonzero switch.
+pub switched : (pc cmd f a w r : ℕ) → opcode cmd ≡ 19 → 1 ≤ cmd % 8 →
+    nextpc pc cmd f a w 1 0 r ≡ (pc + 2) % 2048
+switched pc cmd f a w r h t = grind_qf
+
+-- 25 loads the twelve-bit complement of the address.
+pub initialize : (cmd f a : ℕ) → opcode cmd ≡ 21 →
+    nextf cmd f a + cmd % 4096 ≡ 4095
+initialize cmd f a h = grind_qf
+
+-- 25 enables indexing regardless of the previous state.
+pub enable : (cmd f a : ℕ) → opcode cmd ≡ 21 →
+    nextactive cmd f a ≡ 1
+enable cmd f a h = grind_qf
+
+-- 24 branches with a live unexhausted counter.
+pub repeat : (pc cmd f w k r : ℕ) → opcode cmd ≡ 20 → f % 2048 < 2047 →
+    nextpc pc cmd f 1 w k 0 r ≡ cmd % 2048
+repeat pc cmd f w k r h t = grind_qf
+
+-- 24 falls through on a complemented zero count.
+pub exhausted : (pc cmd f w k r : ℕ) → opcode cmd ≡ 20 → f % 2048 ≡ 2047 →
+    nextpc pc cmd f 1 w k 0 r ≡ (pc + 1) % 2048
+exhausted pc cmd f w k r h t = grind_qf
+
+-- 24 adds one to a live stride-one counter below terminal.
+pub single : (cmd f : ℕ) → opcode cmd ≡ 20 → 2048 ≤ f → f < 4095 →
+    nextf cmd f 1 ≡ f + 1
+single cmd f h t u = grind_qf
+
+-- 24 adds two modulo 2048 to a live stride-two counter below terminal.
+pub double : (cmd f : ℕ) → opcode cmd ≡ 20 → f < 2047 →
+    nextf cmd f 1 ≡ (f + 2) % 2048
+double cmd f h t = grind_qf
+
+-- End-around addition conserves the sum modulo 262143 including the carry.
+pub conservation : (x y : ℕ) → x < 262144 → y < 262144 →
+    cyclic x y + 262143 * ((x + y) / 262144) ≡ x + y
+conservation x y h t = omega
+
+-- Adding two raw command codes stays within eighteen bits.
+pub bounded : (x y : ℕ) → cyclic x y < 262144
+bounded x y = omega
+
+-- Indexing a marked word subtracts the uncomplemented count across opcode boundaries.
+pub subtraction : (word f : ℕ) → 131072 ≤ word → word < 262144 →
+    indexed word f 1 + (2047 - f % 2048) ≡ word
+subtraction word f h t = grind_qf
+
+-- 30 subtracts a negative modifier's magnitude when the stored code exceeds it.
+pub negative : (cmd m word : ℕ) → opcode cmd ≡ 24 → m < 131072 → m < word → word < 262144 →
+    modify cmd (131072 + m) word + m ≡ word
+negative cmd m word h t u v = grind_qf
+
+-- 37 always requests halt.
+pub halt : (cmd r : ℕ) → opcode cmd ≡ 31 → stop cmd 0 r ≡ 1
+halt cmd r h = grind_qf
+
+-- An overflow in arithmetic with stop selected requests stop code two.
+pub trap : (cmd : ℕ) → opcode cmd < 8 → stop cmd 1 2 ≡ 2
+trap cmd h = grind_qf
+
+-- An unblocked arithmetic overflow with stop selected fetches two places ahead.
+pub trapfetch : (pc cmd f a w k : ℕ) → opcode cmd < 8 →
+    nextpc pc cmd f a w k 1 2 ≡ (pc + 2) % 2048
+trapfetch pc cmd f a w k h = grind_qf

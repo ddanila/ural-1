@@ -35,6 +35,6 @@ upstream-regression:
 
 # Rebuild the checked executable before running the empirical comparison.
 .NOTPARALLEL: verification-report
-verification-report: control-prove equivalence-negative quorum-control upstream-regression quorum-extended workloads
+verification-report: control-prove equivalence-negative quorum-control upstream-regression quorum-extended timing-extended
 	$(PYTHON) verification/witnesses.py
 	$(PYTHON) verification/report.py

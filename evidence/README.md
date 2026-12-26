@@ -56,15 +56,14 @@ tact boundary for CPU programs.
 
 | Suite | Matching | Documented splits | Unresolved | Unexpected |
 |---|---:|---:|---:|---:|
-| Eight pairs from seed 1958 plus directed cases and product witnesses | 121 | 17 | 26 | 0 |
-| All 32 pairs and directed cases | 308 | 41 | 26 | 0 |
+| Eight pairs from seed 1958 plus directed cases and product witnesses | 121 | 39 | 4 | 0 |
+| All 32 pairs and directed cases | 308 | 63 | 4 | 0 |
 
 All 32 positions are exercised. See [device checks](devices.md) for
 group 31 and the three library discrepancies. Odd group transfers remain open. The unscored
-cases cover division by zero, 0/0, two zero products, odd full addressing,
-seven quotients of one or more, and every product or library run that depends
-on the [product rounding](../reference/discrepancies.csv) reading. Even the zero
-accumulation on which all runners agree stays open.
+cases cover division by zero, 0/0, zero accumulation in 05 and odd full
+addressing. The [timing audit](timing.md) distinguishes unresolved zero
+accumulation from the explicit single-zero rule for 06 in Y213 p. 210.
 
 Seeded 01–06, 15 and 26 have final values from exact integer calculation
 in `quorum/cases.py`. The report lists the twenty scored fixtures without an
@@ -93,11 +92,9 @@ requires a fixture to notice each of the 45 changes.
   `(m << (i + 6)) >> 35` over set bits i of n. The low six bits
   are respectively 30, 26, 22, 27 and 25 in decimal, below 32, while
   each exact discarded fraction exceeds half. The final S differs
-  by one unit. This identifies two reproducible calculations without
-  establishing the original hardware's behavior by vote. The reading
-  stays open. With the exact rounding substituted in the C core, the
-  library, sine, tangent and linear programming runs match EMURAL, so
-  these [differences](workloads.md) have this one cause.
+  by one unit. T139 p.127 explicitly orders shift before transfer.
+  See the [three rounding calculations](timing.md) and their effect
+  on [historical workloads](workloads.md).
 * For equal operands and dividends above the divisor all four models agree
   on the final S, ω and φ. EMURAL differs in S or φ during the first three
   tacts. See `division-overflow` in the register.

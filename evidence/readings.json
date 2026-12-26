@@ -4,6 +4,8 @@
  "T37":["T37 p.36","Negative overflow, worked bit rows 1–7","high"],
  "T39":["T38–39 pp.37–38","03 sign reversal and worked subtraction","high"],
  "T40":["T40,133 pp.39,122","04 recover magnitudes then subtract","high"],
+ "Y213":["Y213 p.210 and T139 p.127","06 with nonzero first operand and zero second operand clears S","high"],
+ "T142":["T142,145,149 pp.130,132,136","First subtraction, equality latch and conditional phi adjustment","high"],
  "T45":["T43,45 pp.42–43 and K25 p.250 table 8.1","05 and 06 rounded product, worked accumulation","high"],
  "T50":["T47–48,50–51,147,149 pp.45–48,134,136","07 four tacts, worked quotient, one discarded bit","high"],
  "T65":["T65 p.62, K28 p.253 table 8.1","15 normalization in two tacts","high"],
@@ -18,6 +20,6 @@
  "Z7":["Z7 p.6","Unblocked overflow stop","high"],
  "Z19":["Z18–20 pp.17–19, M103 p.102, M106 p.105, T50 p.47","Initial start and two punched transfers. Substitute zone 3 and 4 contents.","high"],
  "M142":["M139–143 pp.138–142, K34 p.258, Z5 p.4","Magnetic group and recording. Logical interruption boundaries are editorial.","medium"],
- "M262":["M262–263 pp.261–262","Reconstructed library loader with substitute application and data. Conversion discrepancy unresolved.","medium"],
+ "M262":["M262–263 pp.261–262","Reconstructed library loader with substitute application and data. Six-place partial products per T42 and T139.","medium"],
  "open":["reference/discrepancies.csv","Alternative readings excluded from totals","unresolved"]
 }

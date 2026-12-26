@@ -28,6 +28,10 @@ the four models. Run `make quorum-control` after setup. The full
 `make verification-report` adds proofs, witness replays, historical workloads
 and regressions for [three independent EMURAL fixes](evidence/upstream.md).
 
+Milestone 9 reconstructs [arithmetic timing and rounding](evidence/timing.md).
+Run `make timing-test quorum-timing` for the drum clock, multiplier and
+division traces, or `make rounding-audit` for the nine workload paths.
+
 ## Run on x86-64 Linux
 
 Install Git, Make, Python 3.11+, C and C++17 compilers, curl and Icarus

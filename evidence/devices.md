@@ -55,13 +55,13 @@ with +0 and ends at 3731. Both models reproduce all 96 converted values
 within two units of 2⁻³⁵ of their exact rational inputs. The separate
 application prints 160342031701 and 101103000614 in both runners.
 
-**Open product rounding.** Input transfers agree. Six converted
+**Product rounding.** Input transfers agree. Six converted
 words beginning at half addresses 1526, 1564, 1620, 1646, 1706 and 1760
 differ by two low units each. The independent 43-bit end-around sum of
 4000–7774, including the six extra bits, reproduces each machine's own
 result at 7776. C reports 523767333664 and EMURAL reports 523767333650.
 The application also differs at 1121. The [exact observations](disagreements.json)
-are regression checks. They do not identify which conversion is historical.
+are regression checks. The shift order follows T139 p. 127.
 
 The [six conversion fixtures](conversions.json) isolate the first different
 **completed** accumulator results in standalone M264–267 conversions.
@@ -72,8 +72,8 @@ In each projection C, RTL and Rattle give one low unit less than EMURAL.
 Doubling at 1227 makes the difference two. This comparison excludes the
 transient division remainders described in the [arithmetic notes](README.md).
 Substituting one exact rounding in the C core removes every difference in
-the three library runs. The `product-rounding` reading remains
-[open](../reference/discrepancies.csv), so these runs earn no agreement credit.
+the three library runs. The [timing audit](timing.md) explains the retained
+guard positions. These are documented splits.
 
 ## Observation boundary
 

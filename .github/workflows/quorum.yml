@@ -40,6 +40,8 @@ jobs:
         working-directory: ural-1
       - run: make quorum-control control-replay CASE=build/verification/replay/marked-group.json
         working-directory: ural-1
+      - run: make timing-test quorum-timing timing-replay CASE=build/timing/replay/accumulate.json
+        working-directory: ural-1
       - if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         uses: actions/checkout@v7
         with:
@@ -68,6 +70,7 @@ jobs:
           path: |
             ural-1/build/quorum
             ural-1/build/workloads
+            ural-1/build/timing
             ural-1/build/verification/*.json
             !ural-1/build/verification/cbmc-*.json
             ural-1/build/verification/report.md

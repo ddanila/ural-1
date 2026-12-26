@@ -123,7 +123,6 @@ def fixtures():
             tape=tape,
             resume=["0005", "3720"] if fixed else ["0005"],
             pc="3732" if fixed else "3723",
-            reading="product-rounding",
         )
     yield case(
         "magnetic-demo",
@@ -133,7 +132,6 @@ def fixtures():
         resume=["0005"],
         pc="0123",
         printer=["160342031701", "101103000614"],
-        reading="product-rounding",
     )
 
 

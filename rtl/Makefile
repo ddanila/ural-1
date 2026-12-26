@@ -29,3 +29,16 @@ control-test: $(CONTROL) $(CPU)
 
 equivalence-rtl: $(CONTROL) ../build/verification/ref.sv
 	python3 prove.py
+
+PRODUCT := ../build/product.vvp
+
+$(PRODUCT): ural.sv bench.sv
+	mkdir -p ../build
+	iverilog -g2012 -Wall -DTRACE_PRODUCT -s bench -o $@ $^
+
+.PHONY: product-test product-proof
+product-test: $(PRODUCT)
+	python3 product_test.py $(PRODUCT)
+
+product-proof: ural.sv product_properties.svh product_proof.py
+	python3 product_proof.py

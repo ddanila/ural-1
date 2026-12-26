@@ -14,7 +14,7 @@ T,12,12,7.1/7.2,,partial,
 T,13,13,7.2,,partial,
 T,14,14,7.2,F7.2,partial,low confidence
 T,15,15,7.2,,partial,
-T,16,16,7.2,,unchecked,
+T,16,16,7.2,,partial,
 T,17,17,7.2,,unchecked,
 T,18,18,7.2,,unchecked,
 T,19,19,8.1,,partial,
@@ -42,7 +42,7 @@ T,40,39,8.3,,partial,
 T,41,40,8.3,,partial,
 T,42,41,8.3,,partial,
 T,43,42,8.3,,partial,
-T,44,-,8.3,T8.2,unchecked,
+T,44,-,8.3,T8.2,partial,
 T,45,43,8.3,,partial,
 T,46,44,8.3,,partial,
 T,47,45,8.3,,partial,
@@ -135,20 +135,20 @@ T,133,122,8.5,,partial,
 T,134,123,8.5,,unchecked,
 T,135,124,8.5,,unchecked,
 T,136,-,8.5,F8.33?,unchecked,low confidence
-T,137,125,8.5,F8.34?,unchecked,low confidence
-T,138,126,8.5,,unchecked,
-T,139,127,8.5,,unchecked,
-T,140,128,8.5,,unchecked,
-T,141,129,8.5,,unchecked,
+T,137,125,8.5,F8.34,partial,low confidence
+T,138,126,8.5,,partial,
+T,139,127,8.5,,partial,
+T,140,128,8.5,,partial,
+T,141,129,8.5,,partial,
 T,142,130,8.5,,partial,
 T,143,-,8.5,F8.35,partial,low confidence
 T,144,131,8.5,F8.36,partial,low confidence
 T,145,132,8.5,,partial,
 T,146,133,8.5,F8.37,partial,low confidence
 T,147,134,8.5,,partial,
-T,148,135,8.5,F8.38?,partial,
+T,148,135,8.5,F8.38,partial,
 T,149,136,8.5,,partial,
-T,150,137,8.5,F8.39?,partial,
+T,150,137,8.5,F8.39,partial,
 T,151,138,8.5,,partial,
 T,152,-,8.5,F8.40?,unchecked,low confidence
 T,153,139,8.5,F8.41,unchecked,low confidence

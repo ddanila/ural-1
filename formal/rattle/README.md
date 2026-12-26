@@ -58,8 +58,9 @@ assume that trigger still holds the sign of S. Use 17 immediately before
 internal and assumed clear on a new full-word load. The arithmetic model
 does not specify arbitrary sequences that violate these preconditions.
 
-Division by zero and the sign of a product with a zero operand remain
-**unresolved**. The runner continues the same recurrence for a zero
+Division by zero, 06 with both operands zero and zero accumulation in 05
+remain **unresolved**. The [pulse audit](../../evidence/timing.md) checks
+Y213's asymmetric 06 rule when exactly one operand is zero. The runner continues the same recurrence for a zero
 divisor and performs no addition for a zero multiplier. These choices
 describe this participant only. Treat oversized dividends beyond the
 one-place normalization range as exploratory. The intermediate quotient

@@ -105,13 +105,70 @@ adds all ones without end-around carry (T151 p. 138). The model samples
 after each tact, including preliminary rounding. Intermediate bit patterns
 deduced from these rules have medium confidence.
 
-Two [open readings](../reference/discrepancies.csv) remain unresolved.
-For a zero multiplier no magnitude pulse selects a transfer (T139 p. 127).
-With 06 this leaves cleared S even if the combined sign in the trigger is
-negative. Always assigning product sign parity to zero is a competing
-interpretation. For a zero divisor this circuit still performs the shifts
-and equality test. No saturation or special fallback is added. Neither
-this extrapolation nor a bounded zero result settles division by zero.
+Yushchenko (1963, [Y213](../reference/books/README.md) p. 210) explicitly
+distinguishes the order of the operands in 06. With a nonzero first
+operand and either zero as multiplier, S finishes at +0. No magnitude
+pulse selects a transfer (T139 p. 127). With a zero first operand and
+nonzero multiplier, sign parity determines the zero in S. In both cases
+the raw R trigger holds sign parity. For two zeros this RTL leaves S
+clear by the same transfer logic. Y213 does not specify that case.
+For a zero divisor this circuit still performs the shifts and equality
+test. Neither this extrapolation nor a bounded zero result settles
+[division by zero](../reference/discrepancies.csv).
+
+## Arithmetic events
+
+`make -C rtl product-test` builds and checks `build/product.vvp`. Use the
+same input as for the ordinary bench. Only 05, 06 and 07 emit lines.
+Each decimal row is `op tact step S R extra omega phi r_low`. The two
+indices are local to the instruction. R includes the raw sign trigger.
+`r_low` holds the six additional multiplicand bits and reads zero for 07.
+
+| Opcode | Tact | Steps | Registers sampled after the clock edge |
+|---|---:|---|---|
+| 05, 06 | 1 | 0 | Setup and sign pulse, without a right shift |
+| 05, 06 | 1 | 1–35 | Right shift, then conditional addition |
+| 05, 06 | 1 | 36 | Negative correction, positive rounding, clearing and flags |
+| 07 | 1 | 0 | Initial subtraction and φ test |
+| 07 | 2, 3 | 1–18 | Remainder and quotient digit, including preliminary rounding and equality adjustment on the final edge of tact three |
+| 07 | 4 | 1–36 | Clear R magnitude by the first shift, finish sign correction and flags on the last edge |
+
+These are register samples. The bench combines the И4 and И5 actions
+for products (T140–141 pp. 128–129). The sign and 35 fraction positions
+span four groups of nine A5 pulses in figure 8.34 (T137 p. 125).
+The bench omits intervening drum waits. Likewise one step of division in
+tacts two and three represents one A6 cycle (T145–148 pp. 132–135).
+For tact four see T149–151 pp. 136–138, figure 8.39.
+
+The test includes a small example of the shift loss described on T42
+p. 41 and T139 p. 127. In units of 2⁻³⁵ take decimal magnitudes 5726623062
+and 3. Their product numerator is 2³⁴ + 2. A single exact rounding would
+give one unit. The selected shifts by 34 and 35 places retain 21 and 10
+guard units. Their sum of 31 rounds to zero. Reversing the inputs gives
+the same retained sum because each pair of set bits at positions i and j
+contributes exactly when i + j ≥ 29, counting from zero at the low end.
+
+### Product edge proof
+
+`make -C rtl product-proof` uses Yosys SAT to check one rising edge of
+`ural` against [an arithmetic monitor](product_properties.svh). Assume
+reset inactive and one of three states at the first time step. Admit
+idle with start and opcode 05 or 06, a shift with count 0–34, or the
+rounding state. All other register inputs are arbitrary two-state values
+of their declared widths. The monitor halves the extended magnitude,
+forms the signed contribution by subtraction from all ones, reduces
+end-around carry and rounds the absolute value. It checks S and its
+extras, R and its low bits, multiplier, sequence state, count, accumulate
+mode, ω, φ and tact indication at the second time step. This proves a
+local transition. It does not prove reachability, a whole multiply from
+reset or elapsed time.
+
+`build/verification/product-rtl.json` stores symbolic starting states
+for five cover goals and eight deliberate changes to temporary RTL
+copies. Icarus checks each witness against the original and checks for
+the predicted mismatch on each faulty copy. The faults exercise shifting,
+guard retention, carry, bit selection, termination, both correction paths
+and overflow detection.
 
 ## Control, drum interface and arithmetic integration
 

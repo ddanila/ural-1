@@ -21,12 +21,12 @@ def verify(path, pin=PIN):
     )
 
 
-def inputs(control=False):
+def inputs(component=""):
     """Digest of the files that determine the released executable."""
     files = [".bazelversion", "BUILD.bazel", "MODULE.bazel", "MODULE.bazel.lock"]
-    root = ROOT / "control" if control else ROOT
-    if control:
-        files.append("control/BUILD.bazel")
+    root = ROOT / component
+    if component:
+        files.append(component + "/BUILD.bazel")
     for folder in ("proofs", "specs", "src"):
         files += [str(p.relative_to(ROOT)) for p in (root / folder).iterdir()]
     digest = hashlib.sha256()
@@ -35,11 +35,17 @@ def inputs(control=False):
     return digest.hexdigest()
 
 
-def restore(control=False):
-    path = Path("build/rattle/control") if control else BIN
-    pin = json.loads(Path("quorum/control-model.json").read_text()) if control else PIN
-    check(inputs(control) == pin["inputs"],
-          f"Rattle source differs from {pin['tag']}. Publish a new runner and update the pin.")
+def restore(component=""):
+    path = Path("build/rattle") / component if component else BIN
+    pin = (
+        json.loads(Path(f"quorum/{component}-model.json").read_text())
+        if component
+        else PIN
+    )
+    check(
+        inputs(component) == pin["inputs"],
+        f"Rattle source differs from {pin['tag']}. Publish a new runner and update the pin.",
+    )
     if not path.exists():
         path.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=path.parent) as tmp:
@@ -56,5 +62,9 @@ def restore(control=False):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--control", action="store_true")
-    restore(parser.parse_args().control)
+    choices = parser.add_mutually_exclusive_group()
+    for name in ("control", "product"):
+        choices.add_argument(
+            "--" + name, dest="component", action="store_const", const=name, default=""
+        )
+    restore(parser.parse_args().component)

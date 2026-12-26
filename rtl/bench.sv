@@ -11,6 +11,21 @@ module bench;
     ural dut(.*);
     always #5 clk = !clk;
     integer fields, cycles;
+`ifdef TRACE_PRODUCT
+    // Record the operation selected on the rising edge, then sample the
+    // resulting registers on the falling edge. Count is the DUT's own index.
+    integer part, step;
+    always @(posedge clk) begin
+        case (dut.phase)
+            dut.IDLE:     begin part=1; step=0; end
+            dut.PRODUCT:  begin part=1; step=dut.count+1; end
+            dut.ROUND:    begin part=1; step=36; end
+            dut.DIVIDE:   begin part=2+dut.count/18; step=1+dut.count%18; end
+            dut.TRANSFER: begin part=4; step=dut.count+1; end
+            default:      begin part=0; step=0; end
+        endcase
+    end
+`endif
     initial begin
         @(negedge clk);
         reset = 0;
@@ -29,7 +44,14 @@ module bench;
                 start = 0;
                 cycles = cycles + 1;
                 if (cycles>80) $fatal(1,"Arithmetic instruction timed out");
+`ifdef TRACE_PRODUCT
+                if (op==5 || op==6 || op==7)
+                    $display("%0d %0d %0d %0d %0d %0d %0d %0d %0d",
+                             op,part,step,s,r,extra,omega,phi,
+                             op==7 ? 6'd0 : dut.r_low);
+`else
                 if (tact) $display("%0d %0d %0d %0d %0d %0d",s,r,extra,omega,phi,store);
+`endif
             end while (!ready);
         end
     end

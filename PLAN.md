@@ -10,7 +10,7 @@ see why the machine produced each result.
 
 This work builds on the evidence and experiments in the
 [EMURAL research fork](https://github.com/ddanila/emural/tree/dbc8d26ac4fd760a90e571daaa72a971d3e6e750).
-Milestones 1–8 are implemented. The [measured results](evidence/README.md)
+Milestones 1–9 are implemented. The [measured results](evidence/README.md)
 include known disagreements and unresolved readings. See the [device and DAC checks](evidence/devices.md). [Historical workload results](evidence/workloads.md) cover milestone 7.
 Working rules for contributors and agents are in [AGENTS.md](AGENTS.md).
 
@@ -85,11 +85,8 @@ Start with the open entries in
 [discrepancies.csv](reference/discrepancies.csv). These include:
 
 - the result of division by zero, including zero by zero
-- the sign of a product with a zero operand
+- zero by zero in 06 and zero accumulation in 05
 - full-word operations and group transfers with odd addresses
-- the rounding of products, which alone explains the differing library and
-  workload results
-- the tact in which 07 indicates a quotient of one or more
 
 Fixtures for an open reading carry the status `unresolved` and list the
 alternatives. Report what each model does and leave these cases out of the
@@ -324,3 +321,16 @@ keep research tooling and DAC work out of those branches.
 **Exit check** — `make verification-report` separates proofs, empirical
 comparisons, unresolved readings and remaining gaps, and can be regenerated
 from pinned inputs.
+
+### 9 · Historical accuracy and timing fidelity
+
+Check product rounding against the shift gates and guards in the technical
+description. Preserve independently observable arithmetic states at each
+tact. Model the drum clock and selected pulses for 05–07. Distinguish the
+reported sign of cleared R from its physical latch and keep unsupported
+zero cases open. See [measurements and replay commands](evidence/timing.md).
+
+**Exit check** — `make verification-report` combines the local product
+proofs, timing traces and 10,000 seeded comparisons. It isolates the first
+differing multiply in sine, tangent and linear programming on each loading
+path. The historical workloads retain their mathematical checks.

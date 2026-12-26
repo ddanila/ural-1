@@ -1,7 +1,7 @@
 [
   {
     "id": "decimal-1526",
-    "source": "open",
+    "source": "T45",
     "program": [
       [
         "02",
@@ -12,12 +12,16 @@
         "316121073417"
       ]
     ],
-    "expected": {},
-    "reading": "product-rounding"
+    "expected": {
+      "s": "0003742546314",
+      "omega": 0,
+      "phi": 0
+    },
+    "reading": null
   },
   {
     "id": "decimal-1564",
-    "source": "open",
+    "source": "T45",
     "program": [
       [
         "02",
@@ -28,12 +32,16 @@
         "316121073417"
       ]
     ],
-    "expected": {},
-    "reading": "product-rounding"
+    "expected": {
+      "s": "0002256222146",
+      "omega": 0,
+      "phi": 0
+    },
+    "reading": null
   },
   {
     "id": "decimal-1620",
-    "source": "open",
+    "source": "T45",
     "program": [
       [
         "02",
@@ -48,12 +56,16 @@
         "314631463146"
       ]
     ],
-    "expected": {},
-    "reading": "product-rounding"
+    "expected": {
+      "s": "0037000000000",
+      "omega": 0,
+      "phi": 0
+    },
+    "reading": null
   },
   {
     "id": "decimal-1646",
-    "source": "open",
+    "source": "T45",
     "program": [
       [
         "02",
@@ -68,12 +80,16 @@
         "314631463146"
       ]
     ],
-    "expected": {},
-    "reading": "product-rounding"
+    "expected": {
+      "s": "0062777777777",
+      "omega": 0,
+      "phi": 0
+    },
+    "reading": null
   },
   {
     "id": "decimal-1706",
-    "source": "open",
+    "source": "T45",
     "program": [
       [
         "02",
@@ -84,12 +100,16 @@
         "316121073417"
       ]
     ],
-    "expected": {},
-    "reading": "product-rounding"
+    "expected": {
+      "s": "0002256222146",
+      "omega": 0,
+      "phi": 0
+    },
+    "reading": null
   },
   {
     "id": "decimal-1760",
-    "source": "open",
+    "source": "T45",
     "program": [
       [
         "02",
@@ -104,7 +124,11 @@
         "314631463146"
       ]
     ],
-    "expected": {},
-    "reading": "product-rounding"
+    "expected": {
+      "s": "0061000000000",
+      "omega": 0,
+      "phi": 0
+    },
+    "reading": null
   }
 ]

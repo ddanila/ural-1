@@ -182,10 +182,8 @@ def seeded(op, x, y):
     a, b = signed(x), signed(y)
     if op in (5, 6):
         factor = signed((y % U) + (x & U)) if op == 5 else a
-        exact, guarded = products(a if op == 5 else 0, factor, b)
-        if exact != guarded:
-            return {}, "product-rounding"
-        return completed(exact, op == 5), None
+        _, guarded = products(a if op == 5 else 0, factor, b)
+        return completed(guarded, op == 5), None
     if op == 0o15:
         # T65. Left shifts return a negative count at position 19.
         shifts = 35 - abs(a).bit_length()
@@ -243,10 +241,11 @@ def arithmetic_cases(count):
     for name, ops, reading in (
         ("div-zero", [(2, 1), (7, 0)], "division-zero"),
         ("zero-zero", [(2, 0), (7, 0)], "division-zero"),
-        ("mul-zero", [(2, U + 3), (6, 0)], "product-zero"),
         ("mac-zero", [(2, 0), (AUX, U), (5, 3)], "product-zero"),
     ):
         yield arithmetic(name, "open", ops, reading=reading)
+    yield arithmetic("mul-zero", "Y213", [(2, U + 3), (6, 0)],
+                     {"s": octal(0,37), "extra":"00", "omega":0})
     for suffix, sign in (("plus", 0), ("minus", U)):
         for idx, x in enumerate((U // 2 - 1, U // 2, U // 2 + 1)):
             # One significant multiplier bit isolates the guard decision.
@@ -276,7 +275,7 @@ def arithmetic_cases(count):
         ("above-negative-divisor", half + half // 2, half + U),
     ):
         yield arithmetic(
-            "div-" + name, "open", [(2, x), (7, y)], reading="division-overflow"
+            "div-" + name, "T142", [(2, x), (7, y)], {"phi": 1}
         )
     rng = random.Random(SEED)
     for i in range(count):

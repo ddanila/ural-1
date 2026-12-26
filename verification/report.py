@@ -55,6 +55,32 @@ def main():
         and proof["rattle"]["examples"] > 0,
         "missing Rattle evidence",
     )
+    for k, limits in (("product-c", [5, 6, 4]), ("product-rtl", [1, 5, 8])):
+        proof[k] = load(OUT / (k + ".json"))
+        validate_proofs(proof[k], limits)
+    proof["product-rattle"] = load(OUT / "product-rattle.json")
+    product = proof["product-rattle"]
+    check(
+        len(product["laws"]) == 11
+        and len(product["contracts"]) == 7
+        and product["examples"] == 3,
+        "missing Rattle product evidence",
+    )
+    models["product"] = load("quorum/product-model.json")
+    models["built_product_sha256"] = sha(Path("build/rattle/product"))
+    timing = load("build/timing/summary.json")
+    timing["audit"] = load("build/timing/rounding.json")
+    check(
+        timing["seeded"]["count"] == 10000 and len(timing["audit"]) == 9,
+        "timing coverage",
+    )
+    check(
+        all(
+            (Path("build/timing/replay") / (k + ".json")).is_file()
+            for k in timing["cases"]
+        ),
+        "missing timing replay",
+    )
     control = load(OUT / "control.json")
     witnesses = load(OUT / "witnesses.json")
     check(
@@ -89,6 +115,7 @@ def main():
         evidence=load("evidence/control.json"),
         empirical=dict(
             counts=summaries,
+            timing=timing,
             solver_witness_replays=witnesses,
             control=control,
             quorum=[
@@ -113,7 +140,7 @@ def main():
         "| Target | Proved | Reachable cover goals | Mutations detected |",
         "|---|---:|---:|---:|",
     ]
-    for k in ("c", "rtl"):
+    for k in ("c", "rtl", "product-c", "product-rtl"):
         text.append(
             "| "
             + k.upper()
@@ -125,7 +152,13 @@ def main():
         )
     text += [
         "",
-        "### Rattle contracts and laws",
+        "### Rattle product contracts and laws",
+        "",
+        ", ".join(product["contracts"]),
+        "",
+        ", ".join(product["laws"]),
+        "",
+        "### Rattle control contracts and laws",
         "",
         ", ".join(proof["rattle"]["contracts"]),
         "",
@@ -134,7 +167,7 @@ def main():
         f"- {name} · {claim}" for name, claim in proof["rattle"]["laws"].items()
     )
     text += ["", "### Counterexamples to deliberate faults", ""]
-    for k in ("c", "rtl"):
+    for k in ("c", "rtl", "product-c", "product-rtl"):
         for r in proof[k]["mutations"]:
             text.append(
                 f"- {k.upper()} · {r['name']} · `{json.dumps(r['witness'], separators=(',', ':'))}`"
@@ -169,12 +202,55 @@ def main():
         text.append(
             f"| [{key}](replay/{key}.json) | {', '.join(row['fields']['pc']['models'])} | {row['status']} | {row['first_divergence'] or '—'} |"
         )
+    diffs = timing["seeded"]["differences"]
+    text += [
+        "",
+        "## Arithmetic timing",
+        "",
+        "[Sources and limits](../../evidence/timing.md) · [Clock](../timing/clock.json) · [Rattle product checks](product-rattle.json)",
+        "",
+        f"{len(timing['cases'])} directed traces and 10,000 seeded products. Per-shift and single-cut results differ on {diffs['05']} accumulations and {diffs['06']} multiplications. Single-cut and exact results differ on {diffs['once_vs_exact']} inputs.",
+        "",
+        "The diagnostic build reproduces EMURAL's final printer and drum on all nine paths. The table shows the first differing product in each path.",
+        "",
+        "| Job | Input | PC | Command | Raw guard (decimal) | Per shift S | Exact S |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for row in timing["audit"]:
+        text.append(
+            "| "
+            + " | ".join(
+                str(row[k])
+                for k in (
+                    "id",
+                    "stage",
+                    "pc",
+                    "command",
+                    "guard",
+                    "guarded_s",
+                    "exact_s",
+                )
+            )
+            + " |"
+        )
+    text += [
+        "",
+        "### Directed timing replays",
+        "",
+        ", ".join(f"[{k}](../timing/replay/{k}.json)" for k in timing["cases"]),
+    ]
     text += ["", "## Unresolved readings and gaps", ""]
     for name, r in q["open_readings"].items():
         text.append(f"- {name} · {r['pages']} · {r['reading']}")
     for r in dashboard["evidence"]:
         text.append(f"- {r['status']} · {r['source']} · {r['claim']}")
-    text += ["", "## Independent fork patches", "", "[Branch details and proposed PRs](../../evidence/upstream.md)", ""]
+    text += [
+        "",
+        "## Independent fork patches",
+        "",
+        "[Branch details and proposed PRs](../../evidence/upstream.md)",
+        "",
+    ]
     for r in upstream:
         text.append(
             f"- {r['branch']} `{r['base'][:12]}` · {r['title']} · `{r['revision'][:12]}` · failed before, passed after"

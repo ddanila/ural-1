@@ -55,3 +55,25 @@ even full operands set the next cell to `lo`. Set the cell at
 `expected.next_pc` to `stored`. Other cells can be zero. The input
 `phi` is the prior flag and `overflow` is the event observed during the
 step. The `actual` fields in mutation witnesses belong to the faulty copy.
+
+## Product recurrence and rounding
+
+`make -C formal/c product-proof` runs CBMC 6.6.0 on the production C
+helpers for one shift and conditional transfer, followed by rounding.
+The harness is appended to the source under `build/verification/` to
+access the static helpers. The report is `product-c.json`.
+
+The technical description II, T42–43 pp. 41–42 and T139–141 pp. 127–129,
+specifies 35 shifts of the magnitude with six extra places, conditional
+transfer of the shifted value and correction based on the high guard bit.
+For any 41-bit register, 43-bit accumulator, sign and transfer enable,
+the harness checks the lost low bit, end-around sum, corrected main word
+and restored guard positions, output width and a rounding error of at
+most 32 guard units relative to that sum. This local bound excludes losses
+from earlier shifts. The proof covers one arbitrary step and a possible
+finish. It does not show that a state occurs in any complete 05 or 06.
+
+Negated goals produce witnesses for an omitted transfer, end-around carry,
+negative transfer, cancellation and both signs of ties. Four mutations
+check the discarded bit, selection, carry and rounding threshold. The
+reported inputs, actual outputs and expected outputs use raw integer bits.

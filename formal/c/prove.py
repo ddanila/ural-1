@@ -14,8 +14,9 @@ FIELDS = {
 }
 
 
-def run(label, source, *extra):
-    cmd = ["cbmc", "-I", str(CORE.parent), "-I", str(BUILD), "step.c", str(source),
+def run(label, source, *extra, harness="step.c", includes=None):
+    cmd = ["cbmc", "-I", str(includes or CORE.parent), "-I", str(BUILD),
+           *([harness] if harness else []), str(source),
            "--unwind", "3", "--unwinding-assertions", "--arrays-uf-always",
            "--trace", "--json-ui", "--slice-formula", *extra]
     path = BUILD / f"cbmc-{label}.json"
@@ -32,14 +33,14 @@ def run(label, source, *extra):
     return results
 
 
-def witness(prop):
+def witness(prop, names=FIELDS):
     fields = {}
     for step in prop["trace"]:
         if step["stepType"] == "output":
             key = step["outputID"]
             values = [int(value["binary"], 2) for value in step["values"]]
-            fields[key] = dict(zip(FIELDS[key].split(), values, strict=True))
-    if fields.keys() != FIELDS.keys():
+            fields[key] = dict(zip(names[key].split(), values, strict=True))
+    if fields.keys() != names.keys():
         raise ValueError("Missing CBMC witness fields")
     return fields
 

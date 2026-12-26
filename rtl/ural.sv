@@ -139,6 +139,7 @@ module ural(
             end
             ROUND: begin
                 acc <= {rounded,{6{rounded[36]}}};
+                r_low <= 0;
                 // T105 lists only MAC among the products writing back the sign.
                 r <= {accumulate ? rounded[36] : r[35],35'b0};
                 omega <= rounded[36];
@@ -169,7 +170,11 @@ module ural(
                     phi <= phi || equal;
                     phase <= IDLE;
                     tact <= 1;
-                end else {acc,q} <= {acc[41:0],q,1'b0};
+                end else begin
+                    // T149 p. 136, И1 of tact four clears the register.
+                    r[34:0] <= 0;
+                    {acc,q} <= {acc[41:0],q,1'b0};
+                end
             end
             LEFT: begin
                 if (s[34] != r[35] || !(|r[34:0]) || count==35) begin
@@ -191,4 +196,7 @@ module ural(
             default: phase <= IDLE;
         endcase
     end
+`ifdef PRODUCT_FORMAL
+    `include "product_properties.svh"
+`endif
 endmodule

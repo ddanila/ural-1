@@ -54,3 +54,4 @@ exhibit:
 
 include software.mk
 include verification.mk
+include timing.mk

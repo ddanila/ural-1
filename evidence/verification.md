@@ -2,7 +2,8 @@
 
 The [scan register](../reference/README.md) defines editions and scan IDs.
 The [control evidence](control.json) distinguishes readings from conventions.
-Arithmetic remains covered by the [existing proofs](../formal/rattle/README.md)
+The [arithmetic timing audit](timing.md) adds product proofs and pulse traces
+to the [arithmetic proofs](../formal/rattle/README.md)
 and [quorum](README.md). Historical [software results](workloads.md) measure
 complete executions on C and EMURAL only.
 

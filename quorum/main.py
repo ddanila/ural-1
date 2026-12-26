@@ -372,12 +372,13 @@ def main():
     allowed = accepted()
     batch = [*arithmetic_cases(32 if args.extended else 8), *controls()]
     if not args.extended:
-        # Keep every seeded product with an open rounding in the short run.
+        # Keep every seeded product with different rounding in the short run.
         batch.extend(
             c
             for c in arithmetic_cases(32)
             if c["id"].startswith("seed-")
-            and c["reading"] == "product-rounding"
+            and c["id"] in allowed
+            and c["program"][-1][0] in ("05", "06")
             and int(c["id"].split("-")[2]) >= 8
         )
     check(len({c["id"] for c in batch}) == len(batch), "duplicate fixture")

@@ -20,7 +20,7 @@ EMURAL ?= $(if $(wildcard build/emural-pinned/.git),build/emural-pinned,../emura
 export EMURAL
 CASE ?= build/quorum/demo.json
 
-.PHONY: quorum-tools quorum-ci quorum-negative quorum-replay quorum-extended rattle-prove
+.PHONY: quorum-tools quorum-ci quorum-negative quorum-replay quorum-extended quorum-mutants rattle-prove
 quorum-tools:
 	$(MAKE) -C third_party/dac-emulation build/ural1-run
 	$(MAKE) -C "$(EMURAL)" build/ural-run
@@ -36,6 +36,9 @@ quorum-extended: evidence-check quorum-tools
 
 quorum-negative: quorum-tools
 	$(PYTHON) quorum/main.py --negative
+
+quorum-mutants: quorum-tools
+	$(PYTHON) quorum/mutants.py
 
 quorum-replay: quorum-tools
 	$(PYTHON) quorum/main.py --replay "$(CASE)"

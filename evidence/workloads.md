@@ -56,7 +56,9 @@ unit of 2⁻³⁵. Both meet the numerical tolerance. In linear programming
 the final drums differ. Each trace passes the gradient and feasibility
 checks. The respective gaps from the optimum 2 are 3614189/134217728
 and 1807095/67108864. Both fall within the input tolerance. No model
-was selected by majority.
+was selected by majority. All three differences disappear when the C core
+rounds the exact product once. They follow the open `product-rounding`
+[reading](../reference/discrepancies.csv).
 
 The [catalogue](../library/catalogue.csv) identifies printed words.
 See the [notice](../NOTICE.md) for exclusions from MIT and the

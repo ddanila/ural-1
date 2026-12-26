@@ -55,7 +55,7 @@ with +0 and ends at 3731. Both models reproduce all 96 converted values
 within two units of 2⁻³⁵ of their exact rational inputs. The separate
 application prints 160342031701 and 101103000614 in both runners.
 
-**Unresolved arithmetic difference.** Input transfers agree. Six converted
+**Open product rounding.** Input transfers agree. Six converted
 words beginning at half addresses 1526, 1564, 1620, 1646, 1706 and 1760
 differ by two low units each. The independent 43-bit end-around sum of
 4000–7774, including the six extra bits, reproduces each machine's own
@@ -71,7 +71,9 @@ occurs at 1222 (06, tact 86). For 1620, 1646 and 1760 it occurs at
 In each projection C, RTL and Rattle give one low unit less than EMURAL.
 Doubling at 1227 makes the difference two. This comparison excludes the
 transient division remainders described in the [arithmetic notes](README.md).
-The product rounding interpretation remains unresolved.
+Substituting one exact rounding in the C core removes every difference in
+the three library runs. The `product-rounding` reading remains
+[open](../reference/discrepancies.csv), so these runs earn no agreement credit.
 
 ## Observation boundary
 

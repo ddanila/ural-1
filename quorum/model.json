@@ -3,5 +3,6 @@
   "asset": "ural-x86_64-linux",
   "source": "bc244842e104c746ca60c1d68099b57ec729b6b7",
   "compiler": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
-  "sha256": "46e8bb8d4b4fed7cec8529dd8776e6e15f1ce3c71c014e4cdd3a315b40d832a9"
+  "sha256": "46e8bb8d4b4fed7cec8529dd8776e6e15f1ce3c71c014e4cdd3a315b40d832a9",
+  "inputs": "f96a21642d36979d8bac7acd099977cd084c63b3cf6ae4e3dd50443dddd1b900"
 }

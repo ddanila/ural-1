@@ -1,7 +1,7 @@
 [
   {
     "id": "decimal-1526",
-    "source": "T45",
+    "source": "open",
     "program": [
       [
         "02",
@@ -13,11 +13,11 @@
       ]
     ],
     "expected": {},
-    "reading": null
+    "reading": "product-rounding"
   },
   {
     "id": "decimal-1564",
-    "source": "T45",
+    "source": "open",
     "program": [
       [
         "02",
@@ -29,11 +29,11 @@
       ]
     ],
     "expected": {},
-    "reading": null
+    "reading": "product-rounding"
   },
   {
     "id": "decimal-1620",
-    "source": "T45",
+    "source": "open",
     "program": [
       [
         "02",
@@ -49,11 +49,11 @@
       ]
     ],
     "expected": {},
-    "reading": null
+    "reading": "product-rounding"
   },
   {
     "id": "decimal-1646",
-    "source": "T45",
+    "source": "open",
     "program": [
       [
         "02",
@@ -69,11 +69,11 @@
       ]
     ],
     "expected": {},
-    "reading": null
+    "reading": "product-rounding"
   },
   {
     "id": "decimal-1706",
-    "source": "T45",
+    "source": "open",
     "program": [
       [
         "02",
@@ -85,11 +85,11 @@
       ]
     ],
     "expected": {},
-    "reading": null
+    "reading": "product-rounding"
   },
   {
     "id": "decimal-1760",
-    "source": "T45",
+    "source": "open",
     "program": [
       [
         "02",
@@ -105,6 +105,6 @@
       ]
     ],
     "expected": {},
-    "reading": null
+    "reading": "product-rounding"
   }
 ]

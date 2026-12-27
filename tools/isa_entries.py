@@ -108,8 +108,8 @@ ENTRIES = {
     "17": (
         "REG a", "M", "R ← M", "174400",
         {"S": QUARTER, "R": ZERO, "M": EIGHTH, "w": 1}, {"R": EIGHTH, "w": 0}, 1,
-        "S is kept. ω describes the number loaded into R.",
-        "S сохраняется. ω относится к числу, занесённому в R.",
+        "S is kept. ω describes the number loaded into R. R and S share a sign trigger. See chapter 2 before storing or printing S.",
+        "S сохраняется. ω относится к числу, занесённому в R. Триггер знака у R и S общий. О записи и печати S см. главу 2.",
     ),
     "20": (
         "CONST c", "", "S ← ±c × 2⁻¹⁷; R ← S", "204107",

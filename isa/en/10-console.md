@@ -25,6 +25,6 @@ With the stop enabled the counter shows K + 2, where K is the address of the ope
 
 ## Entering a word by hand
 
-Two keyboards enter an 18-bit command and a 36-bit number. To change a cell, enter the number into S, enter a STORE command, and press for one tact (Z12). The control row shows any chosen drum cell without using S or R (Z15).
+Two keyboards enter an 18-bit command and a 36-bit number. To change a cell, enter the number into S, enter a STORE command, and press for one tact (Z12). The key − sets the sign, as adding 4 to the first digit does. The control row shows any chosen drum cell without using S or R (Z15).
 
 Sources · Z5 Z6 Z7 Z11 Z12 Z15 Z18 Z20 M98 M103 M106

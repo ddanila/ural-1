@@ -8,7 +8,7 @@ OUT = Path("../build/verification")
 INPUTS = "pc cmd f active omega key modifier overflow response stored".split()
 OUTPUTS = "next_pc next_f next_active effective stop".split()
 REFERENCE = "ref_pc ref_f ref_active ref_effective ref_stop".split()
-COVERS = ("wrap repeat_two exit_loop modify_negative index_carry "
+COVERS = ("wrap repeat_two last_step wrap_two exit_loop modify_negative index_carry "
           "overflow_stop overflow_block skip halt").split()
 MUTATIONS = {
     "saturate_pc": ("next_pc = pc + 1'b1;", "next_pc = &pc ? pc : pc + 1'b1;"),
@@ -17,6 +17,9 @@ MUTATIONS = {
     "hold_pc_on_halt": ("5'o37: stop = 1;", "5'o37: begin stop = 1; next_pc = pc; end"),
     "invert_branch": ("if (omega)", "if (!omega)"),
     "reverse_stride": ("f[11] ?", "!f[11] ?"),
+    "keep_exhausted": ("exhausted = &count[10:0]", "exhausted = 1'b0"),
+    "drop_last_jump": ("next_pc = target;\n                count",
+                       "if (f[10:0] != 11'h7fe) next_pc = target;\n                count"),
     "drop_carry": (" + total[18]", ""),
     "ignore_modifier": ("cyclic(stored,delta)", "stored"),
     "disable_overflow_stop": ("stop = 2;", "stop = 0;"),

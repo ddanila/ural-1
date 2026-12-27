@@ -13,7 +13,7 @@ module miter(
     output wire [17:0] effective, ref_effective,
     output wire [1:0] stop, ref_stop,
     output wire legal, mismatch,
-    output wire wrap, repeat_two, exit_loop, modify_negative, index_carry,
+    output wire wrap, repeat_two, last_step, wrap_two, exit_loop, modify_negative, index_carry,
                 overflow_stop, overflow_block, skip, halt
 );
     control dut(.*);
@@ -25,8 +25,13 @@ module miter(
     assign mismatch = {next_pc,next_f,next_active,effective,stop} !=
                       {ref_pc,ref_f,ref_active,ref_effective,ref_stop};
     assign wrap = pc == 2047 && next_pc == 0 && op == 0;
-    assign repeat_two = op == 5'o24 && active && f == 12'o3775 && next_f == 12'o3777;
-    assign exit_loop = op == 5'o24 && active && f == 12'o7777 && next_pc == pc+1'b1;
+    assign repeat_two = op == 5'o24 && active && f == 12'o3773 && next_f == 12'o3775;
+    assign last_step = op == 5'o24 && active && f == 12'o7776 && !next_active &&
+                       next_f == 0 && next_pc == cmd[10:0] && next_pc != pc+1'b1;
+    assign wrap_two = op == 5'o24 && active && f == 12'o3776 && next_active &&
+                      next_f == 0;
+    assign exit_loop = op == 5'o24 && !active && f == 0 && next_f == 0 &&
+                       next_pc == pc+1'b1 && next_pc != cmd[10:0];
     assign modify_negative = op == 5'o30 && modifier[17] && effective != stored;
     assign index_carry = op == 5'o25 && cmd[11:0] == 12'o2364 &&
                          stored == 18'o426430 && effective == 18'o424044;

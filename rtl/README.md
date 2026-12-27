@@ -185,6 +185,9 @@ full accesses and external devices are outside this model.
 Sample `tact` and `retire` before the rising edge. PC, F and the command
 advance together on retirement. The arithmetic unit runs once per issue,
 including a load for 37. A division test counts four tacts before advance.
+The model works at instruction boundaries and does not count idle tacts:
+those after skipped commands, repeated fetches after a store and the second
+tact of 30. Each control instruction therefore takes one tact here.
 Control uses ω for branching and the current arithmetic result's φ for
 overflow. The exposed arithmetic latches hold across control-only steps.
 Other instructions outside the arithmetic and selected control subset
@@ -205,10 +208,16 @@ The following rules have high confidence except where qualified.
 
 * Krinitsky K29–31 pp. 254–256 table 8.1 and Smolnikov M119–120
   pp. 118–119 describe 21 (ω), 22 (always), 23 (skip on selected key
-  1–7), and 24/25. Test the count **before** stepping per M120.
-  M130–131 pp. 129–130 give the complemented count, stride and addition
+  1–7), and 24/25. M130–131 pp. 129–130 give the complemented count, stride and addition
   of the low eleven F bits extended above with ones to a marked command.
   The M131 test indexes 426430 by 2364 to get 424044.
+* Description volume III (B433 p. 187, B326 p. 188): the loop counter
+  clears when its eleven count bits reach 3777, in the same step as the 24
+  or 25 that produces the value. All twelve bits become zero and indexing
+  ends, so the next fetch is not indexed. The 24 that makes the last step
+  still jumps. A later 24 falls through until the next 25. A 25 with
+  address 0000 or 4000 clears at once. Stride two from an odd count passes
+  3777 and stays active with zero count bits.
 * K32 p. 257 and M120 p. 119, M129 p. 128 describe 30. Complement
   the magnitude of a negative modifier, add to the raw command and
   recirculate carry. The M129 test adds 502360 to 544130 to get 441550.
@@ -217,19 +226,23 @@ The following rules have high confidence except where qualified.
   responses to φ. Use the K+2 variant, excluding the early machine
   mentioned in the footnote.
 * Modeling assumptions include 11-bit PC wrap, key zero disabled, an
-  initially inactive F that stays active after exhaustion, low eleven
-  count bits wrapping independently on a double step, and modification
-  before indexing. The proof checks consistency with these choices.
+  initially cleared and inactive F, low eleven count bits wrapping
+  independently on a double step, and modification before indexing. The
+  proof checks consistency with these choices.
 
 ### SAT boundary
 
-After the report driver generates `build/verification/ref.sv`, run
-`make -C rtl equivalence-rtl`. Yosys checks simultaneous equality of all
-five outputs for arbitrary two-state inputs with response 0–2 and overflow
+After the report driver generates `build/verification/ref.sv`, run `make
+-C rtl equivalence-rtl`. Yosys checks simultaneous equality of all five
+outputs for arbitrary two-state inputs with response 0–2 and overflow
 permitted only on 01, 03–07. The miter includes unconstrained memory
-samples and F values. Each cover asks whether one such transition exists.
-No reachability from reset, drum consistency, clocked wrapper equivalence
-or arithmetic correctness follows from this combinational result.
+samples and F values, including states no program reaches. A counter
+supplied at 3777 is held cleared: every opcode except 25 gives F = 0000
+and inactive, and 24 falls through. A 25 loads its own count as usual.
+Other F values supplied while inactive are kept. Each cover asks whether
+one such transition exists. No reachability from reset, drum
+consistency, clocked wrapper equivalence or arithmetic correctness
+follows from this combinational result.
 
 `build/verification/rtl.json` records each cover and deliberate fault with
 a decimal input row and both output rows. Feed the input row to
@@ -237,9 +250,10 @@ a decimal input row and both output rows. Feed the input row to
 driver also compiles each temporary mutant and replays its SAT witness
 through both simulations. A missing witness or replay mismatch fails.
 
-The eight mutations saturate the sequential PC at 3777, restrict indexing
+The ten mutations saturate the sequential PC at 3777, restrict indexing
 to the twelve address bits, hold the PC on halt, invert the conditional
-branch, reverse the loop stride, drop end-around carry, ignore the modifier
-or disable overflow stop. For the indexing fault a borrow out of the
-address should change the operation field. For the halt fault the stop
-reason still agrees while the successor address differs.
+branch, reverse the loop stride, keep the counter at 3777, drop the jump
+of the last 24, drop end-around carry, ignore the modifier or disable
+overflow stop. For the indexing fault a borrow out of the address should
+change the operation field. For the halt fault the stop reason still
+agrees while the successor address differs.

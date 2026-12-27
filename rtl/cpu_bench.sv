@@ -16,6 +16,52 @@ module cpu_bench;
     always #5 clk = !clk;
     initial #5000 $fatal(1,"Timeout");
 
+    // The step under test in isolation, for inputs no program can reach.
+    reg [17:0] one_cmd;
+    reg [11:0] one_f;
+    reg one_active;
+    wire [10:0] one_pc;
+    wire [11:0] one_next_f;
+    wire one_next_active;
+    wire [17:0] one_effective;
+    wire [1:0] one_stop;
+    control one(11'd8,one_cmd,one_f,one_active,1'b0,1'b0,18'd0,1'b0,2'd0,
+                18'o420021,one_pc,one_next_f,one_next_active,one_effective,
+                one_stop);
+
+    task check_held(input [17:0] command, input [11:0] count);
+        begin
+            one_cmd = command;
+            one_f = count;
+            one_active = 1;
+            #1;
+            if (one_pc !== 9 || one_next_f !== 0 || one_next_active !== 0 ||
+                one_effective !== 18'o420021)
+                $fatal(1,"Held counter %o %o",command,count);
+        end
+    endtask
+
+    task check_loop(input [11:0] expected_f, input expected_active);
+        if (f !== expected_f || active !== expected_active)
+            $fatal(1,"F %o active %b",f,active);
+    endtask
+
+    // 0: the given 25; 1: 24 to 3; 3: a marked command; 4: 24 to 3.
+    task load_loop(input [17:0] setup);
+        begin
+            reset=1;
+            drum[0]=setup;
+            drum[1]=18'o240003;
+            drum[2]=18'o270000;
+            drum[3]=18'o670021;
+            drum[4]=18'o240003;
+            drum[5]=18'o270000;
+            @(negedge clk);
+            reset=0;
+            #1;
+        end
+    endtask
+
     task check_step(input [10:0] expected_pc, input [17:0] expected_cmd,
                     input integer tacts);
         integer seen;
@@ -93,6 +139,53 @@ module cpu_bench;
         reset=0;
         #1;
         check_step(1,18'o424044,1);
+
+        // The last step jumps and clears. The next 24 falls through.
+        load_loop(18'o250001);
+        check_step(1,18'o240003,1);
+        check_loop(12'o7776,1);
+        check_step(3,18'o670021,1);
+        check_loop(0,0);
+        check_step(4,18'o240003,1);
+        check_step(5,18'o270000,1);
+        check_loop(0,0);
+
+        // A zero count clears at once with either stride.
+        load_loop(18'o250000);
+        check_step(1,18'o240003,1);
+        check_loop(0,0);
+        check_step(2,18'o270000,1);
+        check_loop(0,0);
+        load_loop(18'o254000);
+        check_step(1,18'o240003,1);
+        check_loop(0,0);
+        check_step(2,18'o270000,1);
+        check_loop(0,0);
+
+        // Stride two with an even count ends.
+        load_loop(18'o254002);
+        check_step(1,18'o240003,1);
+        check_loop(12'o3775,1);
+        check_step(3,18'o670021,1);
+        check_loop(0,0);
+        check_step(4,18'o240003,1);
+        check_step(5,18'o270000,1);
+        check_loop(0,0);
+
+        // With an odd count it passes 3777, stays active and goes on.
+        load_loop(18'o254001);
+        check_step(1,18'o240003,1);
+        check_loop(12'o3776,1);
+        check_step(3,18'o664022,1);
+        check_loop(0,1);
+        check_step(4,18'o240003,1);
+        check_step(3,18'o664024,1);
+        check_loop(2,1);
+
+        check_held(18'o240003,12'o7777);
+        check_held(18'o240003,12'o3777);
+        check_held(18'o270000,12'o7777);
+        check_held(18'o270000,12'o3777);
         $display("RTL control and arithmetic programs passed");
         $finish(0);
     end

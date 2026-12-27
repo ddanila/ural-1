@@ -1,0 +1,25 @@
+# Programmer’s model
+
+| Name | Width | Meaning |
+|---|---|---|
+| S | 37 bits | Accumulator, modified ones’ complement with a sign and an overflow place |
+| Extra | 6 bits | Places below S, kept between additions |
+| R | 36 bits | Arithmetic register, direct code |
+| ω | 1 bit | Condition signal, tested by JNZ |
+| φ | event | Overflow signal, acts on the next command only |
+| PC | 11 bits | Command counter (СЧК) |
+| CMD | 18 bits | Command register (РГК), holds the command to run next |
+| F | 12 bits | Loop counter in complement, with the stride bit |
+| Drum | 2048 × 18 bits | Program and data |
+
+ω stays until the next arithmetic operation. Control commands do not change it (A316 and K30). φ belongs to a single operation. The lamp φ on the console stays lit until it is reset, but a program cannot read it (Z7).
+
+## What R holds afterwards
+
+Most operations also change R. After an addition it holds the magnitude of the operand with the sign of the result (T127 and T129). After a multiplication or division it is zero. After SIGN, SHIFT and the logical operations it holds a copy of S (T151, T158 and T162). Only REG loads R and leaves S alone.
+
+## When the state changes
+
+The machine fetches the next command while the current one runs. At a stop the counter and the command register therefore show the next command, and the decoder lamps still show the previous one (Z15). The entries in this manual describe the state after the operation is complete.
+
+Sources · T19 T127 T129 T151 T158 T162 A316 B433 K30 Z7 Z15

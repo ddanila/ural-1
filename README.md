@@ -5,7 +5,8 @@ An independent reconstruction of the Soviet Ural-1 vacuum-tube computer for
 
 The project starts with the [research and implementation plan](PLAN.md),
 the [book and evidence register](reference/README.md) and an
-[instruction card](isa/card.md). Run `make evidence-check` with Python 3.11
+[instruction card](isa/card.md). The [instruction set manual](isa/README.md)
+is available as PDF and HTML in English and Russian. Run `make evidence-check` with Python 3.11
 or later to check the registers.
 
 [Operate the Ural-1 in DAC](https://ddanila.github.io/dac/ural-1.html).

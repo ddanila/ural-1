@@ -53,6 +53,7 @@ exhibit:
 	$(PYTHON) quorum/media.py
 	$(PYTHON) quorum/package.py
 
+include isa.mk
 include software.mk
 include verification.mk
 include timing.mk

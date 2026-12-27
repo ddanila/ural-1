@@ -1,0 +1,40 @@
+name: Ural ISA
+on:
+  push:
+    branches: [main]
+    paths: &inputs
+      - '.github/workflows/isa.yml'
+      - 'isa.mk'
+      - 'isa/**'
+      - 'reference/**/*.csv'
+      - 'third_party/dac-emulation'
+      - 'tools/catalog.py'
+      - 'tools/isa_*.py'
+  pull_request:
+    paths: *inputs
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  manual:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.14'
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fonts-lato fonts-dejavu-core poppler-utils
+          python3 -m pip install --only-binary=:all: Markdown==3.10.2
+      - run: make isa
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ural-isa
+          path: |
+            build/isa/*.html
+            build/isa/*.pdf

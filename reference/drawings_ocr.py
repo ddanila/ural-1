@@ -7,8 +7,9 @@ Wires are not traced. Results go to the ignored ocr/drawings/<scan>.json with
 boxes as [x, y, width, height] in pixels of the turned scan. Existing files
 are kept, so an interrupted run resumes.
 
-This is a draft for searching. On figure 8.18, read by eye, the model got 24
-of 34 labels and 7 of 13 element names. Never cite it without the scan.
+This is a draft for searching. On the 39 functional diagrams read by eye, the
+model found 371 of 832 element names. It also invents names for empty cells
+and reads text on facing pages. Never cite it without the scan.
 
 Needs Ollama on this computer with the model named in MODEL.
 """

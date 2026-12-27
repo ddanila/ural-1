@@ -34,7 +34,7 @@ the 100 µs itself stays approximate.
 | The tape is not locked to the drum. | B229 p. 16 |
 | A punched number has four rows, and a magnetic one has twelve. | B265 p. 80, B286 p. 118 |
 | Two empty cells follow the zone number. | B357 p. 248, B372 p. 254 |
-| 10–15 empty cells should separate zones on punched tape. | B261 p. 73 |
+| 10–15 empty cells should separate zones on punched tape. The next zone is then found in fractions of a second. Zhdanyuk asks for about 20. | B261 p. 72, Z18 p. 17 |
 
 A signal СЛ marks each number. At СЛ the accumulator takes the finished word
 from R, and R is cleared for the rows of the next one (B379 p. 247, fig. 13.8
@@ -60,6 +60,38 @@ B489 p. 125). Fig. 13.8 and these pages fix the registers:
 
 The tape stops at the next И6. One idle tact follows for the third line of
 the command (B370 p. 259).
+
+## Starting and stopping a tape
+
+No source found gives these times. The books describe the drive, and they
+can be estimated from it:
+
+| Fact | Sources |
+|---|---|
+| The punched tape is driven by a DC motor СЛ-569К and a sprocket with 16 teeth on one axis. The magnetic drive is built the same way in principle. | B272 p. 92, B484 p. 129 |
+| The motor is switched on through two relays, with no resistor in series with the armature. The punched tape has 110 V on the armature and 65 V on the field, the magnetic tape the reverse. | B507 p. 97, fig. 10.12 at B274, B483 p. 131 |
+| When it is switched off, the armature feeds the solenoid of a brake that clamps the roll. The motor stops "at once". | B507 p. 97, B510 p. 93 |
+| At the start of an access the motor is slow and the pulses have long edges. | B295 p. 136 |
+| СЛ-569К: 110 V, 36 W, 850–1050 rpm, armature 40 Ω, 0.29 H and 2.7·10⁻⁴ kg·m² | [course table](https://studfile.net/preview/9826568/), [second source](https://vunivere.ru/work49243) |
+
+At 13 ms a word the motor turns at 1154 rpm for punched tape and 577 rpm for
+magnetic tape. `tools/tape_drive.py` finds the load from that speed and gives these ranges, assuming the same motor in both drives:
+
+| Tape, up to 50 m | Time lost in starting | Words passed while stopping |
+|---|---:|---:|
+| Punched | 23–85 ms, 2–7 words | 1–4 |
+| Magnetic | 17–32 ms, 1–3 words | 1–3 |
+
+The sum for punched tape is 3–11 words, which fits the gap of 10–15 that
+the designers asked for. The ranges come from the unknown field flux and
+solenoid resistance. The relays add an unknown delay, and the clamp shortens
+the stop.
+
+**The starting position has no fixed value.** The operator may run the tape
+with the switch «Якорь» and stop it anywhere, as long as the mark on the
+sprocket meets a marker hole (Z18 p. 17). A zone number must not stand
+directly before the reader (B512 p. 91). B491 p. 121 also says that the tape
+can stand anywhere before an access. It is an input of each run.
 
 ## Printing
 
@@ -100,11 +132,11 @@ because tape and drum drift. The core gives the result for a stated cell time
 and starting position. The defaults are 13 ms and the start of the tape. Both
 are settings.
 
-The books do not give these points, and the core uses the value shown:
+The sources do not fix these points, and the core uses the value shown:
 
 | Point | Value used |
 |---|---|
-| Time to start and stop a tape | zero |
+| Time to start and stop a tape | zero, see the [estimate](#starting-and-stopping-a-tape) |
 | Empty cells between zones | 15, on both tapes |
 | Edge of СЛ that starts the 300 µs delay | the leading edge, measured on fig. 13.8 |
 | Time of the spacing command | one printed line |

@@ -20,6 +20,11 @@ rounding-audit: workloads
 	$(MAKE) -C third_party/dac-emulation build/ural1-exact
 	$(PYTHON) verification/rounding.py
 
+# Machine time of the C core against an independent model
+.PHONY: clock
+clock: workloads
+	$(PYTHON) tools/clock.py
+
 product-prove:
 	$(MAKE) -C formal/rattle product-prove
 	$(MAKE) -C formal/c product-proof

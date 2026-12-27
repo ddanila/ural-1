@@ -35,10 +35,10 @@ low bit and the drum half do not matter. The fetch repeats when d is from 0
 to 27, or −491 or less.
 
 A write disturbs the read amplifiers for 50–70 µs. The circuit blocks fetches
-for about 100 µs. Neighbouring drum positions pass 3.7 µs apart, so about 27
-positions are affected. Address counters count up to overflow (B227 p. 12),
+for about 100 µs (B399 p. 227). Drum positions pass 3.66 µs apart (T14 fig. 7.2),
+so 27 positions are affected. Address counters count up to overflow (B227 p. 12),
 so higher addresses pass first and 1776 comes earliest (B570 p. 15).
-The limit of 27 is our estimate from the approximate 100 µs.
+The limit of 27 is as exact as the approximate 100 µs.
 Fig. 12.28 agrees with it: storing in 0110 repeats the fetch from 0100, and
 storing in 0200 does not disturb the fetch from 0101.
 M128 p. 127 gives 30–50 µs for the disturbance and advises placing working
@@ -78,19 +78,17 @@ p. 11), and fig. 12.22 shows the decoder holding it for two.
 
 - **S and R after a transfer** (`group-registers`). Every number passes
   through R and S, so the old values are lost and the programmer must clear S
-  first (B357 p. 248, B367 p. 261). Input leaves the last number in S. R is
-  then collecting digits of the next one, so its value depends on the timing
-  of tape and drum (B374 p. 249). The models keep the old S and R by
-  convention. None of the 105 historical jobs uses either register after its
-  10,644 transfers before loading it. The first 400,000 tacts of each stage
-  were checked.
+  first (B357 p. 248, B367 p. 261). The C core derives both from
+  [machine time](clock.md). Some values depend on tape speed and starting
+  position, which varied on the real machine. Rattle, RTL and EMURAL keep the
+  old S and R.
 - **Display at a stop on φ** (`phi-stop-register`). Zhdanyuk Z7 p. 6 and the
   worked example in M98 p. 97 show the command from K+2 in the register. The
   description shows the skipped command from K+1 (B450 p. 171, fig. 12.16).
   The models follow the two manuals.
 - **Tact after a transfer.** The machine spends one more tact on the third
-  line, even with the repair in M143. Transfers have a logical schedule in
-  the models, so this tact is not counted.
+  line, even with the repair in M143. The elapsed time includes it. The tact
+  count keeps its logical schedule for transfers and does not.
 
 ## What the description settles
 

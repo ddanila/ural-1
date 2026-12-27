@@ -38,6 +38,8 @@ jobs:
         working-directory: ural-1
       - run: make workload-replay CASE=build/workloads/lib-sincos/replay.json
         working-directory: ural-1
+      - run: make clock
+        working-directory: ural-1
       - run: make quorum-control control-replay CASE=build/verification/replay/marked-group.json
         working-directory: ural-1
       - run: make timing-test quorum-timing timing-replay CASE=build/timing/replay/accumulate.json

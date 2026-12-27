@@ -10,7 +10,7 @@ see why the machine produced each result.
 
 This work builds on the evidence and experiments in the
 [EMURAL research fork](https://github.com/ddanila/emural/tree/dbc8d26ac4fd760a90e571daaa72a971d3e6e750).
-Milestones 1–9 are implemented. The [measured results](evidence/README.md)
+Milestones 1–10 are implemented. The [measured results](evidence/README.md)
 include known disagreements and unresolved readings. See the [device and DAC checks](evidence/devices.md). [Historical workload results](evidence/workloads.md) cover milestone 7.
 Working rules for contributors and agents are in [AGENTS.md](AGENTS.md).
 
@@ -334,3 +334,17 @@ zero cases open. See [measurements and replay commands](evidence/timing.md).
 proofs, timing traces and 10,000 seeded comparisons. It isolates the first
 differing multiply in sine, tangent and linear programming on each loading
 path. The historical workloads retain their mathematical checks.
+
+### 10 · Machine time
+
+Give the C core a clock in nanoseconds that follows the drum, both tapes and
+the printer. Leave S and R after a transfer as the circuits would, for a
+stated tape speed and starting position. Check it with an independent Python
+model written from the [same rules](evidence/clock.md). Rattle, RTL and
+EMURAL have no clock and stay as they are. Show the elapsed machine time in
+the exhibit and offer real speed.
+
+**Exit check** — `make clock` compares every logged transfer with the
+independent model, over the whole ±10% speed range and with deliberate
+faults. `make workloads` gives the same results at every tape speed and
+starting position tested, or lists the programs that differ.

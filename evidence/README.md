@@ -8,7 +8,7 @@ M Smolnikov and Z Zhdanyuk. Numbers after letters count scans from one.
 The operands for other tests are constructed data. See the [RTL](../rtl/README.md)
 and [Rattle](../formal/rattle/README.md) notes for sequencing assumptions.
 [Control unit and drum](control-and-drum.md) compares volume III with these
-assumptions.
+assumptions. [Machine time](clock.md) covers the drum clock and the tapes.
 
 ## Protocol 1
 
@@ -26,7 +26,8 @@ independently checked final fields and optionally a `reading` key in
   start clear. Supply `entry`, a positive `limit` in tacts and
   `mode` (normal, block or stop). Panel keys stay off and no input device
   is mounted. These tests run only on C and EMURAL. The comparison makes
-  no prediction of rotational latency or elapsed mechanical time.
+  no prediction of rotational latency or elapsed mechanical time. That is
+  [checked separately](clock.md).
 
 Repeated fetches, skipped commands and the first tact of 30 occur only in
 C. `quorum/tacts.py` checks them against the

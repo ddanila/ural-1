@@ -32,6 +32,10 @@ Milestone 9 reconstructs [arithmetic timing and rounding](evidence/timing.md).
 Run `make timing-test quorum-timing` for the drum clock, multiplier and
 division traces, or `make rounding-audit` for the nine workload paths.
 
+Milestone 10 adds [machine time](evidence/clock.md) to the C core: the drum,
+both tapes and the printer. Run `make clock` to compare every tape transfer
+with an independent model.
+
 ## Run on x86-64 Linux
 
 Install Git, Make, Python 3.11+, C and C++17 compilers, curl and Icarus

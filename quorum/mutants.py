@@ -222,8 +222,8 @@ C = [
     ),
     (
         'group: commit partial',
-        'if (m->progress < m->length)\n        return false;\n    if (record) {',
-        'if (m->progress < m->length && !record)\n        return false;\n    if (record) {',
+        'if (m->progress < m->length)\n        return false;\n    uint64_t',
+        'if (m->progress < m->length && !record)\n        return false;\n    uint64_t',
     ),
     (
         '21 always jumps',

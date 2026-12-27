@@ -12,16 +12,24 @@ looping f active = (cond ((leb 1 active) && (leb (f % 2048) 2046)) 1 0)
 abbrev pub advance : ℕ → ℕ
 advance f = ((((f / 2048) % 2) * 2048) + (((f % 2048) + (2 - (f / 2048))) % 2048))
 
-abbrev pub nextf : ℕ → ℕ → ℕ → ℕ
-nextf cmd f active =
+abbrev pub countf : ℕ → ℕ → ℕ → ℕ
+countf cmd f active =
     (cond ((leb 21 (opcode cmd)) && (leb (opcode cmd) 21)) (4095 - (cmd % 4096))
     (cond ((leb 20 (opcode cmd)) && (leb (opcode cmd) 20))
         (cond (leb 1 (looping f active)) (advance f) f) f))
 
+abbrev pub countactive : ℕ → ℕ → ℕ
+countactive cmd active =
+    (cond ((leb 21 (opcode cmd)) && (leb (opcode cmd) 21)) 1 active)
+
 abbrev pub nextactive : ℕ → ℕ → ℕ → ℕ
 nextactive cmd f active =
-    (cond ((leb 21 (opcode cmd)) && (leb (opcode cmd) 21)) 1
-    active)
+    (looping (countf cmd f active) (countactive cmd active))
+
+abbrev pub nextf : ℕ → ℕ → ℕ → ℕ
+nextf cmd f active =
+    (cond ((leb 1 (countactive cmd active)) && (leb (nextactive cmd f active) 0)) 0
+    (countf cmd f active))
 
 abbrev pub skip : ℕ → ℕ → ℕ → ℕ → ℕ
 skip cmd key overflow response =
@@ -80,35 +88,90 @@ pub switched : (pc cmd f a w r : ℕ) → opcode cmd ≡ 19 → 1 ≤ cmd % 8 �
     nextpc pc cmd f a w 1 0 r ≡ (pc + 2) % 2048
 switched pc cmd f a w r h t = grind_qf
 
--- 25 loads the twelve-bit complement of the address.
-pub initialize : (cmd f a : ℕ) → opcode cmd ≡ 21 →
+-- 25 loads the twelve-bit complement of an address with a nonzero count.
+pub initialize : (cmd f a : ℕ) → opcode cmd ≡ 21 → 1 ≤ cmd % 2048 →
     nextf cmd f a + cmd % 4096 ≡ 4095
-initialize cmd f a h = grind_qf
+initialize cmd f a h t = grind_qf
 
--- 25 enables indexing regardless of the previous state.
-pub enable : (cmd f a : ℕ) → opcode cmd ≡ 21 →
+-- 25 with a nonzero count enables indexing regardless of the previous state.
+pub enable : (cmd f a : ℕ) → opcode cmd ≡ 21 → 1 ≤ cmd % 2048 →
     nextactive cmd f a ≡ 1
-enable cmd f a h = grind_qf
+enable cmd f a h t = grind_qf
 
--- 24 branches with a live unexhausted counter.
+-- 25 with a zero count clears all twelve counter bits for either stride.
+pub emptyload : (cmd f a : ℕ) → opcode cmd ≡ 21 → cmd % 2048 ≡ 0 →
+    nextf cmd f a ≡ 0
+emptyload cmd f a h t = grind_qf
+
+-- 25 with a zero count ends indexing.
+pub emptyactive : (cmd f a : ℕ) → opcode cmd ≡ 21 → cmd % 2048 ≡ 0 →
+    nextactive cmd f a ≡ 0
+emptyactive cmd f a h t = grind_qf
+
+-- 24 branches with a live counter, including on its last step.
 pub repeat : (pc cmd f w k r : ℕ) → opcode cmd ≡ 20 → f % 2048 < 2047 →
     nextpc pc cmd f 1 w k 0 r ≡ cmd % 2048
 repeat pc cmd f w k r h t = grind_qf
 
--- 24 falls through on a complemented zero count.
-pub exhausted : (pc cmd f w k r : ℕ) → opcode cmd ≡ 20 → f % 2048 ≡ 2047 →
-    nextpc pc cmd f 1 w k 0 r ≡ (pc + 1) % 2048
-exhausted pc cmd f w k r h t = grind_qf
+-- 24 falls through while the counter is inactive.
+pub exhausted : (pc cmd f w k r : ℕ) → opcode cmd ≡ 20 →
+    nextpc pc cmd f 0 w k 0 r ≡ (pc + 1) % 2048
+exhausted pc cmd f w k r h = grind_qf
 
--- 24 adds one to a live stride-one counter below terminal.
-pub single : (cmd f : ℕ) → opcode cmd ≡ 20 → 2048 ≤ f → f < 4095 →
+-- 24 leaves F of an inactive counter unchanged.
+pub idle : (cmd f : ℕ) → opcode cmd ≡ 20 →
+    nextf cmd f 0 ≡ f
+idle cmd f h = grind_qf
+
+-- 24 leaves an inactive counter inactive.
+pub idleactive : (cmd f : ℕ) → opcode cmd ≡ 20 →
+    nextactive cmd f 0 ≡ 0
+idleactive cmd f h = grind_qf
+
+-- 24 adds one to a live stride-one counter more than one step below 3777.
+pub single : (cmd f : ℕ) → opcode cmd ≡ 20 → 2048 ≤ f → f < 4094 →
     nextf cmd f 1 ≡ f + 1
 single cmd f h t u = grind_qf
 
--- 24 adds two modulo 2048 to a live stride-two counter below terminal.
-pub double : (cmd f : ℕ) → opcode cmd ≡ 20 → f < 2047 →
-    nextf cmd f 1 ≡ (f + 2) % 2048
+-- 24 adds two to a live stride-two counter more than one step below 3777.
+pub double : (cmd f : ℕ) → opcode cmd ≡ 20 → f < 2045 →
+    nextf cmd f 1 ≡ f + 2
 double cmd f h t = grind_qf
+
+-- 24 wraps an odd stride-two loop from 3776 to a zero count.
+pub wrap : (cmd : ℕ) → opcode cmd ≡ 20 →
+    nextf cmd 2046 1 ≡ 0
+wrap cmd h = grind_qf
+
+-- The wrapped zero count of an odd stride-two loop stays active.
+pub wrapactive : (cmd : ℕ) → opcode cmd ≡ 20 →
+    nextactive cmd 2046 1 ≡ 1
+wrapactive cmd h = grind_qf
+
+-- 24 clears all twelve counter bits when the advanced count is 3777.
+pub clear : (cmd f : ℕ) → opcode cmd ≡ 20 → f % 2048 < 2047 → advance f % 2048 ≡ 2047 →
+    nextf cmd f 1 ≡ 0
+clear cmd f h t u = grind_qf
+
+-- 24 ends indexing when the advanced count is 3777.
+pub clearactive : (cmd f : ℕ) → opcode cmd ≡ 20 → f % 2048 < 2047 → advance f % 2048 ≡ 2047 →
+    nextactive cmd f 1 ≡ 0
+clearactive cmd f h t u = grind_qf
+
+-- 24 ends indexing of a live counter only when the advanced count is 3777.
+pub clearonly : (cmd f : ℕ) → opcode cmd ≡ 20 → f % 2048 < 2047 → nextactive cmd f 1 ≡ 0 →
+    advance f % 2048 ≡ 2047
+clearonly cmd f h t u = grind_qf
+
+-- The command fetched while 24 clears the counter is not indexed.
+pub clearfetch : (cmd f m word : ℕ) → opcode cmd ≡ 20 → f % 2048 < 2047 → advance f % 2048 ≡ 2047 →
+    effective cmd f 1 m word ≡ word
+clearfetch cmd f m word h t u = grind_qf
+
+-- No transition from any state leaves an active counter at 3777.
+pub reachable : (cmd f a : ℕ) → nextactive cmd f a ≡ 1 →
+    nextf cmd f a % 2048 < 2047
+reachable cmd f a h = grind_qf
 
 -- End-around addition conserves the sum modulo 262143 including the carry.
 pub conservation : (x y : ℕ) → x < 262144 → y < 262144 →

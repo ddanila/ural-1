@@ -36,24 +36,33 @@ and assumptions described below.
 |---|---|
 | Krinitsky K29–30 pp. 254–255, table 8.1 | 21 branches on ω, 22 always transfers and 23 skips when the addressed switch (1–7) is on. |
 | K30–31 pp. 255–256, Smolnikov M120 p. 119, M130–134 pp. 129–133 | 25 complements the twelve address bits. 24 tests for remaining work before advancing. A clear high F bit selects stride two. Add the low eleven F bits extended with ones to a marked command. The carry wraps and a borrow can change the opcode. |
+| Technical description, volume III, B433 p. 187, B326 p. 188 | The counter clears in the transition of the 24 or 25 that brings its eleven count bits to 3777. All twelve bits become zero and indexing ends, so the command fetched there is not indexed. The 24 that makes the last step still jumps. A later 24 falls through until the next 25. |
 | K32 p. 257, M129 p. 128, M131 p. 130 | 30 converts the direct signed modifier to ones' complement and adds it to the raw following command in the command register. |
 | K33 p. 259, M121 p. 120 | Idle opcodes take one tact. 37 loads and halts with the next command selected. The data transfer is outside the projection. |
 | Zhdanyuk Z7 p. 6 | An unblocked overflow skips one command even on stop. Use the main text's successor rule. The footnote reports a different destination on early machines. |
 
-The following choices delimit the model. Assume PC arithmetic modulo 2048
-and retain active and F on an exhausted loop. Inactive 24 falls through.
+The following choices delimit the model. Assume PC arithmetic modulo 2048.
+Inactive 24 falls through and leaves F as is.
 A distinct enable allows a live zero F on the odd stride-two path (M134).
+An active counter at 3777 is unreachable: `reachable` proves that no
+transition produces it. For such an input the model holds the counter
+cleared. Every opcode except 25 gives next F and enable zero, the fetch is
+not indexed and 24 falls through. 25 loads the counter as usual.
 The newly selected F applies at fetch. Apply 30 before testing the mark
 and allow carries across all 18 positions. A marked group instruction
 falls outside M130's valid program domain. Its mechanical indexing is
 diagnostic only. Selector zero is taken as off.
 
+The projection works at instruction boundaries. Idle tacts, including those
+after a skip or a repeated fetch, and the second tact of 30 are outside it.
+
 ## Proof boundary
 
-[Thirteen total functions](src/transition.rt) have contracts against
+[Fifteen total functions](src/transition.rt) have contracts against
 [AnTT definitions](specs/Lib.antt). The accompanying laws state exact
 hypotheses and cover both outcomes of 21, unconditional transfer, selected
-switch skip, loop initialization, branch and exit, both counter updates,
+switch skip, loop initialization with nonzero and zero counts, branch and
+exit, both counter updates, the odd wrap, the clear exactly at 3777,
 end-around conservation and closure, marked subtraction, negative
 modification above zero, halt and overflow stop with successor selection.
 These are one-step results. No termination theorem, general theorem about

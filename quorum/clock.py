@@ -3,6 +3,7 @@
 Page citations: B = vol. III (1-based scan), T = vol. II, Y = Yushchenko 1963.
 
   python clock.py LOG...     check the "transfer" lines of the logs (ural1-run --transfers)
+  python clock.py --one-run LOG...   the same; each log is one run, so time may not go back
   python clock.py --sweep    table of how the end of an input falls
 """
 import os
@@ -40,6 +41,12 @@ FAULTS = {
     "record_at_once": "a recorded word enters R whole, with its last group",
     "group_before_sl": "a drum group on the same C120 pulse as an SL goes to S, not R",
     "count_0_here": "a B1 lead on count 0 is at the zone start, not at count 512 of the zone before",
+    "no_lag": "the tape moves at once",
+    "lag_from_start": "LAG counts from the start of the first tact, not from its end",
+    "lag_in_travel": "the new position counts LAG as travel",
+    "no_coast": "the tape stops at once",
+    "coast_in_ns": "COAST is added to the position as ns, not as cells",
+    "coast_in_time": "the machine waits for the coast",
 }
 
 
@@ -85,16 +92,21 @@ def drum_access(sl, address, fault=None):
     return taken, next(t for t in c4 if t > taken[-1][0])
 
 
-def play(kind, full, count, last, cell, start, origin, zone, words, fault=None):
+def play(kind, full, count, last, cell, start, origin, zone, words, lag, coast, fault=None):
     """The whole result of `transfer`, plus what the sweep needs. Inner times count from `start`."""
     if kind not in KINDS or count < 1 or zone < origin or len(words) != 4:
         raise ValueError("bad transfer: kind, count, zone before origin, or number of words")
+    if not (0 <= lag <= 10**9 and 0 <= coast <= 15):
+        raise ValueError("lag or coast out of range")
     if fault is not None and fault not in FAULTS:
         raise ValueError(f"unknown fault {fault}")
     recording, magnetic = kind == "record", kind != "punch"
 
-    def x(c):                                        # start of cell c0+c; the tape starts after tact 1
-        return TACT + zone - origin + c * cell
+    # The tape stands still for LAG after tact 1 (B272 p.92, B274 fig. 10.12, B507 p.97, B510 p.93).
+    moving = {"no_lag": TACT, "lag_from_start": lag}.get(fault, TACT + lag)
+
+    def x(c):                                        # start of cell c0+c
+        return moving + zone - origin + c * cell
 
     def sl(j):                                       # B372, B379-380 fig. 13.8
         return x(1 + j) + (30_000 if magnetic else 0)
@@ -164,15 +176,27 @@ def play(kind, full, count, last, cell, start, origin, zone, words, fault=None):
             r |= (a << 6 | b << 3 | c) << place
             rows += [row for _, row in shifter]
             shifter = []
-    done = stop + (0 if fault == "no_idle_tact" else TACT)
+    done = stop + (0 if fault == "no_idle_tact" else TACT) + (coast * cell if fault == "coast_in_time" else 0)
     return {"sl": start + sl(final), "end": start + end, "stop": start + stop, "done": start + done,
             "s": s, "r": r, "rows": rows, "extra_sl": sl(final + 1) < end}
 
 
-def transfer(kind, full, count, last, cell, start, origin, zone, words, fault=None):
-    """Predicted sl, end, stop, done (elapsed ns), s and r (ints); `words` are words N..N+3."""
-    result = play(kind, full, count, last, cell, start, origin, zone, words, fault)
+def transfer(kind, full, count, last, cell, start, origin, zone, words, lag, coast, fault=None):
+    """Predicted sl, end, stop, done (elapsed ns), s and r (ints).
+
+    `words` are words N..N+3; `lag` (ns) and `coast` (cells) are the settings of this tape.
+    """
+    result = play(kind, full, count, last, cell, start, origin, zone, words, lag, coast, fault)
     return {f: result[f] for f in FIELDS}
+
+
+def new_position(origin, start, stop, cell, lag, coast, loop, fault=None):
+    """Where the tape rests after a transfer: the travel up to the stop, then the coast."""
+    if fault == "lag_from_start":
+        lag -= TACT
+    travel = stop - start - TACT - (0 if fault in ("no_lag", "lag_in_travel") else lag)
+    extra = {"no_coast": 0, "coast_in_ns": coast}.get(fault, coast * cell)
+    return (origin + travel + extra) % loop
 
 
 def random_case(rng, kind=None, full=None, cell=None):
@@ -182,9 +206,11 @@ def random_case(rng, kind=None, full=None, cell=None):
     if kind != "record" and rng.random() < 0.2:      # word N is the last of its zone: blanks follow
         words[1:] = [0, 0, 0]
     cell = cell or rng.choice((11_818_181, 13_000_000, 14_444_444, rng.randint(11_818_181, 14_444_444)))
-    origin = rng.randrange(10**10)
+    search = rng.randrange(10**10)                   # number cells stand at whole cells from position 0
+    zone = (search // cell + rng.randint(9, 700)) * cell
+    lag = rng.choice((0, 25_000_000, 50_000_000, 10**9, rng.randrange(10**9)))
     return [kind, full, rng.randint(1, 1023), rng.randrange(0, 2048, 1 + full), cell,
-            rng.randrange(10**5) * TACT, origin, origin + rng.randrange(10**10), words]
+            rng.randrange(10**5) * TACT, zone - search, zone, words, lag, rng.choice((0, 2, rng.randint(0, 15)))]
 
 
 def cases(seed, count):
@@ -213,49 +239,112 @@ def cases(seed, count):
             address = last + 2 * (1 + full) if kind == "record" else last
             due = play(*case)["sl"] - start + 300_000
             lead = rng.choice([b1[0] for b1 in b1_signals(address, due // TACT + 1, 1)])
-            case[7] += lead - due + (rng.randint(1, 28_000) if aim == 7 else -rng.randint(0, 3_600))
+            case[6] -= lead - due + (rng.randint(1, 28_000) if aim == 7 else -rng.randint(0, 3_600))
         yield tuple(case)
+
+
+def run_lines(seed, count):
+    """The log of one random run: transfers on both tapes, each from where its tape came to rest."""
+    rng = random.Random(seed)
+    cell = rng.randint(11_818_181, 14_444_444)
+    tapes = []                                       # [position, loop, number cells, lag, coast]
+    for _ in range(2):
+        at, numbers = 0, []
+        for _ in range(rng.randint(1, 5)):           # 8 blank, number, 2 blank, data, 7 blank (B512 p.91)
+            numbers.append((at + 8) * cell)
+            at += 18 + rng.randint(1, 60)
+        _, *settings = random_case(rng)[8:]
+        tapes.append([0, at * cell, numbers, *settings])
+    start = 0
+    for _ in range(count):
+        case = random_case(rng, cell=cell)
+        tape = tapes[case[0] != "punch"]
+        origin, loop, numbers, lag, coast = tape
+        zone = rng.choice(numbers)
+        if zone < origin:                            # partly or wholly passed: once round the loop
+            zone += loop
+        start += rng.choice((0, 0, 1, 50)) * TACT
+        case[2], case[5:8], case[9:] = rng.randint(1, 60), (start, origin, zone), (lag, coast)
+        yield log_line(*case, loop=loop)
+        out = transfer(*case)
+        tape[0] = new_position(origin, start, out["stop"], cell, lag, coast, loop)
+        start = out["done"]
 
 
 def show(field, value):
     return f"{value:012o}" if field in "sr" else str(value)
 
 
-def log_line(kind, full, count, last, cell, start, origin, zone, words, loop=10**12, fault=None):
-    """A log line made by this model (for tests)."""
-    result = transfer(kind, full, count, last, cell, start, origin, zone, words, fault)
-    head = (f"transfer kind={kind} full={full} count={count} last={last:04o} cell={cell} "
-            f"start={start} origin={origin} zone={zone} loop={loop}")
-    out = {f: show(f, result[f]) for f in FIELDS}
-    return (f"{head} sl={out['sl']} end={out['end']} stop={out['stop']} done={out['done']} "
-            f"words={','.join(f'{w:012o}' for w in words)} s={out['s']} r={out['r']}")
+def log_line(kind, full, count, last, cell, start, origin, zone, words, lag, coast, loop=None, fault=None):
+    """A log line made by this model (for tests). The default loop ends with the zone, words N long."""
+    result = transfer(kind, full, count, last, cell, start, origin, zone, words, lag, coast, fault)
+    loop = loop or (zone // cell + count + 10) * cell
+    out = " ".join(f"{f}={show(f, result[f])}" for f in FIELDS[:4])
+    return (f"transfer kind={kind} full={full} count={count} last={last:04o} cell={cell} lag={lag} "
+            f"coast={coast} start={start} origin={origin} zone={zone} loop={loop} {out} "
+            f"words={','.join(f'{w:012o}' for w in words)} s={result['s']:012o} r={result['r']:012o}")
 
 
-def check(path_or_lines, fault=None):
-    """(differences, number of transfer lines) for a log file or an iterable of lines."""
+def parse(line):
+    """The fields of a log line; ValueError or KeyError if one is bad or missing."""
+    text = dict(re.findall(r"(\w+)=(\S*)", line))
+    v = {f: int(text[f]) for f in ("full", "count", "cell", "lag", "coast", "start", "origin", "zone", "loop")}
+    v |= {f: int(text[f], 8 if f in "sr" else 10) for f in FIELDS}
+    v |= {"kind": text["kind"], "last": int(text["last"], 8),
+          "words": [int(w, 8) for w in text["words"].split(",")]}
+    if v["loop"] <= 0 or v["cell"] <= 0:
+        raise ValueError("loop or cell is not positive")
+    return v
+
+
+def check(path_or_lines, fault=None, one_run=False):
+    """(differences, number of transfer lines) for a log file or an iterable of lines.
+
+    Lines of one run must be in order: a tape starts where its last transfer left it. A new run is
+    taken to begin when time goes back, or when the cell time or the lag or coast of a tape changes.
+    With one_run the lines are known to be a single run, so time going back is a difference.
+    """
     lines = path_or_lines
     if isinstance(lines, (str, os.PathLike)):
         with open(lines, encoding="utf-8") as f:
             lines = f.read().splitlines()
     differences, checked = [], 0
+    before, tapes = None, {}                         # the last line; the last line of each tape
     for number, line in enumerate(lines, 1):
         if not line.startswith("transfer "):
             continue
         checked += 1
         try:
-            v = dict(re.findall(r"(\w+)=(\S*)", line))
-            num = {k: int(v[k]) for k in ("full", "count", "cell", "start", "origin", "zone", "loop")}
-            words = [int(w, 8) for w in v["words"].split(",")]
-            logged = {f: int(v[f], 8 if f in "sr" else 10) for f in FIELDS}
-            want = transfer(v["kind"], num["full"], num["count"], int(v["last"], 8), num["cell"],
-                            num["start"], num["origin"], num["zone"], words, fault)
+            v = parse(line)
+            want = transfer(*(v[f] for f in ("kind", "full", "count", "last", "cell", "start", "origin",
+                                             "zone", "words", "lag", "coast")), fault)
         except (KeyError, ValueError) as error:
             differences.append(f"line {number}: unusable: {error!r}")
+            before, tapes = None, {}
             continue
-        if num["zone"] - num["origin"] >= num["loop"]:   # the first match is within one loop
-            differences.append(f"line {number}: zone is a whole loop or more after origin")
-        differences += [f"line {number}: {f} logged {show(f, logged[f])}, expected {show(f, want[f])}"
-                        for f in FIELDS if logged[f] != want[f]]
+        problems = [f"{f} logged {show(f, v[f])}, expected {show(f, want[f])}" for f in FIELDS if v[f] != want[f]]
+        cell, loop = v["cell"], v["loop"]
+        if v["zone"] - v["origin"] >= loop:          # the first match is within one loop
+            problems.append("zone is a whole loop or more after origin")
+        number_cell = v["zone"] % loop               # 8 cells before it, 2 + 7 blank ones after it
+        if number_cell % cell or loop % cell or not 8 * cell <= number_cell <= loop - 10 * cell:
+            problems.append("zone or loop does not fit the layout of a tape")
+
+        if before and v["start"] < before["done"]:
+            if one_run:
+                problems.append(f"start is before {before['done']}, the end of the last transfer")
+            before, tapes = None, {}
+        tape = v["kind"] == "punch"
+        last = tapes.get(tape)
+        if before and before["cell"] != cell or last and any(last[f] != v[f] for f in ("lag", "coast")):
+            tapes, last = {}, None
+        if last and last["loop"] == loop:            # the same loop: the same layout
+            place = new_position(last["origin"], last["start"], last["stop"], cell, last["lag"],
+                                 last["coast"], loop, fault)
+            if v["origin"] != place:
+                problems.append(f"origin logged {v['origin']}, expected {place}")
+        before = tapes[tape] = v
+        differences += [f"line {number}: {text}" for text in problems]
     return differences, checked
 
 
@@ -269,7 +358,7 @@ def sweep(phases=100, positions=64):
             extra, seen, total = 0, {}, phases * positions
             for p in range(phases):
                 for n in range(0, 512, 512 // positions):
-                    out = play(kind, 1, 1, 2 * n, cell, 0, 0, p * TACT // phases + 37, ones)
+                    out = play(kind, 1, 1, 2 * n, cell, 0, 0, p * TACT // phases + 37, ones, 0, 0)
                     extra += out["extra_sl"]
                     seen[len(out["rows"])] = seen.get(len(out["rows"]), 0) + 1
             table = "  ".join(f"{k}:{100 * seen[k] / total:.1f}%" for k in sorted(seen))
@@ -280,12 +369,14 @@ def main(args):
     if args == ["--sweep"]:
         sweep()
         return 0
+    one_run = args[:1] == ["--one-run"]
+    args = args[one_run:]
     if not args:
         print(__doc__)
         return 1
     bad = checked = 0
     for path in args:
-        differences, lines = check(path)
+        differences, lines = check(path, one_run=one_run)
         for text in differences:
             print(f"{path}: {text}")
         bad, checked = bad + len(differences), checked + lines

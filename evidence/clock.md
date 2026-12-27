@@ -82,6 +82,13 @@ magnetic tape. `tools/tape_drive.py` finds the load from that speed and gives th
 | Punched | 23–85 ms, 2–7 words | 1–4 |
 | Magnetic | 17–32 ms, 1–3 words | 1–3 |
 
+**The core uses round values near the middle of these ranges:** 50 ms and two
+words for punched tape, 25 ms and two words for magnetic tape. They are
+estimates, not readings. The runner changes them with `--tape-lag` and
+`--tape-coast`. The core lets a tape stand still for the lost time and then
+moves it at full speed. It counts the full start and stop even when one
+transfer follows another at once.
+
 The sum for punched tape is 3–11 words, which fits the gap of 10–15 that
 the designers asked for. The ranges come from the unknown field flux and
 solenoid resistance. The relays add an unknown delay, and the clamp shortens
@@ -90,7 +97,8 @@ the stop.
 **The starting position has no fixed value.** The operator may run the tape
 with the switch «Якорь» and stop it anywhere, as long as the mark on the
 sprocket meets a marker hole (Z18 p. 17). A zone number must not stand
-directly before the reader (B512 p. 91). B491 p. 121 also says that the tape
+directly before the reader (B512 p. 91). The core therefore puts the default
+position in the middle of the gap before the first zone. B491 p. 121 also says that the tape
 can stand anywhere before an access. It is an input of each run.
 
 ## Printing
@@ -102,41 +110,44 @@ printer makes 100 lines a minute and the punch 150, both ±10% (Y198 p. 195).
 ## Checks and results
 
 `make clock` replays all 489 stages of the [historical jobs](workloads.md) on
-C at six settings, from the slowest tape to the fastest and from four
-starting positions. It adds 500 random programs with magnetic tape. The
+C at eight settings. They cover the slowest and fastest tape, four starting
+positions and the ranges of the estimated start and stop times. It adds 500 random programs with magnetic tape. The
 Python model recomputes the times, S and R of each transfer from the logged
-inputs. Both agree on all 66,842 transfers. The model was written separately
+inputs. Both agree on all 88,138 transfers, and the
+tape position after each transfer fits the next one. The model was written separately
 from the core, but from the same reading of the books. The check also
-requires that each of 16 deliberate faults is detected.
+requires that each of 22 deliberate faults is detected.
 
-**No historical job depends on tape speed or starting position.** Results,
-registers, printing, drum and recorded tapes are the same at all six settings.
-At nominal speed 905 of the 10,644 transfers end with S already cleared by
+**No historical job depends on tape speed, starting position or the
+estimates.** Results, registers, printing, drum and recorded tapes are the
+same at all eight settings.
+With the defaults 979 of the 10,644 transfers end with S already cleared by
 blank tape, and R is always zero.
 
 | Job | Tacts only | Machine time | Fastest – slowest tape |
 |---|---:|---:|---:|
-| Square root routine, three loading paths | 12 s | 15 s | 14 s – 16 s |
-| ПП-Урал-Эра demo, translation and three runs | 90 s | 109 s | 103 s – 117 s |
-| Production planning | 167 s | 204 s | 197 s – 212 s |
+| Square root routine, three loading paths | 12 s | 15 s | 15 s – 16 s |
+| ПП-Урал-Эра demo, translation and three runs | 90 s | 110 s | 104 s – 118 s |
+| Production planning | 167 s | 205 s | 198 s – 213 s |
 | Linear programming | 3 h 15 min | 3 h 20 min | 3 h 20 min – 3 h 21 min |
 
 "Tacts only" counts 10 ms for each tact of the core. The difference is tape
-search, the longer tape cells and printing. Each stage starts at the
-beginning of its tapes.
+search, starting the tapes, the longer tape cells and printing. Each stage
+starts at the default position of its tapes.
 
 ## What the model assumes
 
 S and R after some transfers must have differed between runs of the real machine,
 because tape and drum drift. The core gives the result for a stated cell time
-and starting position. The defaults are 13 ms and the start of the tape. Both
+and starting position. The defaults are 13 ms and a gap before the first zone. Both
 are settings.
 
 The sources do not fix these points, and the core uses the value shown:
 
 | Point | Value used |
 |---|---|
-| Time to start and stop a tape | zero, see the [estimate](#starting-and-stopping-a-tape) |
+| Time lost in starting a tape | 50 ms punched, 25 ms magnetic, [estimated](#starting-and-stopping-a-tape) |
+| Words passed while stopping | 2 on both tapes, [estimated](#starting-and-stopping-a-tape) |
 | Empty cells between zones | 15, on both tapes |
 | Edge of СЛ that starts the 300 µs delay | the leading edge, measured on fig. 13.8 |
 | Time of the spacing command | one printed line |

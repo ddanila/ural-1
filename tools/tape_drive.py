@@ -1,6 +1,7 @@
 """Estimate how fast the tape drives start and stop, from the motor's data.
 
-Sources and conclusions are in evidence/clock.md. The core does not use this.
+Sources and conclusions are in evidence/clock.md. The defaults of
+the core are round values near the middle of these ranges.
 """
 
 import math

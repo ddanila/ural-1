@@ -1,10 +1,11 @@
 """Check the machine time of the C core.
 
-python3 tools/clock.py             all historical stages at six settings, then random tapes
+python3 tools/clock.py             all historical stages at eight settings, then random tapes
 python3 tools/clock.py --quick     random tapes only
 
 Every transfer that the runner logs is compared with quorum/clock.py. The
-results of a historical job may not depend on tape speed or starting position.
+results of a historical job may not depend on tape speed, starting position or
+the estimated times to start and stop a tape.
 Run tools/workloads.py first; it records the stages.
 """
 
@@ -24,16 +25,36 @@ import clock
 RUN = Path("third_party/dac-emulation/build/ural1-run").resolve()
 OUT = Path("build/clock")
 SLOW, MEAN, FAST = 14_444_444, 13_000_000, 11_818_181
-SETTINGS = [(MEAN, 0), (FAST, 0), (SLOW, 0), (MEAN, 4_999_999), (12_345_678, 7_654_321_987), (13_700_001, 33_333_333_333)]
+# Defaults, then the ends of the ranges in evidence/clock.md
+LAG, COAST = (50_000_000, 25_000_000), (2, 2)
+SHORT, LONG = ((23_000_000, 17_000_000), (1, 1)), ((118_000_000, 42_000_000), (6, 4))
+# ns per cell, starting position, then lag and coast of the punched and magnetic tape
+SETTINGS = [
+    (MEAN, 0, LAG, COAST),
+    (FAST, 0, LAG, COAST),
+    (SLOW, 0, LAG, COAST),
+    (MEAN, 4_999_999, *SHORT),
+    (MEAN, 0, *LONG),
+    (MEAN, 0, (0, 0), (0, 0)),
+    (12_345_678, 7_654_321_987, *SHORT),
+    (13_700_001, 33_333_333_333, *LONG),
+]
 FIELDS = "reason pc phi omega S R counter command tacts printer".split()
 
 
-def execute(args, cell, start, tmp):
+def check(runs, fault=None):
+    """Differences and number of transfers. Each run is one continuous log."""
+    results = [clock.check(lines, fault, one_run=True) for lines in runs]
+    return [f for faults, _ in results for f in faults], sum(count for _, count in results)
+
+
+def execute(args, cell, start, lag, coast, tmp):
     log = tmp / "transfers"
     state = json.loads(
         subprocess.check_output(
             [RUN, *args, "--summary", "--elapsed", "--transfers", log]
-            + ["--cell-time", str(cell), "--tape-start", str(start)],
+            + ["--cell-time", str(cell), "--tape-start", str(start)]
+            + ["--tape-lag", "%d,%d" % lag, "--tape-coast", "%d,%d" % coast],
             timeout=120,
         )
     )
@@ -58,12 +79,12 @@ def stage(data):
         for setting in SETTINGS:
             state, log = execute(args, *setting, tmp)
             rows.append(({k: state[k] for k in FIELDS}, dump.read_text(), state["elapsed"], state["tacts"]))
-            lines += log
+            lines.append(log)
             if setting == SETTINGS[0]:
                 fields = [dict(f.split("=") for f in line.split()[1:]) for line in log]
                 fields = [f for f in fields if f["kind"] != "record"]
                 left = [sum(f["s"] != f["words"][:12] for f in fields), sum(int(f["r"]) > 0 for f in fields)]
-    faults, count = clock.check(lines)
+    faults, count = check(lines)
     changed = [
         [SETTINGS[i], [k for k in FIELDS if row[0][k] != rows[0][0][k]] + ["memory"] * (row[1] != rows[0][1])]
         for i, row in enumerate(rows)
@@ -107,7 +128,9 @@ def random_tapes(seed, count):
             cell = rng.choice((FAST, MEAN, SLOW, rng.randint(FAST, SLOW)))
             args = [tmp / "a.mem", "--max-tacts", "5000", "--magnetic", tmp / "a.umt", "--magnetic-write"]
             args += ["--dump-magnetic", tmp / "out"]
-            lines += execute(args, cell, rng.randrange(10**11), tmp)[1]
+            lag = tuple(rng.choice((0, rng.randrange(120_000_000))) for _ in range(2))
+            coast = tuple(rng.randrange(8) for _ in range(2))
+            lines.append(execute(args, cell, rng.randrange(10**11), lag, coast, tmp)[1])
     return lines
 
 
@@ -121,15 +144,15 @@ def main():
     report = dict(settings=SETTINGS, jobs={})
 
     lines = random_tapes(1, 500)
-    faults, count = clock.check(lines)
+    faults, count = check(lines)
     problems += faults
     report["random"] = dict(transfers=count, differences=len(faults))
     print(count, "random transfers,", len(faults), "differences")
     caught = {}
     for fault in clock.FAULTS:
         # Aimed cases as well, since some faults show only at rare moments.
-        aimed = [clock.log_line(*c) for c in clock.cases(7, 400)]
-        caught[fault] = len(clock.check([*lines, *aimed], fault)[0])
+        aimed = [[clock.log_line(*c)] for c in clock.cases(7, 400)]
+        caught[fault] = len(check([*lines, *aimed], fault)[0])
         if not caught[fault]:
             problems.append(f"fault {fault} not detected")
     report["faults"] = caught

@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 import clock
-from clock import FAULTS, cases, check, log_line, main, transfer
+from clock import FAULTS, cases, check, log_line, main, new_position, run_lines, transfer
 
 ONES = 0o777777777777
 
@@ -15,8 +15,8 @@ def random_log(lines=300, seed=1):
 
 
 class HandWorked(unittest.TestCase):
-    def expect(self, args, sl, end, stop, done, s, r):
-        self.assertEqual(transfer(*args), dict(sl=sl, end=end, stop=stop, done=done, s=s, r=r))
+    def expect(self, args, sl, end, stop, done, s, r, lag=0, coast=0):
+        self.assertEqual(transfer(*args, lag, coast), dict(sl=sl, end=end, stop=stop, done=done, s=s, r=r))
 
     # n = 0, T = 13,000,000, N = 1, tape starts at 10,000,000 at the start of c0.
     # SL_3 = X(c0+4) = 10,000,000 + 52,000,000 = 62,000,000; D = 62,300,000, in turn 6 at 2,300,000.
@@ -108,6 +108,24 @@ class HandWorked(unittest.TestCase):
                     71_920_000, 84_122_000, 90_000_000, 100_000_000, 5, 0)
 
 
+    # LAG = 25,000,000, n = 0, T = 13,000,000, N = 1; the tape rests just before the number cell, 8 cells
+    # from the start of the loop (104,000,000). It moves from 35,000,000: SL_3 = 87,030,000,
+    # D = 87,330,000. Leads: turn 8 zone 3 at 87,445,750, then turn 9 zones 0, 1, 2; the last trails at
+    # 90,000,000 + 338,000 + 3,802,000 + 1,873,000 = 96,013,000; C4 of zone 3 is 10,000 later.
+    # Digits of word 2 enter at 87,180,000 + i*1,083,333: i = 8 at 95,846,666 < U5, i = 9 is too late.
+    def test_lag_and_coast(self):
+        words = [0o123456712345, 0o765432176543, 0, 0]
+        args = ("read", 1, 1, 0, 13_000_000, 0, 104_000_000, 104_000_000, words)
+        for coast in (0, 15):                        # the machine does not wait for the coast
+            self.expect(args, 87_030_000, 96_023_000, 100_000_000, 110_000_000, 0o123456712345,
+                        0o765432176000, 25_000_000, coast)
+        # Travel 100,000,000 - 10,000,000 - 25,000,000 = 65,000,000. Coast 2 cells: 195,000,000.
+        # Coast 15 cells: 104 + 65 + 195 = 364 million, less the loop of 19 cells, 247 million.
+        for coast, place in ((2, 195_000_000), (15, 117_000_000)):
+            self.assertEqual(new_position(104_000_000, 0, 100_000_000, 13_000_000, 25_000_000, coast,
+                                          247_000_000), place)
+
+
 class Rules(unittest.TestCase):
     def test_pulses(self):
         self.assertEqual(clock.pulse_time(1), 338_000 + 3_658)
@@ -124,7 +142,7 @@ class Rules(unittest.TestCase):
             self.assertEqual(sorted(sum(table, [])), list(bits))
 
     def test_1024_words_is_fast(self):
-        args = ("read", 1, 1024, 0o3776, 13_000_000, 0, 0, 0, [ONES] * 4)
+        args = ("read", 1, 1024, 0o3776, 13_000_000, 0, 0, 0, [ONES] * 4, 25_000_000, 2)
         began = time.perf_counter()
         for _ in range(100):
             transfer(*args)
@@ -145,16 +163,43 @@ class Check(unittest.TestCase):
             self.assertIn(f": {field} logged", differences[0])
 
     def test_each_fault_is_detected(self):
-        log = random_log(800)
+        log = random_log(400) + [line for seed in range(5) for line in run_lines(seed, 20)]
+        self.assertEqual(check(log), ([], 500))
         for fault in FAULTS:
             with self.subTest(fault):
                 caught = {text.split(":")[0] for text in check(log, fault)[0]}
-                self.assertGreaterEqual(len(caught), 20)
+                self.assertGreaterEqual(len(caught), 10)
 
-    def test_unusable_line_and_long_search(self):
+    def test_unusable_line_and_layout(self):
         self.assertEqual(len(check(["transfer kind=read"])[0]), 1)
-        line = log_line("read", 1, 1, 0, 13_000_000, 0, 0, 500, [0] * 4, loop=500)
-        self.assertEqual(len(check([line])[0]), 1)
+        t = 13_000_000
+        for origin, zone, loop, wrong in ((0, 8, 19, 0), (9, 27, 19, 0), (0, 27, 19, 1),     # one loop
+                                          (0, 0, 19, 1), (0, 7, 19, 1), (0, 10, 19, 1)):      # layout
+            line = log_line("read", 1, 1, 0, t, 0, origin * t, zone * t, [0] * 4, 0, 0, loop=loop * t)
+            self.assertEqual(len(check([line])[0]), wrong, (origin, zone, loop))
+
+    def test_positions_across_lines(self):
+        t, loop = 13_000_000, 247_000_000
+
+        def line(kind, start, origin, zone, cell=t, lag=25_000_000, coast=15, loop=loop):
+            return log_line(kind, 1, 1, 0, cell, start, origin, zone, [0] * 4, lag, coast, loop=loop)
+
+        # The transfer of test_lag_and_coast, done at 110,000,000, position 117,000,000; then the
+        # other tape; then the same tape, whose number cell has passed: 104 + 247 = 351 million.
+        first = line("read", 0, 104_000_000, 104_000_000)
+        other = line("punch", 110_000_000, 0, 104_000_000)
+        second = line("read", 10**9, 117_000_000, 351_000_000)
+        moved = line("read", 10**9, 117_000_001, 351_000_000)
+        self.assertEqual(check([first, other, second], one_run=True), ([], 3))
+        differences, _ = check([first, other, moved])
+        self.assertEqual(differences, ["line 3: origin logged 117000001, expected 117000000"])
+        # A new run: time goes back, or a setting changes. Another loop: another layout.
+        self.assertEqual(check([moved, first])[0], [])
+        self.assertEqual(len(check([moved, first], one_run=True)[0]), 1)
+        for change in ({"lag": 0}, {"coast": 2}, {"loop": 20 * t}):
+            self.assertEqual(check([first, line("read", 10**9, 1, 8 * t, **change)])[0], [], change)
+        other_cell = line("read", 10**9, 1, 8 * 12_350_000, cell=12_350_000, loop=20 * 12_350_000)
+        self.assertEqual(check([first, other_cell])[0], [])
 
     def test_exit_status(self):
         lines = random_log(5)

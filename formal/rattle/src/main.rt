@@ -2,7 +2,7 @@
 #![dialect(Rust)]
 
 mod adder;
-use adder::{add, encode, magnitude, overflow, finish};
+use adder::{add, encode, overflow, finish};
 use std::io::{self, Read, Write};
 
 const SIGN: u64 = 1 << 35;
@@ -49,9 +49,11 @@ fn divide(out: &mut Vec<u8>, a: u64, d: u64) -> (u64, u64) {
     let mut q = 0u64;
     for half in 0..2 {
         for _pulse in 0..18 {
-            let neg = rem >= WORD;
-            q = q * 2 + ((neg == dn) as u64);
+            // TU2 p. 134. The sign digit after the shift gives the quotient
+            // digit and the code of the divisor.
             let doubled = (rem * 2) % MAIN + rem / WORD;
+            let neg = doubled >= WORD;
+            q = q * 2 + ((neg == dn) as u64);
             let sum = doubled + if neg { m } else { MAIN - 1 - m };
             rem = sum % MAIN + sum / MAIN;
         }
@@ -75,7 +77,9 @@ fn transfer(a: u64, r: u64) -> u64 {
     if r >= SIGN { SIGN - 1 - v } else { v }
 }
 
-// TU2 pp. 60-64. The count occupies positions 19-24.
+// TU2 pp. 60-64, 93, 111-112. The count occupies positions 19-24.
+// The trigger may differ from the sign of S. All 37 digits rotate, also
+// for a zero copy. Its count is then cleared.
 fn normalize(out: &mut Vec<u8>, a: u64, r: u64) -> (u64, u64) {
     let neg = r >= SIGN;
     let right = overflow(a);
@@ -88,13 +92,15 @@ fn normalize(out: &mut Vec<u8>, a: u64, r: u64) -> (u64, u64) {
         encode((SIGN + m) * 32, neg)
     } else {
         let mut main = a / 64;
-        while !zero && count < 35 && ((main & (SIGN / 2) != 0) == neg) {
+        while count < 35 && ((main & (SIGN / 2) != 0) == neg) {
             count += 1;
             main = main * 2 % MAIN + main / WORD;
         }
+        if zero { count = 0; }
         main * 64 + a % 64
     };
-    let stored = direct(magnitude(normalized) / 64, neg);
+    // Digits follow the trigger, the stored sign the overflow digit.
+    let stored = direct(transfer(normalized, r), normalized / 64 & SIGN != 0);
     emit(out, normalized, if right { stored } else { direct(m, neg) },
          zero, false, 0);
     let result = encode(count << 24, !right);

@@ -45,24 +45,33 @@ input domains. The mapping to wire fields is an observation convention.
 | 02, 01, 03, 26 | T32–33 pp. 31–32, T35–39 pp. 34–38, T70 p. 67, T100 p. 94 | Load or add with modified ones' complement and end-around carry through six extra places. 03 reverses the second sign. 26 suppresses φ. |
 | 04 | T38 p. 37, T40–41 pp. 39–40, T133 p. 122 | Transfer S through R to recover its magnitude before subtracting the second magnitude. |
 | 05, 06 | T41–43 pp. 40–42, T44 table 8.2, T45–46 pp. 43–44, T140–141 pp. 128–129 | Accumulate shifted partial products with six guard bits. For 06 use S as the multiplicand and clear the sum. Round on the high guard bit, with the opposite bit sense for a negative result. |
-| 07 | T46–48 pp. 44–46, T49 table 8.3, T50–52 pp. 47–49, T83 p. 79, T85 p. 81, T87 p. 83, T100 p. 94 | First add the divisor magnitude with sign opposite S. Rotate the 37-bit remainder and add or subtract the divisor for each quotient bit, 18 times per middle tact. Compare signs once more to round. |
+| 07 | T46–48 pp. 44–46, T49 table 8.3, T50–52 pp. 47–49, T83 p. 79, T85 p. 81, T87 p. 83, T100 p. 94, T147 p. 134 | First add the divisor magnitude with sign opposite S. Rotate the 37-bit remainder 18 times per middle tact. After each rotation its sign digit gives the quotient bit and selects adding or subtracting the divisor (T147 p. 134). Compare signs once more to round. |
 | 07 flags and finish | T73 p. 70, T98–99 pp. 92–93, T145 p. 132, T148–149 pp. 135–136, T151 p. 138 | Detect minus zero after the first subtraction. For equality and a positive divisor flip φ at tact three. Combine the quotient sign with φ before forcing final φ for equality. Subtract one for a negative quotient. |
-| 15 | T63–67 pp. 60–64, T166–168 pp. 150–152 | For overflow shift once right through R. Otherwise rotate the main S left until normalized. Write the mantissa and return the exponent in positions 19–24. Return negative zero for zero shifts. ω stays zero on a right shift. On a left shift it indicates a zero input. |
+| 15 | T63–67 pp. 60–64, T99 p. 93, T120–121 pp. 111–112, T166–168 pp. 150–152 | For overflow shift once right through R. Otherwise rotate the 37 main digits of S left until the top digit differs from the trigger, also when the copy in R is zero. Write the mantissa and return the exponent in positions 19–24. Return negative zero for zero shifts and for a zero copy. ω stays zero on a right shift. On a left shift it indicates a zero input. |
 | 17 | T69 p. 66, T98 p. 92 | Load R, preserve S, test R magnitude for zero and clear φ. |
 
 The register sign position and sign trigger are distinct on T32 p. 31.
 The wire combines the trigger with R magnitude, including after the trigger
-takes the result sign (T35 p. 34). For operations that recover S via R,
-assume that trigger still holds the sign of S. Use 17 immediately before
-05 when setting a separate multiplicand. The extra positions of R are
-internal and assumed clear on a new full-word load. The arithmetic model
-does not specify arbitrary sequences that violate these preconditions.
+takes the result sign (T35 p. 34). The trigger and the sign of S may
+differ, after 17 or after 0 ÷ 0 with equal signs. 04, 06 and 15 then invert
+the digits of S by the trigger. 04 takes them as positive, 06 gives them the
+sign of the trigger, and 15 stores the overflow digit as the sign. 07 reads
+the sign from S. The rules are in
+[signs and zeros](../../evidence/signs-and-odd-addresses.md). The extra
+positions of R are internal and assumed clear on a new full-word load.
 
-Division by zero, 06 with both operands zero and zero accumulation in 05
-remain **unresolved**. The [pulse audit](../../evidence/timing.md) checks
-Y213's asymmetric 06 rule when exactly one operand is zero. The runner continues the same recurrence for a zero
-divisor and performs no addition for a zero multiplier. These choices
-describe this participant only. Treat oversized dividends beyond the
+Zeros follow the same page. The runner has no special case for them.
+A zero multiplier adds nothing. A zero multiplicand with a negative product
+adds −0 for each one in the multiplier. Division by zero runs the ordinary
+steps, and φ is 1.
+
+After 0 ÷ 0 with equal signs the six extra places of S are ones. A following
+05 with a zero factor rounds up into the sign. Whether ω and the trigger see
+that sign is **unresolved**. The runner reads the sign after the carry, so both
+are 1. It leaves the extra places zero and sets φ from the two sign digits.
+These last two results are choices of this participant.
+
+Treat oversized dividends beyond the
 one-place normalization range as exploratory. The intermediate quotient
 is right-aligned in 36 places, initially zero, and exposes its top six in
 the extra positions. The final inverse transfer for negative division

@@ -50,4 +50,64 @@ for sign in [0, unit]:
         magnitude = int(guard >= 32)
         check(row[0], minus_zero - magnitude if sign else magnitude)
         check(row[2], 63 if sign else 0)
+
+# Signs, zeros and stores, evidence/signs-and-odd-addresses.md.
+ones = unit - 1
+zeros = (0, unit)
+for s in zeros:
+    for d in zeros:
+        # 0 / 0
+        row = run((2, s), (7, d))[-1]
+        check(row, (2 * unit - 1, unit, 63, 1, 1, 0) if s == d else (0, 0, 0, 0, 1, 0))
+        check(run((2, s), (7, d + 5))[-1], (0,) * 6)
+        # Two zero factors, then one.
+        check(run((2, s), (6, d))[-1], (0,) * 6)
+        check(run((2, s + 5), (6, d))[-1], (0,) * 6)
+        negative = (minus_zero, unit, 63, 1, 0, 0)
+        check(run((2, s), (6, d + 5))[-1], (0,) * 6 if s == d else negative)
+        for q in (0, 5):
+            for start in (0, unit, 9, unit + 9):
+                row = run((2, start), (0o17, s), (5, d + q))[-1]
+                minus = start >= unit or (q and s != d and start == 0)
+                magnitude = start % unit
+                check(row, (minus_zero - magnitude, unit, 63, 1, 0, 0)
+                      if minus else (magnitude, 0, 0, 0, 0, 0))
+        # n / 0
+        for n in (1, 2, 3, 4, 5, 6, unit // 2, ones - 2, ones - 1, ones):
+            even = n + n % 2
+            row = run((2, s + n), (7, d))[-1]
+            if s == d or even == unit:
+                check(row, (2 * unit - even, 0, 0, 0, 1, 0))
+            else:
+                check(row, (2 * unit + even - 1, unit, 63, 1, 1, 0))
+
+# The trigger differs from the sign of S after 17 and equal 0 / 0.
+for n, stored in [
+    (ones, 0o700000000000),
+    (ones - 1, 0o740000000000),
+    (0, ones),
+    (1, ones - 1),
+    # One rotation moves a digit into the overflow place.
+    (unit // 2 + 5, unit + ones - 10),
+]:
+    for s in zeros:
+        rows = run((2, s + n), (0o17, unit - s), (0o15, 0))
+        check(rows[-1][5], stored ^ s)
+        check((rows[-1][3], rows[-2][3]), (int(n == ones),) * 2)
+        check(run((2, s + n), (0o17, unit - s), (4, 0))[-1][0], ones - n or minus_zero)
+        row = run((2, s + n), (0o17, unit - s), (6, unit // 2))[-1]
+        half = (ones - n + 1) // 2
+        # The trigger gives the sign, also to a zero multiplicand.
+        check(row[0], half if s else minus_zero - half)
+rows = run((2, ones), (0o17, unit), (0o15, 0))
+check(rows[-1][:5], (minus_zero, unit, 63, 1, 0))
+equal = ((2, 0), (7, 0))
+rows = run(*equal, (0o15, 0))
+check(rows[-1], ((1 << 18), 1 << 18, 0, 0, 0, unit + unit // 2))
+check(run(*equal, (4, 0))[-1][0], minus_zero)
+check(run(*equal, (6, 0))[-1], (0,) * 6)
+check(run(*equal, (6, 5))[-1], (minus_zero, unit, 63, 1, 0, 0))
+for d in zeros:
+    row = run(*equal, (5, d))[-1]
+    check((row[0], row[1], row[3]), (2 * unit, unit, 1))
 print("Rattle arithmetic examples passed")

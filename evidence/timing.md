@@ -32,6 +32,8 @@ instruction. Setup instructions are excluded.
 Scan identifiers refer to [these editions](../reference/README.md).
 The technical description II, T41–43 pp. 40–42, T137–141 pp. 125–129
 and table 8.2 (T44) specify the following sequence with high confidence.
+The table has three misprinted groups, at pulse 2 (sign of S), pulse 3 (sum) and
+pulse 4 (second copy of the partial product). Its own next lines correct them.
 
 1. For 05 keep the addend in S and multiply R by the memory operand.
    For 06 transfer S to R in direct code and clear S. Form the product

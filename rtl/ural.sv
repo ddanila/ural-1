@@ -56,14 +56,20 @@ module ural(
 
     // The six extra places of R. A shift to the right moves digits into them.
     reg [5:0] r_low;
+    // The sign register beside digit 35. Only 11 with no shift to the right
+    // leaves the sign in it. 05 then shifts it into digit 35.
+    reg r_sign;
 
     // One right shift of the multiplicand for each multiplier fraction bit.
     reg [34:0] multiplier;
     reg accumulate;
-    wire [40:0] shifted_r = {r[34:0],r_low} >> 1;
+    wire [40:0] shifted_r = {r_sign,40'b0} | ({r[34:0],r_low} >> 1);
     wire [42:0] partial = {2'b0,shifted_r} ^ {43{r[35]}};
     wire [36:0] rounded = s[36] ? s - {36'b0,!extra[5]} :
                                   s + {36'b0, extra[5]};
+    // The carry of positive rounding is later than the pulse that reads the
+    // sign and overflow places. The negative correction is earlier.
+    wire [1:0] seen = s[36] ? rounded[36:35] : s[36:35];
 
     // The six high quotient positions occupy the extra accumulator.
     reg [29:0] q;
@@ -93,6 +99,7 @@ module ural(
             acc <= 0;
             r <= 0;
             r_low <= 0;
+            r_sign <= 0;
             omega <= 0;
             phi <= 0;
             q <= 0;
@@ -101,6 +108,7 @@ module ural(
                 omega <= 0;
                 phi <= 0;
                 count <= 0;
+                r_sign <= op==MAC && r_sign;
                 case (op)
                     LOAD, ADD, SUB, SUM, DIFF: begin
                         acc <= added;
@@ -153,6 +161,7 @@ module ural(
                         right <= s[36];
                         count <= s[23:18] ^ {6{s[36]}};
                         if (!s[36]) r_low <= 0;
+                        r_sign <= r[35] && s[36] && (&s[23:18]);
                         phase <= MOVE;
                     end
                     NORM: begin
@@ -175,19 +184,21 @@ module ural(
             end
             PRODUCT: begin
                 {r[34:0],r_low} <= shifted_r;
+                r_sign <= 0;
                 multiplier <= multiplier << 1;
                 if (multiplier[34]) acc <= add43(acc,partial);
                 count <= count + 1'b1;
                 if (count==34) phase <= ROUND;
             end
             ROUND: begin
-                acc <= {rounded,{6{rounded[36]}}};
+                acc <= {rounded,{6{seen[1]}}};
                 r_low <= 0;
+                r_sign <= 0;
                 // Both products write the sign of the result to the trigger
                 // (wiring 8.63 A438, fig. 8.33 A358).
-                r <= {rounded[36],35'b0};
-                omega <= rounded[36];
-                phi <= accumulate && (rounded[36] ^ rounded[35]);
+                r <= {seen[1],35'b0};
+                omega <= seen[1];
+                phi <= accumulate && (seen[1] ^ seen[0]);
                 phase <= IDLE;
                 tact <= 1;
             end

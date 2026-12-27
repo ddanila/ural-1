@@ -4,7 +4,7 @@ The [catalogue](catalogue.csv) gives the zone, calling convention, published
 domain and scan range for each routine. M numbers count scans in the
 [local DjVu edition](../reference/SHA256SUMS), one above the printed
 page in this chapter. Each linked octal file preserves the printed
-halfwords, including trailers. The runnable versions use the three
+halfwords, including trailers. The runnable versions use the two
 explicit edits below. The CPU and the original ПФК are unchanged.
 
 ## Run a single call
@@ -63,17 +63,16 @@ place toward zero from −½. The floating cube root of ⅛ prints
 | Arctangent | [M285–286](atan.oct) | [M319–321](atan-fp.oct) |
 | Arcsine | [M287–289, divided by 2](asin2.oct) | [M322–324](asin-fp.oct) |
 
-Seventeen printed checksums agree. [pfk.listing](../tools/pfk.py) accepts
+Eighteen printed checksums agree. [pfk.listing](../tools/pfk.py) accepts
 `printed=True` to retrieve the literal version. Default loading verifies
 each old value before applying the following corrections.
 
 | Zone | Printed | Runnable | Evidence |
 |---|---|---|---|
-| 0072 | 0007 = 064055 | 064056 | M312 labels the operand 1/π. M313 places that full word at 0056. This change restores the printed checksum. |
 | 0066 | 0142–0143 = 000075 000076 | 000076 000075 | [M331](../reference/transcriptions.md#m331--замеченные-опечатки--order-297) explicitly corrects M324 p. 323 (last and span). The masks cover 0001 through 0076. Swapping the pair restores the printed checksum. |
 | 0177 | 3714 = 567776 | 167776 | M269 prints −16 7776. Without the minus the printed checksum 731023240213 is exact. The next command reads 7776 back without an index. |
 
-The two relative originals halt at 3736 in ПФК. The fixed original
+The relative original halts at 3736 in ПФК. The fixed original
 halts at 3722 with minus zero. The runnable version takes the positive
 zero stop at 3720. The runner reports the next PC in each case.
 
@@ -110,4 +109,5 @@ Only [log32](README.md) has a 100,000-input study.
   −¾ turn and floating decimal output of 2.5. At default settings
   tan(1.25) reaches 5,000 tacts without returning, and 2.5 prints a
   mantissa of 0.625 instead of 0.25 at order +1. The tests exercise both
-  settings. The historical panel setting for these cases is unresolved.
+  settings. M228 p. 227 asks for the switch «блокировка φ» with the floating
+  arithmetic routine. No page names the setting for the other routines.

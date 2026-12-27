@@ -24,6 +24,10 @@ PUNCH_FULL = ([35, 31, 27, 23, 19, 15, 11, 7, 3],    # B518 fig. 10.6
               [32, 28, 24, 20, 16, 12, 8, 4])
 PUNCH_HALF = ([], [36, 33, 30, 27, 24, 21], [35, 32, 29, 26, 23, 20], [34, 31, 28, 25, 22, 19])
 
+# Cells of a tape zone: empty, zone number, empty, (data), empty (B261 p.72, B357 p.248, B500 p.107).
+# Position 0 is the start of the loop. In a log `zone` is the start of the first cell of the number.
+LAYOUT = {"punch": (8, 3, 2, 7), "magnetic": (15, 5, 7, 15)}
+
 FAULTS = {
     "c4_late": "C4 comes 18 us later, at the zone start",
     "no_300us": "the 300 us delay after SL is missing",
@@ -48,7 +52,22 @@ FAULTS = {
     "coast_in_ns": "COAST is added to the position as ns, not as cells",
     "coast_in_time": "the machine waits for the coast",
     "odd_half_low": "a full recording with odd ends leaves the odd half in the low half of the tape word",
+    "one_cell_number": "a zone number takes one cell",
+    "equal_blanks": "two empty cells follow the zone number on both tapes",
+    "equal_gaps": "the gap between zones is 30 cells on both tapes",
 }
+
+
+def layout(kind, fault=None):
+    """Cells before the zone number, of the number, between it and the data, and after the data."""
+    before, number, blank, after = LAYOUT["punch" if kind == "punch" else "magnetic"]
+    if fault == "one_cell_number":
+        number = 1
+    if fault == "equal_blanks":
+        blank = LAYOUT["punch"][2]
+    if fault == "equal_gaps":
+        before, after = LAYOUT["magnetic"][0], LAYOUT["magnetic"][3]
+    return before, number, blank, after
 
 
 def pulse_time(q):
@@ -109,11 +128,13 @@ def play(kind, full, count, last, cell, start, origin, zone, words, lag, coast, 
     # The tape stands still for LAG after tact 1 (B272 p.92, B274 fig. 10.12, B507 p.97, B510 p.93).
     moving = {"no_lag": TACT, "lag_from_start": lag}.get(fault, TACT + lag)
 
-    def x(c):                                        # start of cell c0+c
-        return moving + zone - origin + c * cell
+    to_word_1 = sum(layout(kind, fault)[1:3])           # cells from the start of the zone number to word 1
 
-    def sl(j):                                       # B372, B379-380 fig. 13.8
-        return x(1 + j) + (30_000 if magnetic else 0)
+    def x(k):                                        # start of the cell of word k
+        return moving + zone - origin + (to_word_1 + k - 1) * cell
+
+    def sl(j):                                       # the third ends word 1 (B372, B379-380 fig. 13.8)
+        return x(j - 1) + (30_000 if magnetic else 0)
 
     # The access that ends the transfer: input word N, recorded word N+2 (B370, B420).
     step = 2 if full else 1                          # half-word addresses to the next word
@@ -129,7 +150,6 @@ def play(kind, full, count, last, cell, start, origin, zone, words, lag, coast, 
         if sl(j) < limit and not (fault == "sl_before_end_ignored" and j > final):
             events.append((c120_after(sl(j)), "SL", j))
     for k, word in enumerate(words, count):
-        c = 2 + k                                    # the cell of word k
         if recording:                                # B371: zone 0 holds the highest nine bits
             if k > final:                            # only two words beyond a2 are read
                 continue
@@ -146,12 +166,12 @@ def play(kind, full, count, last, cell, start, origin, zone, words, lag, coast, 
             for i, bits in enumerate(PUNCH_FULL if full else PUNCH_HALF):
                 if fault == "sign_row_wrong" and full:
                     bits = [b for b in bits if b != 36] + ([36] if i == 0 else [])
-                entry = c120_after(x(c) + cell // 8 + i * cell // 4 + 200_000, trailing=True) + 170_000
+                entry = c120_after(x(k) + cell // 8 + i * cell // 4 + 200_000, trailing=True) + 170_000
                 if entry < end and entry < sl(k + 2):
                     events.append((entry, "ROW", (sum(word & 1 << b - 1 for b in bits), (k, i))))
         else:                                        # B285-291: twelve octal digits, high first
             for i in range(12):
-                row = x(c) + i * cell // 12
+                row = x(k) + i * cell // 12
                 if row + 180_000 < end:
                     events.append((row + 180_000, "DIGIT", (word >> 33 - 3 * i & 7, (k, i))))
                 m3 = row + 500_000
@@ -218,8 +238,8 @@ def random_case(rng, kind=None, full=None, cell=None):
     if kind != "record" and rng.random() < 0.2:      # word N is the last of its zone: blanks follow
         words[1:] = [0, 0, 0]
     cell = cell or rng.choice((11_818_181, 13_000_000, 14_444_444, rng.randint(11_818_181, 14_444_444)))
-    search = rng.randrange(10**10)                   # number cells stand at whole cells from position 0
-    zone = (search // cell + rng.randint(9, 700)) * cell
+    search = rng.randrange(10**10)                   # zone numbers stand at whole cells from position 0
+    zone = (search // cell + rng.randint(16, 700)) * cell
     lag = rng.choice((0, 25_000_000, 50_000_000, 10**9, rng.randrange(10**9)))
     return [kind, full, rng.randint(1, 1023), last, cell,
             rng.randrange(10**5) * TACT, zone - search, zone, words, lag, rng.choice((0, 2, rng.randint(0, 15)))]
@@ -260,12 +280,12 @@ def run_lines(seed, count):
     """The log of one random run: transfers on both tapes, each from where its tape came to rest."""
     rng = random.Random(seed)
     cell = rng.randint(11_818_181, 14_444_444)
-    tapes = []                                       # [position, loop, number cells, lag, coast]
-    for _ in range(2):
+    tapes = []                                       # [position, loop, zone numbers, lag, coast]
+    for kind in ("punch", "read"):
         at, numbers = 0, []
-        for _ in range(rng.randint(1, 5)):           # 8 blank, number, 2 blank, data, 7 blank (B512 p.91)
-            numbers.append((at + 8) * cell)
-            at += 18 + rng.randint(1, 60)
+        for _ in range(rng.randint(1, 5)):
+            numbers.append((at + layout(kind)[0]) * cell)
+            at += sum(layout(kind)) + rng.randint(1, 60)
         _, *settings = random_case(rng)[8:]
         tapes.append([0, at * cell, numbers, *settings])
     start = 0
@@ -291,7 +311,7 @@ def show(field, value):
 def log_line(kind, full, count, last, cell, start, origin, zone, words, lag, coast, loop=None, fault=None):
     """A log line made by this model (for tests). The default loop ends with the zone, words N long."""
     result = transfer(kind, full, count, last, cell, start, origin, zone, words, lag, coast, fault)
-    loop = loop or (zone // cell + count + 10) * cell
+    loop = loop or (zone // cell + count + sum(layout(kind)[1:])) * cell
     out = " ".join(f"{f}={show(f, result[f])}" for f in FIELDS[:4])
     return (f"transfer kind={kind} full={full} count={count} last={last:04o} cell={cell} lag={lag} "
             f"coast={coast} start={start} origin={origin} zone={zone} loop={loop} {out} "
@@ -339,8 +359,9 @@ def check(path_or_lines, fault=None, one_run=False):
         cell, loop = v["cell"], v["loop"]
         if v["zone"] - v["origin"] >= loop:          # the first match is within one loop
             problems.append("zone is a whole loop or more after origin")
-        number_cell = v["zone"] % loop               # 8 cells before it, 2 + 7 blank ones after it
-        if number_cell % cell or loop % cell or not 8 * cell <= number_cell <= loop - 10 * cell:
+        place = v["zone"] % loop
+        ahead, *rest = layout(v["kind"], fault)
+        if place % cell or loop % cell or not ahead * cell <= place <= loop - sum(rest) * cell:
             problems.append("zone or loop does not fit the layout of a tape")
 
         if before and v["start"] < before["done"]:

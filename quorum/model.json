@@ -1,8 +1,8 @@
 {
-  "tag": "arithmetic-e72d3449",
+  "tag": "arithmetic-42c08ac9",
   "asset": "ural-x86_64-linux",
-  "source": "e72d344961e4f789ec6f437ffb3cffd54a4eba53",
+  "source": "42c08ac97acbbff25121e0058e2577804e244867",
   "compiler": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
-  "sha256": "1a2e8b38acda8b6513368cc560e810b4d0d3db39a62e3a4fece2d48ac31c73d1",
-  "inputs": "ac49fe6e6a059a36a1488858c54069423d8ab6cfb33ea4e5962b7ef426b58eb1"
+  "sha256": "30ba08fb4051f66c5ada612b15b3841c7d438d251c5b97c2bc95a8cdb2ccb63a",
+  "inputs": "c4ff99c624e7ae842c252d724e68e331ddc975955075073408bc17840946976f"
 }

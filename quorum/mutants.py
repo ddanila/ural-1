@@ -42,7 +42,7 @@ C = [
     ),
     (
         '05 never sets phi',
-        'm->phi = accumulate && excess(m->s);',
+        'm->phi = accumulate && excess(seen >> 6);',
         'm->phi = false;',
     ),
     (
@@ -267,8 +267,23 @@ C = [
     ),
     (
         '05 ignores the extra places of R',
-        'uint64_t part = (y & MAG) << 6 | (accumulate ? m->r_extra : 0);',
-        'uint64_t part = (y & MAG) << 6;',
+        'factor |= (m->r_sign ? BIT(41) : 0) | m->r_extra;',
+        'factor |= m->r_sign ? BIT(41) : 0;',
+    ),
+    (
+        '05 ignores the sign register',
+        'factor |= (m->r_sign ? BIT(41) : 0) | m->r_extra;',
+        'factor |= m->r_extra;',
+    ),
+    (
+        'phi of 05 waits for the rounding carry',
+        'excess(seen >> 6)',
+        'excess(m->s)',
+    ),
+    (
+        'the sign of 05 waits for the rounding carry',
+        'm->omega = m->sign = seen >> 42;',
+        'm->omega = m->sign = rounded >> 42;',
     ),
     (
         '15 drops the shifted digit',
@@ -281,10 +296,10 @@ CIRCUIT = [
     ("03 adds", "operand[35] ^ (op==SUB)", "operand[35]"),
     ("04 keeps S sign", "encode(0,magnitude)", "acc"),
     ("26 sets phi", "(op==ADD || op==SUB) &&", "(op!=DIFF && op!=LOAD) &&"),
-    ("rounding bit", "extra[5]};\n\n    // The six", "extra[4]};\n\n    // The six"),
+    ("rounding bit", "s + {36'b0, extra[5]}", "s + {36'b0, extra[4]}"),
     ("05 clears S", "if (op==MUL) acc <= 0;", "acc <= 0;"),
     ("division guard digit", "+ {35'b0,guard_digit}", ""),
-    ("06 keeps the product sign", "r <= {rounded[36],35'b0};", "r <= {accumulate ? rounded[36] : r[35],35'b0};"),
+    ("06 keeps the product sign", "r <= {seen[1],35'b0};", "r <= {accumulate ? seen[1] : r[35],35'b0};"),
     ("15 stops on a zero R", "s[34] != r[35] ||", "s[34] != r[35] || !(|r[34:0]) ||"),
     ("normalization count", "r <= {r[35],1'b1,magnitude[34:1]};", "r <= 0;"),
     (
@@ -306,6 +321,21 @@ CIRCUIT = [
         '12 keeps the sign of S',
         'word = {r[35],magnitude} & operand;',
         'word = {r[35],magnitude & operand[34:0]};',
+    ),
+    (
+        '05 ignores the sign register',
+        "{r_sign,40'b0}",
+        "41'b0",
+    ),
+    (
+        'phi of 05 waits for the rounding carry',
+        '(seen[1] ^ seen[0])',
+        '(rounded[36] ^ rounded[35])',
+    ),
+    (
+        '17 keeps the sign register',
+        'r_sign <= op==MAC && r_sign;',
+        'r_sign <= r_sign;',
     ),
     (
         '20 loses its sign',

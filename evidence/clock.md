@@ -33,7 +33,10 @@ the 100 µs itself stays approximate.
 | Both tapes run at 4500 numbers a minute, ±10%. The books use a period of 13 ms a number. | Y198 p. 195, B489 p. 123, B520 |
 | The tape is not locked to the drum. | B229 p. 16 |
 | A punched number has four rows, and a magnetic one has twelve. | B265 p. 80, B286 p. 118 |
-| Two empty cells follow the zone number. | B357 p. 248, B372 p. 254 |
+| A zone number takes three cells on punched tape and ten sprocket holes, five cells, on magnetic tape. | B261 p. 72, B500 p. 107 |
+| On punched tape two empty cells follow the zone number. | B357 p. 248 |
+| On magnetic tape a start punch follows the number after 11 sprocket holes. The СЛ signals begin there, and the first word is written after the second one. | B500 p. 107, B489 p. 123, fig. 13.9 at B378 |
+| About 60 sprocket holes, 30 cells, should separate zones on magnetic tape. | B500 p. 107 |
 | 10–15 empty cells should separate zones on punched tape. The next zone is then found in fractions of a second. Zhdanyuk asks for about 20. | B261 p. 72, Z18 p. 17 |
 
 A signal СЛ marks each number. At СЛ the accumulator takes the finished word
@@ -116,20 +119,20 @@ Python model recomputes the times, S and R of each transfer from the logged
 inputs. Both agree on all 88,138 transfers, and the
 tape position after each transfer fits the next one. The model was written separately
 from the core, but from the same reading of the books. The check also
-requires that each of 22 deliberate faults is detected.
+requires that each of 26 deliberate faults is detected.
 
 **No historical job depends on tape speed, starting position or the
 estimates.** Results, registers, printing, drum and recorded tapes are the
 same at all eight settings.
-With the defaults 979 of the 10,644 transfers end with S already cleared by
+With the defaults 725 of the 10,644 transfers end with S already cleared by
 blank tape, and R is always zero.
 
 | Job | Tacts only | Machine time | Fastest – slowest tape |
 |---|---:|---:|---:|
-| Square root routine, three loading paths | 12 s | 15 s | 15 s – 16 s |
-| ПП-Урал-Эра demo, translation and three runs | 90 s | 110 s | 104 s – 118 s |
-| Production planning | 167 s | 205 s | 198 s – 213 s |
-| Linear programming | 3 h 15 min | 3 h 20 min | 3 h 20 min – 3 h 21 min |
+| Square root routine, three loading paths | 12 s | 16 s | 15 s – 17 s |
+| ПП-Урал-Эра demo, translation and three runs | 90 s | 112 s | 106 s – 120 s |
+| Production planning | 167 s | 206 s | 199 s – 214 s |
+| Linear programming | 3 h 16 min | 3 h 23 min | 3 h 22 min – 3 h 23 min |
 
 "Tacts only" counts 10 ms for each tact of the core. The difference is tape
 search, starting the tapes, the longer tape cells and printing. Each stage
@@ -148,9 +151,10 @@ The sources do not fix these points, and the core uses the value shown:
 |---|---|
 | Time lost in starting a tape | 50 ms punched, 25 ms magnetic, [estimated](#starting-and-stopping-a-tape) |
 | Words passed while stopping | 2 on both tapes, [estimated](#starting-and-stopping-a-tape) |
-| Empty cells between zones | 15, on both tapes |
-| Edge of СЛ that starts the 300 µs delay | the leading edge, measured on fig. 13.8 |
+| Empty cells between zones | 15 punched, the upper value of the book, and 30 magnetic |
+| Empty cells from the magnetic zone number to the first word | 7: 5.5 to the start punch, then 1.5 to 2 until the second СЛ |
+| Edge of СЛ that starts the 300 µs delay | the leading edge, measured on figs. 13.8 and 13.9 |
 | Time of the spacing command | one printed line |
-| First СЛ that carries a word from magnetic tape | the third, as on punched tape; B372 p. 255 says the fourth in one place |
+| First СЛ that carries a word from magnetic tape | the third, as drawn in fig. 13.9. B372 p. 255 says the fourth, although its first word enters R after the second |
 
 The register rows `group-registers` and `tape-timing` keep these open.

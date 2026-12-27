@@ -107,9 +107,9 @@ sign 1 into 0. A store then writes sign 1 and magnitude 0.
 
 The guard digits are then all ones (T151 p. 138). If 05 with a zero factor comes
 next, its rounding adds one unit, and S becomes sign 1, overflow 0, digits zero.
-The sign is read at the same pulse И5 as that carry arrives. The drawings do not
-give the order, so whether ω and the trigger become 1 is **unresolved**. The
-models read the sign after the carry.
+The sign and φ are read [before that carry arrives](extra-places.md#the-carry-after-rounding-in-05):
+the sign place is still 0 and the overflow place 1. So ω = 0, the sign trigger
+is 0 and φ = 1.
 
 ## Odd full addresses
 

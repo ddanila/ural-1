@@ -66,8 +66,8 @@ tact boundary for CPU programs.
 
 | Suite | Matching | Documented splits | Unresolved | Unexpected |
 |---|---:|---:|---:|---:|
-| Eight pairs from seed 1958 plus directed cases and product witnesses | 236 | 114 | 0 | 0 |
-| All 32 pairs and directed cases | 567 | 138 | 0 | 0 |
+| Eight pairs from seed 1958 plus directed cases and product witnesses | 239 | 120 | 0 | 0 |
+| All 32 pairs and directed cases | 570 | 144 | 0 | 0 |
 
 All 32 positions are exercised. See [device checks](devices.md) for
 group 31 and the three library discrepancies. Most accepted
@@ -75,9 +75,10 @@ differences are in zeros, division by zero, the sign trigger and odd full
 addresses. There C, RTL and Rattle follow the
 [circuits](signs-and-odd-addresses.md) and EMURAL does not. The same holds
 for the digits a shift to the right keeps in the [extra
-places](extra-places.md). No fixture has an open reading.
+places](extra-places.md) and for the flags of 05 before its rounding carry. No
+fixture has an open reading.
 
-`evidence/worked.json` holds [printed examples](readings.json) and 41 programs
+`evidence/worked.json` holds [printed examples](readings.json) and programs
 worked by hand from the rules.
 
 Seeded 01–06, 10–15, 20 and 26 have final values from exact integer calculation
@@ -91,7 +92,7 @@ normalizations. Their results still need a check against the books.
 per participant change an S bit, remove ω or interrupt the process. Nine
 more give one participant a wrong operand, once per arithmetic opcode.
 `make quorum-mutants` changes one line of the C or RTL source at a time and
-requires a fixture to notice each of the 66 changes.
+requires a fixture to notice each of the 72 changes.
 
 * T50–51 pp.47–48. All four models give S = 0320000000000 for
   (91/256)/(7/16) = 13/16, with matching observed division tacts.

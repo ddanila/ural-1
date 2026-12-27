@@ -169,9 +169,7 @@
     "checksum": "623373514546",
     "computed": "623373514546",
     "sha256": "9cf4ec8ffcfe06dc51da0a07d793c3f0f49c5a4104121a0b4fd087fbdf65959f",
-    "corrections": [
-      "0007 064055 -> 064056"
-    ]
+    "corrections": []
   },
   {
     "name": "ln",

@@ -11,6 +11,7 @@ INPUTS = [
     "acc",
     "r",
     "r_low",
+    "r_sign",
     "count",
     "multiplier",
     "accumulate",
@@ -26,6 +27,8 @@ COVERS = (
     "positive_tie",
     "negative_tie",
     "accumulate_overflow",
+    "late_carry",
+    "sign_digit",
 )
 MUTATIONS = {
     "skip_bit": ("{r[34:0],r_low} >> 1", "{r[34:0],r_low} >> 2"),
@@ -37,7 +40,10 @@ MUTATIONS = {
     "negative_correction": ("s - {36'b0,!extra[5]}", "s - {36'b0,extra[5]}"),
     "suppress_overflow": ("phi <= accumulate &&", "phi <= 1'b0 &&"),
     "drop_multiplicand_extra": ("r_low <= op==MAC ? r_low : 6'd0;", "r_low <= 0;"),
-    "keep_product_sign": ("{rounded[36],35'b0}", "{r[35],35'b0}"),
+    "ignore_sign_register": ("{r_sign,40'b0}", "41'b0"),
+    "keep_sign_register": ("r_sign <= op==MAC && r_sign;", "r_sign <= r_sign;"),
+    "late_flags": ("(seen[1] ^ seen[0])", "(rounded[36] ^ rounded[35])"),
+    "keep_product_sign": ("{seen[1],35'b0}", "{r[35],35'b0}"),
 }
 
 

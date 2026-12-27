@@ -115,7 +115,8 @@ p. 11), and fig. 12.22 shows the decoder holding it for two.
 - **End address of a recording.** The machine adds 4 so that the last number
   is written completely. Part of the number after it is also recorded
   (B363 p. 262). Description B551 p. 47 records full addresses only, while
-  M142 p. 141 also allows halves.
+  M142 p. 141 also allows halves. The same holds for reading (B360 p. 256).
+  Smolnikov wrote later and from operating experience, so halves are accepted.
 - **Marked 31.** The gate that adds the loop counter has no input for group
   operations (B326 p. 188, fig. 12.29 at B325), and it opens at И4, before
   the decoder receives 31. The first line would be indexed, as in C, RTL and

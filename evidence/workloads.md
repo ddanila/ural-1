@@ -64,7 +64,7 @@ differing instruction on each loading path.
 The [catalogue](../library/catalogue.csv) identifies printed words.
 See the [notice](../NOTICE.md) for exclusions from MIT and the
 [Chapter VII register](../reference/books/applications.csv) for sources.
-The three corrected library zones are identified by the runnable edition.
+The two corrected library zones are identified by the runnable edition.
 Chapter VII data are substitutes. The translator is a reconstruction of
 algorithms, with no claim to a recovered deck. The tests imported from
 [the research snapshot](https://github.com/ddanila/emural/tree/research-2026-12)

@@ -164,6 +164,22 @@ represented value. One unit is 2⁻³⁵. These measurements describe samples.
   printing, bootstrap and stop are excluded. These are EMURAL counts. The
   machine needs one more tact for 30. Smolnikov counts 30 as one tact
   elsewhere, see [tact counts](../evidence/control-and-drum.md#tact-counts-in-smolnikov).
+* **Printed run times.** The core gives the printed tact count, with 30 counted
+  as one tact, for from-decimal, sqrt, sincos, tan, exp4, atan, asin2, tan-fp,
+  ln, atan-fp and asin-fp. The others differ:
+  - to-decimal and log32 take 67 and 35 tacts, not 66 and 34. Both printed
+    counts fit if the return jump is left out.
+  - cbrt takes 67, 69 or 71 tacts and exp-fp 45 or 50. M273 and M316 print
+    single values between them, 68 and 47.
+  - sincos-fp takes 39 tacts on every path, not 36 (M308). That is 3 fewer,
+    as if its one division took one tact.
+  - The decimal conversions with a floating point take 290 and 292 tacts for
+    order 20 and 151 and 153 for order 3. The book prints 284 and 300 (M292,
+    M298), then 194 and 155. No reason for the 194 was
+    found; the core takes 193 tacts for order 9.
+
+  The same commands occur in the routines that match, so these differences do
+  not point to a wrong duration of a command.
 
 The checked reports pin these discrepancies. A change in the measurements
 requires renewed investigation. Passing CI means the published words and

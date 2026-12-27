@@ -790,10 +790,6 @@
       {"tact": 4, "op": "03", "phase": 1, "field": "s", "values": {"C": "1777777777777", "EMURAL": "1777777777776", "RTL": "1777777777777", "Rattle": "1777777777777"}, "expected": null},
       {"tact": 5, "op": "17", "phase": 1, "field": "s", "values": {"C": "1777777777777", "EMURAL": "1777777777776", "RTL": "1777777777777", "Rattle": "1777777777777"}, "expected": null},
       {"tact": 6, "op": "05", "phase": 1, "field": "s", "values": {"C": "1777777777777", "EMURAL": "1777777777776", "RTL": "1777777777777", "Rattle": "1777777777777"}, "expected": "1777777777777"}]},
-  {"id": "shifted-mac-round-overflow", "source": "T57 p.54, T97 p.91, T100 p.94", "reason": "EMURAL clears the digits a shift to the right moves into the extra places. The circuit keeps them.",
-    "observations": [
-      {"tact": 5, "op": "05", "phase": 1, "field": "s", "values": {"C": "0400000000000", "EMURAL": "0377777777777", "RTL": "0400000000000", "Rattle": "0400000000000"}, "expected": "0400000000000"},
-      {"tact": 5, "op": "05", "phase": 1, "field": "phi", "values": {"C": 1, "EMURAL": 0, "RTL": 1, "Rattle": 1}, "expected": null}]},
   {"id": "shifted-mul-negative", "source": "T57 p.54, T97 p.91, T100 p.94", "reason": "EMURAL clears the digits a shift to the right moves into the extra places. The circuit keeps them.",
     "observations": [
       {"tact": 4, "op": "03", "phase": 1, "field": "s", "values": {"C": "1777777777776", "EMURAL": "1777777777775", "RTL": "1777777777776", "Rattle": "1777777777776"}, "expected": null},
@@ -821,5 +817,39 @@
     "observations": [
       {"tact": 4, "op": "26", "phase": 1, "field": "s", "values": {"C": "0000000000000", "EMURAL": "1777777777777", "RTL": "0000000000000", "Rattle": "0000000000000"}, "expected": "0000000000000"},
       {"tact": 4, "op": "26", "phase": 1, "field": "r", "values": {"C": "000000000001", "EMURAL": "400000000001", "RTL": "000000000001", "Rattle": "000000000001"}, "expected": "000000000001"},
-      {"tact": 4, "op": "26", "phase": 1, "field": "omega", "values": {"C": 0, "EMURAL": 1, "RTL": 0, "Rattle": 0}, "expected": 0}]}
+      {"tact": 4, "op": "26", "phase": 1, "field": "omega", "values": {"C": 0, "EMURAL": 1, "RTL": 0, "Rattle": 0}, "expected": 0}]},
+  {"id": "mac-after-zero-quotient", "source": "T151 p.138, fig. 8.9 at T76", "reason": "EMURAL returns a signed zero for 0 ÷ 0. The circuit leaves ones below the word, and 05 rounds them up into the sign.",
+    "observations": [
+      {"tact": 4, "op": "07", "phase": 3, "field": "phi", "values": {"C": 1, "EMURAL": 0, "RTL": 1, "Rattle": 1}, "expected": null},
+      {"tact": 5, "op": "07", "phase": 4, "field": "s", "values": {"C": "0777777777777", "EMURAL": "0000000000000", "RTL": "0777777777777", "Rattle": "0777777777777"}, "expected": null},
+      {"tact": 5, "op": "07", "phase": 4, "field": "omega", "values": {"C": 1, "EMURAL": 0, "RTL": 1, "Rattle": 1}, "expected": null},
+      {"tact": 6, "op": "17", "phase": 1, "field": "s", "values": {"C": "0777777777777", "EMURAL": "0000000000000", "RTL": "0777777777777", "Rattle": "0777777777777"}, "expected": null},
+      {"tact": 6, "op": "17", "phase": 1, "field": "phi", "values": {"C": 0, "EMURAL": 1, "RTL": 0, "Rattle": 0}, "expected": null},
+      {"tact": 7, "op": "05", "phase": 1, "field": "s", "values": {"C": "1000000000000", "EMURAL": "0000000000000", "RTL": "1000000000000", "Rattle": "1000000000000"}, "expected": "1000000000000"}]},
+  {"id": "mac-round-carry", "source": "T16 p.16, fig. 8.9 at T76, A43 p.20", "reason": "EMURAL sets φ from the rounded sum. The circuit reads φ before the rounding carry has passed 35 digits.",
+    "observations": [
+      {"tact": 3, "op": "05", "phase": 1, "field": "phi", "values": {"C": 0, "EMURAL": 1, "RTL": 0, "Rattle": 0}, "expected": 0}]},
+  {"id": "mac-round-carry-no-skip", "source": "T16 p.16, fig. 8.9 at T76, A43 p.20", "reason": "EMURAL sets φ from the rounded sum. The circuit reads φ before the rounding carry has passed 35 digits.",
+    "observations": [
+      {"tact": 3, "op": "05", "phase": 1, "field": "phi", "values": {"C": 0, "EMURAL": 1}, "expected": null},
+      {"tact": 3, "op": "05", "phase": 1, "field": "pc", "values": {"C": "0103", "EMURAL": "0104"}, "expected": null},
+      {"tact": 3, "op": "05", "phase": 1, "field": "command", "values": {"C": "374200", "EMURAL": "000000"}, "expected": null},
+      {"tact": 4, "op": "37", "phase": 1, "field": "s", "values": {"C": "0377777777777", "EMURAL": "0400000000000"}, "expected": null},
+      {"tact": 4, "op": "37", "phase": 1, "field": "r", "values": {"C": "377777777777", "EMURAL": "000000000000"}, "expected": null},
+      {"tact": 4, "op": "37", "phase": 1, "field": "phi", "values": {"C": 0, "EMURAL": 1}, "expected": null},
+      {"tact": 4, "op": "37", "phase": 1, "field": "pc", "values": {"C": "0104", "EMURAL": "0105"}, "expected": "0104"},
+      {"tact": 4, "op": "37", "phase": 1, "field": "stop", "values": {"C": "halt", "EMURAL": "none"}, "expected": "halt"}]},
+  {"id": "shifted-mac-round-overflow", "source": "T16 p.16, fig. 8.9 at T76, A43 p.20", "reason": "EMURAL clears the extra places of R, so it does not round up.",
+    "observations": [
+      {"tact": 5, "op": "05", "phase": 1, "field": "s", "values": {"C": "0400000000000", "EMURAL": "0377777777777", "RTL": "0400000000000", "Rattle": "0400000000000"}, "expected": "0400000000000"}]},
+  {"id": "sign-register-mac", "source": "A483 p.178, T93 p.88, fig. 8.58", "reason": "EMURAL ignores the kept sign. After 11 with count −0 the circuit shifts the kept sign into digit 35.",
+    "observations": [
+      {"tact": 4, "op": "05", "phase": 1, "field": "s", "values": {"C": "1517777777777", "EMURAL": "1557777777777", "RTL": "1517777777777", "Rattle": "1517777777777"}, "expected": "1517777777777"}]},
+  {"id": "sign-register-mac-negative", "source": "A483 p.178, T93 p.88, fig. 8.58", "reason": "EMURAL ignores the kept sign. After 11 with count −0 the circuit shifts the kept sign into digit 35.",
+    "observations": [
+      {"tact": 4, "op": "05", "phase": 1, "field": "s", "values": {"C": "1657777777777", "EMURAL": "1617777777777", "RTL": "1657777777777", "Rattle": "1657777777777"}, "expected": "1657777777777"}]},
+  {"id": "sign-register-mac-overflow", "source": "A483 p.178, T93 p.88, fig. 8.58", "reason": "EMURAL ignores the kept sign. After 11 with count −0 the circuit shifts the kept sign into digit 35.",
+    "observations": [
+      {"tact": 4, "op": "05", "phase": 1, "field": "s", "values": {"C": "1277777777777", "EMURAL": "1477777777777", "RTL": "1277777777777", "Rattle": "1277777777777"}, "expected": "1277777777777"},
+      {"tact": 4, "op": "05", "phase": 1, "field": "phi", "values": {"C": 1, "EMURAL": 0, "RTL": 1, "Rattle": 1}, "expected": 1}]}
 ]

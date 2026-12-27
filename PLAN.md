@@ -86,12 +86,10 @@ Start with the open entries in
 
 - S and R after a tape transfer, which depend on tape speed and position
 - the time a tape takes to start and stop
-- the order of two events on one pulse at the end of 05, and one sign that may
-  stay in the register after 11 with a count of −0
 
 Zeros, signs and odd addresses are settled from the
 [circuit drawings](evidence/signs-and-odd-addresses.md), and so are the
-[extra places](evidence/extra-places.md) of S and R.
+[extra places](evidence/extra-places.md) of S and R with the sign register.
 
 Fixtures for an open reading carry the status `unresolved` and list the
 alternatives. Report what each model does and leave these cases out of the

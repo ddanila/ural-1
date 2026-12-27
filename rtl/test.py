@@ -210,6 +210,32 @@ rows = run(*shifted, (7, 3))
 assert rows[3] == (minus_zero - 1, 3, 31, 0, 0, 0)
 assert rows[-1] == ((2 * sign + 1) // 3, 0, 0, 0, 0, 0)
 
+# 11 with count -0 leaves the sign in the register beside digit 35. 05 then
+# multiplies by 1 + 1/2 instead of 1/2. S is -1/2 before the product.
+eighth = half // 4
+signed = (2, sign), (R, sign + half), (SHIFT, 0)
+assert run(*signed)[-1] == (code(sign + half), sign + half, 63, 0, 0, 0)
+for commands, wanted in (
+        ([(5, half)], (minus_zero - 10 * eighth, sign, 63, 1, 1, 0)),
+        ([(5, eighth)], (minus_zero - 11 * eighth // 2, sign, 63, 1, 0, 0)),
+        # 17, 11 with count +0 and a shift to the right clear it.
+        ([(R, sign + half), (5, half)], product(minus_zero - 6 * eighth)),
+        ([(2, 0), (R, sign + half), (SHIFT, 0), (5, half)],
+         product(minus_zero - 6 * eighth)),
+        # -1/2 shifted by one place is 1/2 + 1/4, and 3/4 + 3/8 overflows.
+        ([(CONST, 0o4001), (R, sign + half), (SHIFT, 0), (5, half)],
+         (9 * eighth, 0, 0, 0, 1, 0)),
+        # 06 takes the digits of S only.
+        ([(6, half)], product(minus_zero - 2 * eighth))):
+    assert run(*signed, *commands)[-1] == wanted, commands
+# Omega, phi and the trigger of a positive 05 miss the rounding carry.
+# Plain addition of one unit gives the same S with phi set.
+ones = (2, sign - 1)
+assert run(ones, (R, 1), (5, half))[-1] == (sign, 0, 0, 0, 0, 0)
+assert run(ones, (R, 2), (5, half))[-1] == (sign, 0, 0, 0, 1, 0)
+for factors in (((R, 3), (5, 0)), ((R, 0), (5, 3))):
+    assert run(*zeros, *factors)[-1] == (2 * sign, 0, 0, 0, 1, 0)
+
 # Exercise both divisor signs without using the non-restoring recurrence.
 random_source = random.Random(4373)
 instructions = []

@@ -15,8 +15,16 @@ def random_log(lines=300, seed=1):
 
 
 class HandWorked(unittest.TestCase):
+    # These tests are about the drum phase. In them c0 is the cell three before word 1, so SL_j is at
+    # X(c0+1+j), and `zone` in the arguments is the place of c0. `expect` works out where the zone number
+    # starts: word 1 follows 3 + 2 cells later on punched tape and 5 + 7 on magnetic tape. It adds 20 turns
+    # of travel, so that this is after the origin; the times in the comments leave these turns out.
     def expect(self, args, sl, end, stop, done, s, r, lag=0, coast=0):
-        self.assertEqual(transfer(*args, lag, coast), dict(sl=sl, end=end, stop=stop, done=done, s=s, r=r))
+        kind, cell, turns = args[0], args[4], 200_000_000
+        args = list(args)
+        args[7] += turns + 3 * cell - (5 if kind == "punch" else 12) * cell
+        self.assertEqual(transfer(*args, lag, coast), dict(sl=sl + turns, end=end + turns, stop=stop + turns,
+                                                           done=done + turns, s=s, r=r))
 
     # n = 0, T = 13,000,000, N = 1, tape starts at 10,000,000 at the start of c0.
     # SL_3 = X(c0+4) = 10,000,000 + 52,000,000 = 62,000,000; D = 62,300,000, in turn 6 at 2,300,000.
@@ -126,23 +134,36 @@ class HandWorked(unittest.TestCase):
         self.expect(("punch", 1, 1, 0o1400, 13_000_000, 0, 0, 9_920_000, [5, 0, 0, 0]),
                     71_920_000, 84_122_000, 90_000_000, 100_000_000, 5, 0)
 
+    # The whole layout, with the arguments as they stand in a log. T = 13,000,000, n = 0, N = 1; the tape
+    # rests just before the zone number. The leads for n = 0 are at 1,742,750 + 1,901,000*z.
+    def test_punch_layout(self):
+        # 8 cells = 104,000,000. LAG = 50,000,000: the tape moves from 60,000,000. Number 3 cells, empty 2,
+        # word 1: SL_3 = 60,000,000 + 6*13,000,000 = 138,000,000; D = 138,300,000, after all leads of
+        # turn 13. The last B1 of turn 14 trails at 147,914,000; next C4 = 150,320,000 < SL_4 = 151,000,000.
+        # Row 4 of word 2 ends at 149,575,000, enters at 149,758,000 + 170,000: whole.
+        self.assertEqual(
+            transfer("punch", 1, 1, 0, 13_000_000, 0, 104_000_000, 104_000_000,
+                     [0o123456712345, 0o765432176543, 0, 0], 50_000_000, 2),
+            dict(sl=138_000_000, end=150_320_000, stop=160_000_000, done=170_000_000,
+                 s=0o123456712345, r=0o765432176543))
 
-    # LAG = 25,000,000, n = 0, T = 13,000,000, N = 1; the tape rests just before the number cell, 8 cells
-    # from the start of the loop (104,000,000). It moves from 35,000,000: SL_3 = 87,030,000,
-    # D = 87,330,000. Leads: turn 8 zone 3 at 87,445,750, then turn 9 zones 0, 1, 2; the last trails at
-    # 90,000,000 + 338,000 + 3,802,000 + 1,873,000 = 96,013,000; C4 of zone 3 is 10,000 later.
-    # Digits of word 2 enter at 87,180,000 + i*1,083,333: i = 8 at 95,846,666 < U5, i = 9 is too late.
-    def test_lag_and_coast(self):
-        words = [0o123456712345, 0o765432176543, 0, 0]
-        args = ("read", 1, 1, 0, 13_000_000, 0, 104_000_000, 104_000_000, words)
+    def test_magnetic_layout_lag_and_coast(self):
+        # 15 cells = 195,000,000. LAG = 25,000,000: the tape moves from 35,000,000. Number 5 cells, empty
+        # 7, word 1: SL_3 = 35,000,000 + 13*13,000,000 + 30,000 = 204,030,000; D = 204,330,000.
+        # Leads: turn 20 zones 2, 3, turn 21 zones 0, 1; the last trails at 214,112,000, next C4 at
+        # 214,122,000 < SL_4. Digits of word 2 enter at 204,180,000 + i*1,083,333: i = 9 at 213,930,000,
+        # i = 10 is too late. The last M3, at 216,416,666, comes before the stop: ten digits.
         for coast in (0, 15):                        # the machine does not wait for the coast
-            self.expect(args, 87_030_000, 96_023_000, 100_000_000, 110_000_000, 0o123456712345,
-                        0o765432176000, 25_000_000, coast)
-        # Travel 100,000,000 - 10,000,000 - 25,000,000 = 65,000,000. Coast 2 cells: 195,000,000.
-        # Coast 15 cells: 104 + 65 + 195 = 364 million, less the loop of 19 cells, 247 million.
-        for coast, place in ((2, 195_000_000), (15, 117_000_000)):
-            self.assertEqual(new_position(104_000_000, 0, 100_000_000, 13_000_000, 25_000_000, coast,
-                                          247_000_000), place)
+            self.assertEqual(
+                transfer("read", 1, 1, 0, 13_000_000, 0, 195_000_000, 195_000_000,
+                         [0o123456712345, 0o765432176543, 0, 0], 25_000_000, coast),
+                dict(sl=204_030_000, end=214_122_000, stop=220_000_000, done=230_000_000,
+                     s=0o123456712345, r=0o765432176500))
+        # Travel 220,000,000 - 10,000,000 - 25,000,000 = 185,000,000. Coast 2 cells: 406,000,000.
+        # Coast 15 cells: 195 + 185 + 195 = 575 million, less the loop of 43 cells, 559 million.
+        for coast, place in ((2, 406_000_000), (15, 16_000_000)):
+            self.assertEqual(new_position(195_000_000, 0, 220_000_000, 13_000_000, 25_000_000, coast,
+                                          559_000_000), place)
 
 
 class Rules(unittest.TestCase):
@@ -192,32 +213,36 @@ class Check(unittest.TestCase):
     def test_unusable_line_and_layout(self):
         self.assertEqual(len(check(["transfer kind=read"])[0]), 1)
         t = 13_000_000
-        for origin, zone, loop, wrong in ((0, 8, 19, 0), (9, 27, 19, 0), (0, 27, 19, 1),     # one loop
-                                          (0, 0, 19, 1), (0, 7, 19, 1), (0, 10, 19, 1)):      # layout
-            line = log_line("read", 1, 1, 0, t, 0, origin * t, zone * t, [0] * 4, 0, 0, loop=loop * t)
-            self.assertEqual(len(check([line])[0]), wrong, (origin, zone, loop))
+        # A loop of one zone with one word: 8+3+2+1+7 = 21 cells punched, 15+5+7+1+15 = 43 magnetic.
+        for kind, origin, zone, loop, wrong in (
+                ("punch", 0, 8, 21, 0), ("punch", 9, 29, 21, 0), ("punch", 0, 29, 21, 1),    # one loop
+                ("punch", 0, 7, 21, 1), ("punch", 0, 10, 21, 1),                             # layout
+                ("read", 0, 15, 43, 0), ("read", 16, 58, 43, 0), ("read", 0, 58, 43, 1),
+                ("read", 0, 14, 43, 1), ("read", 0, 17, 43, 1), ("record", 0, 8, 43, 1)):
+            line = log_line(kind, 1, 1, 0, t, 0, origin * t, zone * t, [0] * 4, 0, 0, loop=loop * t)
+            self.assertEqual(len(check([line])[0]), wrong, (kind, origin, zone, loop))
 
     def test_positions_across_lines(self):
-        t, loop = 13_000_000, 247_000_000
+        t, loop = 13_000_000, 559_000_000
 
-        def line(kind, start, origin, zone, cell=t, lag=25_000_000, coast=15, loop=loop):
+        def line(kind, start, origin, zone, cell=t, lag=25_000_000, coast=2, loop=loop):
             return log_line(kind, 1, 1, 0, cell, start, origin, zone, [0] * 4, lag, coast, loop=loop)
 
-        # The transfer of test_lag_and_coast, done at 110,000,000, position 117,000,000; then the
-        # other tape; then the same tape, whose number cell has passed: 104 + 247 = 351 million.
-        first = line("read", 0, 104_000_000, 104_000_000)
-        other = line("punch", 110_000_000, 0, 104_000_000)
-        second = line("read", 10**9, 117_000_000, 351_000_000)
-        moved = line("read", 10**9, 117_000_001, 351_000_000)
+        # The transfer of test_magnetic_layout_lag_and_coast, done at 230,000,000, position 406,000,000;
+        # then the other tape; then the same tape, whose zone number has passed: 195 + 559 = 754 million.
+        first = line("read", 0, 195_000_000, 195_000_000)
+        other = line("punch", 230_000_000, 0, 104_000_000, loop=21 * t)
+        second = line("read", 10**9, 406_000_000, 754_000_000)
+        moved = line("read", 10**9, 406_000_001, 754_000_000)
         self.assertEqual(check([first, other, second], one_run=True), ([], 3))
         differences, _ = check([first, other, moved])
-        self.assertEqual(differences, ["line 3: origin logged 117000001, expected 117000000"])
+        self.assertEqual(differences, ["line 3: origin logged 406000001, expected 406000000"])
         # A new run: time goes back, or a setting changes. Another loop: another layout.
         self.assertEqual(check([moved, first])[0], [])
         self.assertEqual(len(check([moved, first], one_run=True)[0]), 1)
-        for change in ({"lag": 0}, {"coast": 2}, {"loop": 20 * t}):
-            self.assertEqual(check([first, line("read", 10**9, 1, 8 * t, **change)])[0], [], change)
-        other_cell = line("read", 10**9, 1, 8 * 12_350_000, cell=12_350_000, loop=20 * 12_350_000)
+        for change in ({"lag": 0}, {"coast": 15}, {"loop": 44 * t}):
+            self.assertEqual(check([first, line("read", 10**9, 1, 15 * t, **change)])[0], [], change)
+        other_cell = line("read", 10**9, 1, 15 * 12_350_000, cell=12_350_000, loop=43 * 12_350_000)
         self.assertEqual(check([first, other_cell])[0], [])
 
     def test_exit_status(self):

@@ -122,6 +122,9 @@ def external(trace, summary, entry):
 
 
 def invoke(name, args, interrupt, data=None):
+    if interrupt:
+        # Hold the runner before it starts, or a fast one ends before the kill.
+        args = ["sh", "-c", 'kill -STOP $$; exec "$@"', "sh", *args]
     with subprocess.Popen(
         args,
         stdin=subprocess.PIPE,

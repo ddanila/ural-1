@@ -62,7 +62,7 @@ described transfers. Inferences and exceptions are identified separately.
   and add each selected partial product in the indicated code. At the end,
   increment the main word for a positive value with high extra bit set,
   decrement for a negative value with that bit clear, and fill the extra
-  positions with the sign. Clear R magnitude, update ω from the sign and
+  positions with the sign that ω reads. Clear R magnitude, update ω from the sign and
   enable overflow only for 05. Both write the sign of the result to the
   trigger at I5.
   T44 table 8.2 and T45 p. 43 show a negative rounding correction.
@@ -148,10 +148,9 @@ has no 16 or 32.
   steps give the results in the table of the rules, with φ set. Zero divided
   by a nonzero number gives +0.
 
-One case remains open and has no test. After 0 ÷ 0 with equal signs, S has
-sign 0 and ones in the extra positions. In 05 with a zero factor the rounding
-step then adds one unit. The model reads the sign of the result after this
-carry. The rules list the order as open.
+After 0 ÷ 0 with equal signs, S has sign 0 and ones in the extra positions. In
+05 with a zero factor the rounding step then adds one unit. S becomes sign 1,
+overflow 0, digits zero. ω and the trigger stay zero and φ is one.
 
 ## Extra places
 
@@ -162,14 +161,22 @@ The rules and their sources are in
   extra places. R then goes to S together with them.
 * Going from S to R takes the 35 digits only.
 * After a command, only 11 to the right leaves digits in the extra places of R.
-  11 with count −0 and the control commands keep them. All others clear them. 05 first uses them in the multiplicand.
+  11 with count −0 and the control commands keep them. All others clear them.
+  05 first uses them in the multiplicand.
 * 01, 03, 26, 05 and tact one of 07 add in 43 places, with the extra places
   of S. 17 keeps them. A shift to the left does not move them.
 * The equality test of 07 sees 37 places. A remainder between −1 and 0 units
   therefore counts as zero.
 
-Two readings are open. φ of 05 is taken after the rounding carry. After 11 with
-count −0 and a negative R, a following 05 does not shift the sign into digit 35.
+One more bit, the sign register, stands beside digit 35 of R. 11 without a
+shift, on a negative count, leaves it equal to the sign of R. 05 then multiplies
+by the magnitude of R plus one, as the register enters digit 35 with the first
+shift. Every command that clears the extra places of R clears it too. The
+benches do not print it.
+
+A positive 05 reads ω, φ and the trigger before the rounding carry. A sum of 35
+ones that rounds up to one therefore leaves φ zero. A negative 05 reads them
+after its correction. The proof covers both.
 
 ## Arithmetic events
 
@@ -215,18 +222,18 @@ of their declared widths. This includes the extra places of R, which 05
 keeps at its start and 06 clears. The monitor halves the extended magnitude,
 forms the signed contribution by subtraction from all ones, reduces
 end-around carry and rounds the absolute value. It checks S and its
-extras, R and its low bits, multiplier, sequence state, count, accumulate
+extras, R, its low bits and sign register, multiplier, sequence state, count, accumulate
 mode, ω, φ and tact indication at the second time step. This proves a
 local transition. It does not prove reachability, a whole multiply from
 reset or elapsed time.
 
 `build/verification/product-rtl.json` stores symbolic starting states
-for five cover goals and ten deliberate changes to temporary RTL
+for seven cover goals and thirteen deliberate changes to temporary RTL
 copies. Icarus checks each witness against the original and checks for
 the predicted mismatch on each faulty copy. The faults exercise shifting,
 guard retention, carry, bit selection, termination, both correction paths,
-overflow detection, the sign written to the trigger and the extra places that
-R brings to 05.
+overflow detection, the time of reading φ, the sign written to the trigger,
+and the extra places and sign register that R brings to 05.
 
 ## Control, drum interface and arithmetic integration
 

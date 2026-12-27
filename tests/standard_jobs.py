@@ -203,7 +203,7 @@ def sources():
     for name in standard.NAMES:
         h = pfk.listing(name, printed=True)
         matches = sm.checksum(sm.words(h[:-2])) == sm.words(h)[-1]
-        assert matches == (name not in {"asin-fp", "tan-fp", "to-decimal"}), name
+        assert matches == (name not in {"asin-fp", "to-decimal"}), name
         if name == "to-decimal":
             for printed, pc in [(True, "3723"), (False, "3721")]:
                 job = (

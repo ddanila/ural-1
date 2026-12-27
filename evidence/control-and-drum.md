@@ -55,7 +55,8 @@ skips a command.
   it in the high half of R, because the intake counter starts from the first
   pulse (volume II fig. 8.25, A336). A store writes the low half of S, because
   the output counter is not reset for a full address (B565 p. 25). This is
-  what C does.
+  what C does. EMURAL stores both halves, as `odd-full-store` in
+  [its regression test](../tests/accuracy.py) records.
 - **Odd full tape transfers.** The end comparison covers eleven address bits
   including the lowest (fig. 9.18), and full transfers step by two. With both
   ends odd, only odd halves are transferred, as Y224 p. 221 says. With ends of

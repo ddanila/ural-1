@@ -7,6 +7,8 @@ M Smolnikov and Z Zhdanyuk. Numbers after letters count scans from one.
 [Manual fixtures](manual.json) encode the worked examples in octal.
 The operands for other tests are constructed data. See the [RTL](../rtl/README.md)
 and [Rattle](../formal/rattle/README.md) notes for sequencing assumptions.
+[Control unit and drum](control-and-drum.md) compares volume III with these
+assumptions.
 
 ## Protocol 1
 

@@ -50,9 +50,9 @@ described transfers. Inferences and exceptions are identified separately.
   sign trigger, omitting the two leading and six extra positions. Reload
   the magnitude, subtract the operand magnitude, and latch the result sign
   in R and ω. See T40 p. 39. For 17 only R changes among the data
-  registers. Either zero sets ω. Both operations clear φ. The described
-  setup for 04, 06 and 15 assumes the trigger agrees with S. Use 17 to
-  prepare 05, as a different sign can invalidate this setup.
+  registers. Either zero sets ω. Both operations clear φ. After 17 the
+  trigger can differ from the sign of S. The section on signs and zeros
+  gives the effect on 04, 06 and 15.
 * **05 and 06.** T41–43 pp. 40–42, T46 p. 44, T80 p. 77, T105–106
   pp. 99–100 and T138–141 pp. 126–129. Use R and retain S for 05.
   Copy S into R and clear S for 06. Combine signs, then shift R right
@@ -61,15 +61,18 @@ described transfers. Inferences and exceptions are identified separately.
   increment the main word for a positive value with high extra bit set,
   decrement for a negative value with that bit clear, and fill the extra
   positions with the sign. Clear R magnitude, update ω from the sign and
-  enable overflow only for 05. Only 05 rewrites the trigger at I5.
+  enable overflow only for 05. Both write the sign of the result to the
+  trigger at I5.
   T44 table 8.2 and T45 p. 43 show a negative rounding correction.
 * **15.** T63–67 pp. 60–64, T164 p. 148, T166–168 pp. 150–152 and
   T170–171 pp. 154–155. On overflow shift the magnitude with a leading
   one right once in R, keeping the lost bit in the high extra position
   on transfer back to S. Otherwise leave the magnitude in R and rotate
-  main S left until its leading fraction position differs from the sign.
-  The model skips redundant rotations for either zero and sets ω for
-  both zeros. In tact two write the normalized value, then return the
+  main S left until its leading fraction position differs from the trigger.
+  S also rotates when the magnitude in R is zero. The model stops after 35
+  places. Then ω is set and the count is cleared to −0. Rotation leaves a
+  true zero unchanged.
+  In tact two write the normalized value, then return the
   exponent in R and S with unit at position 19. Right gives +1 and left
   gives a negative count, including negative zero. Preserve ω and clear φ.
 
@@ -97,7 +100,7 @@ described transfers. Inferences and exceptions are identified separately.
    and extra positions in the test follow from the shifts, while the
    third-tact rounding and final S appear in the example.
 
-## Assumptions and open cases
+## Assumptions
 
 The main-word sign correction by φ is interpreted as modulo-two addition
 (T149 p. 136). The transfer shifter zero-fills, and final negative correction
@@ -105,16 +108,30 @@ adds all ones without end-around carry (T151 p. 138). The model samples
 after each tact, including preliminary rounding. Intermediate bit patterns
 deduced from these rules have medium confidence.
 
-Yushchenko (1963, [Y213](../reference/books/README.md) p. 210) explicitly
-distinguishes the order of the operands in 06. With a nonzero first
-operand and either zero as multiplier, S finishes at +0. No magnitude
-pulse selects a transfer (T139 p. 127). With a zero first operand and
-nonzero multiplier, sign parity determines the zero in S. In both cases
-the raw R trigger holds sign parity. For two zeros this RTL leaves S
-clear by the same transfer logic. Y213 does not specify that case.
-For a zero divisor this circuit still performs the shifts and equality
-test. Neither this extrapolation nor a bounded zero result settles
-[division by zero](../reference/discrepancies.csv).
+## Signs and zeros
+
+The rules and their sources are in
+[Zeros, signs and odd addresses](../evidence/signs-and-odd-addresses.md).
+`make -C rtl test` checks them for the commands in this model. The model
+has no 10–14, 16, 20 or 32.
+
+* **Trigger and S differ.** This happens after 17 with an operand of the
+  other sign and after 0 ÷ 0 with equal signs. 04, 06 and 15 invert the
+  digits of S when the trigger is one. 04 and 06 ignore the sign digit of S.
+  15 compares the sign and overflow digits of S to choose the direction.
+  The stored word takes its sign from the overflow digit.
+* **Products.** A zero multiplier gives +0 in 06 and leaves the sum
+  unchanged in 05. A zero multiplicand with a negative product sign gives
+  −0 in 06. In 05 it turns +0 into −0 and leaves any other sum unchanged.
+  The trigger and ω take the sign of the result.
+* **Division.** The model does not test for a zero divisor. The ordinary
+  steps give the results in the table of the rules, with φ set. Zero divided
+  by a nonzero number gives +0.
+
+One case remains open and has no test. After 0 ÷ 0 with equal signs, S has
+sign 0 and ones in the extra positions. In 05 with a zero factor the rounding
+step then adds one unit. The model reads the sign of the result after this
+carry. The rules list the order as open.
 
 ## Arithmetic events
 
@@ -164,11 +181,11 @@ local transition. It does not prove reachability, a whole multiply from
 reset or elapsed time.
 
 `build/verification/product-rtl.json` stores symbolic starting states
-for five cover goals and eight deliberate changes to temporary RTL
+for five cover goals and nine deliberate changes to temporary RTL
 copies. Icarus checks each witness against the original and checks for
 the predicted mismatch on each faulty copy. The faults exercise shifting,
-guard retention, carry, bit selection, termination, both correction paths
-and overflow detection.
+guard retention, carry, bit selection, termination, both correction paths,
+overflow detection and the sign written to the trigger.
 
 ## Control, drum interface and arithmetic integration
 

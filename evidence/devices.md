@@ -37,8 +37,10 @@ pp. 98–100 for program listing, print format and accumulator output.
 M139–143 pp. 138–142 and K34 p. 258 cover the three-line group,
 inclusive endpoints and recording. The M142–143 hardware fault could
 issue a false addition at the end of full transfers. Use corrected
-behavior. Odd full endpoints and the recording limit retain their
-[registered qualifications](../reference/discrepancies.csv).
+behavior. Full transfers with two odd ends move
+[odd halves only](signs-and-odd-addresses.md#odd-ends-of-tape-transfers).
+The recording limit retains its
+[registered qualification](../reference/discrepancies.csv).
 
 The two generated recorders each write 21 zones byte for byte, using
 the printed and corrected variants from the [credited decks](../NOTICE.md).
@@ -115,9 +117,10 @@ both off means skip (M97–98 pp. 96–97). The 1959 selector displays the
 effective response. Program I and II select mutually exclusive listing
 modes. Press the active switch again to turn listing off.
 The auxiliary strip houses the split-step, printer decimal, perforation and
-group controls outside II.8. The service lamp reflects the core's split
-switch as a proxy. The association is **unresolved**. The centre ± symbols
-are illustrative. Enter sign in the high octal digit. Paint, dimensions
+group controls outside II.8. The service lamp belongs to the bias checking
+panel (B19 p. 26, Z15–16 pp. 14–15), which is not modelled, so it stays dark.
+The centre «−» key sets the sign, as the 4 of the high octal digit does, and
+«+» adds nothing ([sources](signs-and-odd-addresses.md#desk)). Paint, dimensions
 and key colours are reconstruction choices for these monochrome plates.
 
 Power, heating, the clock and transport

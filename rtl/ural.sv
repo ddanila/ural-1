@@ -140,8 +140,9 @@ module ural(
             ROUND: begin
                 acc <= {rounded,{6{rounded[36]}}};
                 r_low <= 0;
-                // T105 lists only MAC among the products writing back the sign.
-                r <= {accumulate ? rounded[36] : r[35],35'b0};
+                // Both products write the sign of the result to the trigger
+                // (wiring 8.63 A438, fig. 8.33 A358).
+                r <= {rounded[36],35'b0};
                 omega <= rounded[36];
                 phi <= accumulate && (rounded[36] ^ rounded[35]);
                 phase <= IDLE;
@@ -177,8 +178,10 @@ module ural(
                 end
             end
             LEFT: begin
-                if (s[34] != r[35] || !(|r[34:0]) || count==35) begin
+                // A true zero never meets the condition. The bound ends it.
+                if (s[34] != r[35] || count==35) begin
                     omega <= !(|r[34:0]);
+                    if (!(|r[34:0])) count <= 0;
                     phase <= EXPONENT;
                     tact <= 1;
                 end else begin

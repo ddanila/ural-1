@@ -136,6 +136,8 @@ def validate(case):
     for k, v in case["expected"].items():
         if k in ("omega", "phi"):
             octal(v, 1)
+        elif k == "printed":
+            number(v, 36)
         elif k == "stop":
             check(v in ("halt", "overflow"), "bad stop")
         else:
@@ -192,6 +194,112 @@ def seeded(op, x, y):
     return completed(value, op in (1, 3)), None
 
 
+def zeros():
+    """The tables in evidence/signs-and-odd-addresses.md, worked by hand."""
+    names = {0: "p", U: "m"}
+    third = U // 2 + 3
+    for a in (0, U):
+        for b in (0, U):
+            minus = a != b
+            signs = names[a] + names[b]
+            # Multiplier zero, both zero, then multiplicand zero.
+            for kind, x, y, result in (
+                ("rhs", 3, 0, 0),
+                ("both", 0, 0, 0),
+                ("lhs", 0, third, SIGN if minus else 0),
+            ):
+                yield arithmetic(
+                    f"mul-{kind}-zero-{signs}",
+                    "Y213",
+                    [(2, x + a), (6, y + b)],
+                    {"s": octal(result, 37), "extra": octal(result & 63, 6)}
+                    | {"omega": int(bool(result)), "phi": 0},
+                )
+                for start in (0, U):
+                    left = SIGN if start or result else 0
+                    yield arithmetic(
+                        f"mac-{kind}-zero-{names[start]}{signs}",
+                        "T139",
+                        [(2, start), (AUX, x + a), (5, y + b)],
+                        {"s": octal(left, 37), "omega": int(bool(left)), "phi": 0},
+                    )
+            yield arithmetic(
+                f"div-lhs-zero-{signs}",
+                "Y214",
+                [(2, a), (7, third + b)],
+                {"s": octal(0, 37), "omega": 0, "phi": 0},
+            )
+            yield arithmetic(
+                f"div-both-zero-{signs}",
+                "Y214",
+                [(2, a), (7, b)],
+                {"s": octal(0 if minus else 2 * U - 1, 37)}
+                | {"omega": int(not minus), "phi": 1},
+            )
+            for n in (1, 2, third, U - 1):
+                even = n + n % 2
+                negative = minus and even < U
+                s = 2 * U + even - 1 if negative else 2 * U - even
+                yield arithmetic(
+                    f"div-rhs-zero-{n:o}-{signs}",
+                    "T142",
+                    [(2, n + a), (7, b)],
+                    {"s": octal(s, 37), "omega": int(negative), "phi": 1},
+                )
+            # Beyond the overflow digit the order of shift and comparison shows.
+            yield arithmetic(
+                f"div-far-above-{signs}", "T147", [(2, third + a), (7, 5 + b)]
+            )
+    # 0 / 0 leaves the trigger at one while the sign of S is zero.
+    quotient_zero = [(2, 0), (7, 0)]
+    yield arithmetic(
+        "trigger-04",
+        "T105",
+        [*quotient_zero, (4, U // 2)],
+        {"s": octal(SIGN - U // 2, 37), "omega": 1, "phi": 0},
+    )
+    yield arithmetic(
+        "trigger-06",
+        "T105",
+        [*quotient_zero, (6, U // 2)],
+        {"s": octal(SIGN, 37), "omega": 1, "phi": 0},
+    )
+    yield arithmetic(
+        "trigger-15",
+        "T105",
+        [*quotient_zero, (0o15, 0)],
+        {"s": octal(1 << 18, 37), "omega": 0, "phi": 0},
+    )
+    # 17 with the other sign. S is then read with its digits inverted.
+    yield arithmetic(
+        "trigger-17-04",
+        "T105",
+        [(2, 5), (AUX, U + 1), (4, 0)],
+        {"s": octal(U - 1 - 5, 37), "omega": 0},
+    )
+    half = U // 2  # minus (all ones less 5) times one half, rounded
+    yield arithmetic(
+        "trigger-17-06",
+        "T105",
+        [(2, 5), (AUX, U + 1), (6, half)],
+        {"s": octal(SIGN - (U - 1 - 5) // 2, 37), "omega": 1},
+    )
+    yield arithmetic(
+        "trigger-17-15",
+        "T105",
+        [(2, 3 * U // 4), (AUX, U + 1), (0o15, 0)],
+        {"s": octal(SIGN - (2 << 18), 37), "omega": 0},
+    )
+    # R holds zero, so the count is cleared, but S still rotates.
+    for name, x, r in (("plus", U - 1, U + 1), ("minus", 2 * U - 1, 1)):
+        yield arithmetic(
+            "trigger-17-15-" + name,
+            "T105",
+            [(2, x), (AUX, r), (0o15, 0)],
+            {"s": octal(SIGN, 37), "omega": 1},
+        )
+
+
 def arithmetic_cases(count):
     yield from json.loads(Path("evidence/manual.json").read_text())
     yield from json.loads(Path("evidence/conversions.json").read_text())
@@ -238,12 +346,7 @@ def arithmetic_cases(count):
         expected = seeded(0o15, x, 0)[0] if x % U else None
         yield arithmetic("norm-" + name, "T65", [(2, x), (0o15, 0)], expected)
     yield arithmetic("norm-excess", "T65", [(2, U - 1), (1, 1), (0o15, 0)])
-    for name, ops, reading in (
-        ("div-zero", [(2, 1), (7, 0)], "division-zero"),
-        ("zero-zero", [(2, 0), (7, 0)], "division-zero"),
-        ("mac-zero", [(2, 0), (AUX, U), (5, 3)], "product-zero"),
-    ):
-        yield arithmetic(name, "open", ops, reading=reading)
+    yield from zeros()
     yield arithmetic("mul-zero", "Y213", [(2, U + 3), (6, 0)],
                      {"s": octal(0,37), "extra":"00", "omega":0})
     for suffix, sign in (("plus", 0), ("minus", U)):
@@ -475,10 +578,33 @@ def controls():
         start=0o3775,
         expected={"pc": "0001"},
     )
-    yield cpu(
-        "odd-full",
-        "open",
-        [0o024201, 0o164203, halt],
-        {0o200: 1, 0o201: 2},
-        reading="odd-full",
-    )
+    # An odd full address reads and writes the odd half alone.
+    word = {0o200: 0o123456, 0o201: 0o234567, 0o202: 0o345670}
+    for name, code, s in (
+        ("load", [0o374201], 0o234567000000),
+        ("and", [0o024200, 0o124201, 0o164300, 0o374300], 0o234567),
+        ("store", [0o024200, 0o164203, 0o374202], 0o345670234567),
+        ("norm", [0o024200, 0o154203, 0o374202], 0o345670471356),
+    ):
+        yield cpu("odd-full-" + name, "B244", code, word, expected={"s": octal(s, 37)})
+    # Digits follow the trigger and the sign is А3. 0400 holds zero.
+    data = {0o210: 0o300000, 0o213: 5, 0o214: 0o400000, 0o215: 1}
+    data |= {0o216: 0o777777, 0o217: 0o777777}
+    quotient_zero = [0o024400, 0o074400]
+    overflow = [0o024210, 0o014210]
+    for name, code, stored in (
+        ("quotient", quotient_zero, U),
+        ("overflow", overflow, U + U // 2),
+        ("load-r", [0o024212, 0o174214], U - 1 - 5),
+        ("sign", [*quotient_zero, 0o104400], U - 1),
+        ("and", [*quotient_zero, 0o124216], U),
+    ):
+        yield cpu(
+            "trigger-store-" + name,
+            "A328",
+            [*code, 0o320000, 0o164300, 0o374300],
+            data,
+            mode="block",
+            expected={"s": octal(SIGN + U - stored if stored >= U else stored, 37)}
+            | {"printed": octal(stored, 36)},
+        )

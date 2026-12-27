@@ -99,6 +99,25 @@ class HandWorked(unittest.TestCase):
                      [0, 0o123456000000, 0o654321000000, 0o777777000000]),
                     117_696_664, 130_320_000, 140_000_000, 150_000_000, 0o123456000000, 0o654321000000)
 
+    # A full transfer with both ends odd has the times of the even addresses one lower: n is the same.
+    def test_record_full_odd_ends(self):
+        # As in test_record_longest_cell_wrap, but a2 = 1775 (octal) and a2+4 = 2001: n = 0. Zones 2 and 3
+        # give the odd half as the two highest groups; nothing comes from zones 0 and 1.
+        self.expect(("record", 1, 3, 0o1775, 14_444_444, 20_000_000, 5_000, 1_005_000,
+                     [0, 0o123456000000, 0o654321000000, 0o777777000000]),
+                    117_696_664, 130_320_000, 140_000_000, 150_000_000, 0o123456000000, 0o654321000000)
+        # As in test_record_sl_between_groups: only zone 0 comes after SL_4, and it is not used.
+        # So S has all of word N+2, and R stays empty.
+        self.expect(("record", 1, 1, 0o1771, 11_818_181, 0, 0, 9_850_343, [0, 0, 0o123456000000, 0]),
+                    67_153_067, 82_221_000, 90_000_000, 100_000_000, 0o123456000000, 0)
+
+    def test_input_full_odd_ends(self):
+        # As in test_punch_full_n0 and test_read_full_n0: S and R still collect whole tape words.
+        self.expect(("punch", 1, 1, 1, 13_000_000, 0, 0, 0, [0o123456712345, ONES, 0, 0]),
+                    62_000_000, 72_221_000, 80_000_000, 90_000_000, 0o123456712345, 0o756735673567)
+        self.expect(("read", 1, 1, 1, 13_000_000, 0, 0, 0, [0o123456712345, 0o765432176543, ONES, 0]),
+                    62_030_000, 72_221_000, 80_000_000, 90_000_000, 0o123456712345, 0o765432176500)
+
     def test_lead_on_count_0(self):
         # n = 384: B1 trails at pulse 128 (468,250) and leads at pulse 512 of the zone before.
         # SL_3 = 10,000,000 + 9,920,000 (c0) + 52,000,000; D = 72,220,000 is after the lead of zone 1

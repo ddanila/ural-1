@@ -38,7 +38,7 @@ ENTRIES = {
     ),
     "04": (
         "DIFF a", "S M", "S ← |S| − |M|; R ← |M| with the sign of S", "044400",
-        {"S": "500000000000", "R": ZERO, "M": "440000000000", "w": 1}, {"S": EIGHTH, "R": EIGHTH, "w": 0}, 1,
+        {"S": "500000000000", "R": "400000000000", "M": "440000000000", "w": 1}, {"S": EIGHTH, "R": EIGHTH, "w": 0}, 1,
         "Compares magnitudes. A negative result means that |S| was smaller.",
         "Сравнивает модули. Отрицательный результат означает, что |S| меньше.",
     ),
@@ -101,7 +101,7 @@ ENTRIES = {
     ),
     "16": (
         "STORE a", "S", "M ← S", "164400",
-        {"S": "500000000000", "R": ZERO, "M": ZERO, "w": 1}, {"M": "500000000000", "w": 1}, 1,
+        {"S": "500000000000", "R": "400000000000", "M": ZERO, "w": 1}, {"M": "500000000000", "w": 1}, 1,
         "S is kept. A half address stores the high half of S. A store close to the next command costs one more tact.",
         "S сохраняется. По адресу короткой ячейки пишется старшая половина S. Запись рядом со следующей командой занимает лишний такт.",
     ),

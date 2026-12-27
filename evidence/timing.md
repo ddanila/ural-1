@@ -93,8 +93,8 @@ that 06 with a nonzero first operand and either zero multiplier produces +0.
 In the reverse order use sign parity. T139 p. 127 supports the asymmetry.
 No one-bit gate transfers a signed zero for an all-zero multiplier.
 This specific rule takes precedence over the general sign statement on
-T141. Two zero operands remain open. C retains parity there. A zero
-accumulation in 05 remains separately unscored. The traces keep raw R,
+T141. [All zero cases](signs-and-odd-addresses.md#multiplication-with-zeros)
+follow from the same circuit. The traces keep raw R,
 report cleared magnitude as +0 at completion and flag negative sign latches.
 
 ## Time base and observation limits
@@ -124,7 +124,8 @@ three for equality with a positive divisor. Tact four clears R, transfers
 36 positions, restores the sign, applies φ and forces φ for equality at
 И4, then corrects a negative quotient at И5. K26 p. 251 specifies the
 final overflow condition. EMURAL exposes φ only at completion in these
-overflow examples. Division by zero remains outside this rule.
+overflow examples. [Division by zero](signs-and-odd-addresses.md#division-by-zero-and-of-zero)
+follows the same steps.
 
 The trace maps observed changes to nominal pulse edges. Division remainders
 are checked between C and RTL, with the final transfer sequence sampled in

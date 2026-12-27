@@ -54,7 +54,7 @@ always @(posedge clk) begin
         end
         ROUND: begin
             want_acc <= final_acc;
-            want_r <= {accumulate ? final_acc[42] : r[35],35'b0};
+            want_r <= {final_acc[42],35'b0};
             want_omega <= final_acc[42];
             want_phi <= accumulate && final_acc[42]!=final_acc[41];
             want_tact <= 1;

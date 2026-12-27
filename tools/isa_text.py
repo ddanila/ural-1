@@ -152,11 +152,8 @@ GLOSSARY = [
 # title, what the books say, what this manual uses, pages
 OPEN = {
     "en": [
-        ("Zero times zero", "The books give the sign of 0 × nonzero, but not of zero by zero, or of adding a zero product in MAC.", "The sign follows the usual rule for the signs of the factors.", "Y213 T139"),
-        ("Division by zero", "Yushchenko gives the largest positive number for 0 ÷ 0 with equal signs.", "The core returns a signed zero and φ. Do not rely on the value.", "Y214"),
-        ("Odd full address", "Volume III shows that only the odd half word is used. The books on programming exclude such addresses.", "A read puts that half in the upper half. A store writes the lower half of S.", "B244 B555 B565 Y216"),
-        ("Odd ends of a group", "Yushchenko says only odd halves move. Smolnikov warns that the transfer never ends if one end is odd.", "The core stops with an error.", "Y224 M141 B551"),
-        ("S and R after a transfer", "They depend on the moment the tape stops, which varied from run to run.", "The core derives them from an assumed tape speed and starting position.", "B357 B380 B420"),
+        ("Odd ends of a group", "With two odd ends only the odd halves move. With one odd end the machine never finds the last address and does not stop by itself.", "The core moves odd halves in the first case and stops with an error in the second.", "Y224 M141 B551"),
+        ("S and R after a transfer", "They depend on the moment the tape stops, which varied from run to run. S holds its word in direct code.", "The core derives them from an assumed tape speed and starting position.", "B357 B380 B420"),
         ("Starting and stopping a tape", "No book found gives the times.", "An emulator has to assume them. The drive suggests 23–85 ms to start punched tape and 17–32 ms for magnetic tape.", "B272 B507"),
         ("Distance for a second fetch", "The circuit blocks a fetch for about 100 µs. No book gives the distance in cells.", "27 positions, inferred from the time.", "B323 B399"),
         ("KEY", "The rule and the example in the operator’s manual contradict each other.", "The key skips when it is on, as in the example and in Smolnikov.", "Z11 M119 M120"),
@@ -166,11 +163,8 @@ OPEN = {
         ("Address 0000", "One textbook treats it as a permanent zero. Another passage in it, and Smolnikov, do not.", "An ordinary cell.", "M106 M114"),
     ],
     "ru": [
-        ("Нуль на нуль", "В книгах указан знак 0 × ненулевое число, но не знак произведения двух нулей и не прибавление нулевого произведения в Ум1.", "Знак определяется обычным правилом знаков.", "Y213 T139"),
-        ("Деление на нуль", "Ющенко даёт для 0 ÷ 0 при равных знаках наибольшее положительное число.", "Модель выдаёт нуль со знаком и φ. Полагаться на это значение нельзя.", "Y214"),
-        ("Нечётный полный адрес", "По тому III используется только нечётная половина. Книги по программированию такие адреса исключают.", "При чтении эта половина попадает в старшую часть. При записи пишется младшая половина S.", "B244 B555 B565 Y216"),
-        ("Нечётные границы группы", "По Ющенко передаются только нечётные половины. Смольников предупреждает, что при одной нечётной границе передача не кончится.", "Модель останавливается с ошибкой.", "Y224 M141 B551"),
-        ("S и R после передачи", "Зависят от момента остановки ленты, а он менялся от пуска к пуску.", "Модель вычисляет их по принятым скорости и начальному положению ленты.", "B357 B380 B420"),
+        ("Нечётные границы группы", "При двух нечётных границах передаются только нечётные половины. При одной нечётной машина не находит последнего адреса и сама не останавливается.", "В первом случае модель передаёт нечётные половины, во втором останавливается с ошибкой.", "Y224 M141 B551"),
+        ("S и R после передачи", "Зависят от момента остановки ленты, а он менялся от пуска к пуску. В S число стоит в прямом коде.", "Модель вычисляет их по принятым скорости и начальному положению ленты.", "B357 B380 B420"),
         ("Разгон и остановка ленты", "В найденных книгах этих времён нет.", "Эмулятор должен их принять. По данным привода разгон перфоленты занимает 23–85 мс, магнитной ленты — 17–32 мс.", "B272 B507"),
         ("Расстояние для повторной выборки", "Схема запрещает выборку примерно на 100 мкс. Расстояние в ячейках не указано.", "27 мест, выведено из времени.", "B323 B399"),
         ("Команда Е3", "Правило и пример в руководстве оператора противоречат друг другу.", "Включённый ключ вызывает пропуск, как в примере и у Смольникова.", "Z11 M119 M120"),

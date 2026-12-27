@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from cases import arithmetic_cases, controls, number, validate
+from cases import OPEN, arithmetic_cases, controls, number, validate
 from compare import compare, count, matrix
 from main import accepted, collect, judge
 from runners import counter, encoded
@@ -105,7 +105,7 @@ class Contract(unittest.TestCase):
 
     def test_open(self):
         with TemporaryDirectory() as tmp:
-            for name in ("odd-full", "mac-zero"):
-                rec = judge(self.cases[name], accepted(), Path(tmp))
-                self.assertEqual(rec["status"], "unresolved")
-                self.assertFalse(any(row["totals"] for row in matrix([rec]).values()))
+            case = dict(self.cases["cancel"], source="open", reading=next(iter(OPEN)))
+            rec = judge(case, {}, Path(tmp))
+            self.assertEqual(rec["status"], "unresolved")
+            self.assertFalse(any(row["totals"] for row in matrix([rec]).values()))

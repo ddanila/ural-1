@@ -283,10 +283,9 @@ two selectors, mains, heater/bias and anode controls, followed by drum
 and tape controls. The erase buttons are far apart (M102 p. 101).
 
 The six command and twelve accumulator columns run from 7 to 0 downwards.
-Вз and И flank the outside ends. The central + and − markings have
-**unresolved** switching semantics. M103–104 pp. 102–103 describe octal
-entry, release and transfer. The drawing alone cannot establish how ±
-would modify an already signed entry. The lower row places punched access,
+Вз and И flank the outside ends. The central + and − keys enter the sign
+in parallel with the highest octal digit (Z12 p. 11, B449 p. 173). M103–104
+pp. 102–103 describe octal entry, release and transfer. The lower row places punched access,
 initial start/reset, stop, start, single step, skip, repeat and command
 reset inhibit beneath the keyboard.
 

@@ -57,8 +57,8 @@ C = [
     ),
     (
         'div: phi unset on equality',
-        'm->phi |= m->equal_magnitudes || !(m->r & MAG);',
-        'm->phi |= !(m->r & MAG);',
+        'm->phi |= m->equal_magnitudes;',
+        '',
     ),
     (
         'div: no equality toggle',
@@ -77,8 +77,8 @@ C = [
     ),
     (
         'norm: omega not set for zero',
-        'm->omega = a == 0;',
-        'm->omega = false;',
+        'm->omega = true;\n            m->exponent',
+        'm->exponent',
     ),
     (
         '10 ignores operand sign',
@@ -87,8 +87,8 @@ C = [
     ),
     (
         '11 always shifts left',
-        'm->s >> 36 ? m->r >> shift : (m->r << shift) & WORD',
-        '(m->r << shift) & WORD',
+        'm->s >> 36 ? r >> shift : (r << shift) & WORD',
+        '(r << shift) & WORD',
     ),
     (
         '11 count mask 077->037',
@@ -230,6 +230,36 @@ C = [
         'if (op == 022 || m->omega)',
         'if (1)',
     ),
+    (
+        'output sign from the sign digit',
+        'digits_of(m) | (m->s & SIGN)',
+        'digits_of(m) | (m->s >> 36 ? SIGN : 0)',
+    ),
+    (
+        'digits follow the sign of S',
+        '(m->sign ? ~m->s : m->s) & MAG',
+        '(m->s >> 36 ? ~m->s : m->s) & MAG',
+    ),
+    (
+        '17 leaves the trigger',
+        'm->sign = x & SIGN;\n        m->omega = !(x & MAG);',
+        'm->omega = !(x & MAG);',
+    ),
+    (
+        '07 reads its sign after the correction',
+        'm->omega = m->sign = negative;',
+        '',
+    ),
+    (
+        '15 compares with the sign of S',
+        '(m->s >> 34 & 1) == m->sign',
+        '(m->s >> 34 & 1) == m->s >> 36',
+    ),
+    (
+        'odd full store takes the high half',
+        'if ((addr & 1) && (m->command & 04000))',
+        'if (0)',
+    ),
 ]
 CIRCUIT = [
     ("adder drops the end carry", "sum[42:0] + {42'b0,sum[43]}", "sum[42:0]"),
@@ -239,6 +269,8 @@ CIRCUIT = [
     ("rounding bit", "extra[5]};\n\n    // The six", "extra[4]};\n\n    // The six"),
     ("05 clears S", "if (op==MUL) acc <= 0;", "acc <= 0;"),
     ("division guard digit", "+ {35'b0,guard_digit}", ""),
+    ("06 keeps the product sign", "r <= {rounded[36],35'b0};", "r <= {accumulate ? rounded[36] : r[35],35'b0};"),
+    ("15 stops on a zero R", "s[34] != r[35] ||", "s[34] != r[35] || !(|r[34:0]) ||"),
     ("normalization count", "r <= {r[35],1'b1,magnitude[34:1]};", "r <= 0;"),
 ]
 

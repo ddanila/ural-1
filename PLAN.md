@@ -82,11 +82,13 @@ books define the operation. A majority never settles a disagreement.
 ### Open readings
 
 Start with the open entries in
-[discrepancies.csv](reference/discrepancies.csv). These include:
+[discrepancies.csv](reference/discrepancies.csv). These are:
 
-- the result of division by zero, including zero by zero
-- zero by zero in 06 and zero accumulation in 05
-- full-word operations and group transfers with odd addresses
+- S and R after a tape transfer, which depend on tape speed and position
+- the time a tape takes to start and stop
+
+Zeros, signs and odd addresses are settled from the
+[circuit drawings](evidence/signs-and-odd-addresses.md).
 
 Fixtures for an open reading carry the status `unresolved` and list the
 alternatives. Report what each model does and leave these cases out of the
@@ -327,8 +329,8 @@ from pinned inputs.
 Check product rounding against the shift gates and guards in the technical
 description. Preserve independently observable arithmetic states at each
 tact. Model the drum clock and selected pulses for 05–07. Distinguish the
-reported sign of cleared R from its physical latch and keep unsupported
-zero cases open. See [measurements and replay commands](evidence/timing.md).
+reported sign of cleared R from its physical latch. Zero cases follow the
+[circuits](evidence/signs-and-odd-addresses.md). See [measurements and replay commands](evidence/timing.md).
 
 **Exit check** — `make verification-report` combines the local product
 proofs, timing traces and 10,000 seeded comparisons. It isolates the first

@@ -103,7 +103,7 @@ def random_program(rng):
         z = rng.choice(zones)
         full, record = rng.randrange(2), rng.randrange(2)
         size = rng.randint(1, 20 if record else held[z] * 2 >> full)
-        first = rng.randrange(0o100, 0o3700 - size * 2) & ~full
+        first = rng.randrange(0o100, 0o3700 - size * 2)  # full and odd moves odd halves
         code += [0o310000 | full << 11 | first, (3 if record else 2) << 12 | z]
         code.append(full << 11 | first + (size - 1) * (1 + full))
         if record:

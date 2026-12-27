@@ -91,12 +91,8 @@ def check_product(c, rtl, wire, initial, x, y):
     ref = reference(initial, x, y)
     check(c["s"] - (c["unrounded"] >> 6) == c["correction"], "C rounding correction")
     check(c["factor"] == x and c["operand"] == y, "operand mismatch")
-    # C retains sign parity for 06 zero by zero after the final shift.
-    before = (
-        ACC if c["op"] == 6 and not (x % U or y % U) and (x ^ y) >= U else ref["raw"]
-    )
     check(
-        c["partials"] == ref["partials"] and c["unrounded"] == before,
+        c["partials"] == ref["partials"] and c["unrounded"] == ref["raw"],
         "C partial products",
     )
     check(
@@ -131,7 +127,7 @@ def cases_for_timing():
                 "one-seventh",
                 "thirteen-sixteenths",
                 "mul-zero",
-                "mac-zero",
+                "mac-lhs-zero-ppm",
                 "round-down",
                 "round-up",
                 "below-unit",
@@ -212,10 +208,9 @@ def measure(case):
             start = encoded(words[0]) if op == 5 else 0
             (wire,) = product_trace([(start, x, y)])
             ref = check_product(r, rtl, wire, start, x, y)
-            both_zero = op == 6 and not (x % U or y % U)
             expected = ref["rounded"] >> 6
             parity = SIGN if (x ^ y) >= U else 0
-            check(r["s"] == (parity if both_zero else expected), "C rounded S")
+            check(r["s"] == expected, "C rounded S")
             alternate = ref["once"]
             if op == 6 and (not x % U or not y % U):
                 alternate = parity
@@ -263,8 +258,7 @@ def measure(case):
             check(
                 summary["Rattle"][field] == summary["RTL"][field], f"RTL/Rattle {field}"
             )
-            if op == 7 or not both_zero:
-                check(summary["C"][field] == summary["RTL"][field], f"C/RTL {field}")
+            check(summary["C"][field] == summary["RTL"][field], f"C/RTL {field}")
         if phase == len(c):
             check(all(v["r"] % U == 0 for v in summary.values()), "uncleared magnitude")
             if op == 7:
@@ -275,9 +269,6 @@ def measure(case):
         pulse[-1]["boundary"] = summary
     check(next(stream, None) is None, "extra RTL event")
     return dict(
-        reading="product-zero"
-        if case["id"] == "mac-zero" or (op == 6 and both_zero)
-        else None,
         case=case,
         command=c[0]["command"],
         pc=c[0]["pc"],

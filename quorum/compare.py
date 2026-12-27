@@ -102,6 +102,8 @@ def compare(case, traces):
                         )
             if tick == lengths["C"] - 1:
                 expected = case["expected"].get(key, expected)
+            if key == "io" and op == 0o32 and "printed" in case["expected"]:
+                expected = [["print", case["expected"]["printed"]]]
             if expected is not None:
                 checks.append([tick + 1, key, expected])
             if any(x != next(iter(votes.values())) for x in votes.values()) or (

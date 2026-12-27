@@ -96,14 +96,15 @@ p. 11), and fig. 12.22 shows the decoder holding it for two.
   so only the odd half is used (B244 p. 42 and fig. 9.18, B555). A read puts
   it in the high half of R, because the intake counter starts from the first
   pulse (volume II fig. 8.25, A336). A store writes the low half of S, because
-  the output counter is not reset for a full address (B565 p. 25). This is
-  what C does. EMURAL stores both halves, as `odd-full-store` in
+  the output counter is not reset for a full address (B565 p. 25). EMURAL
+  stores both halves, as `odd-full-store` in
   [its regression test](../tests/accuracy.py) records.
 - **Odd full tape transfers.** The end comparison covers eleven address bits
   including the lowest (fig. 9.18), and full transfers step by two. With both
   ends odd, only odd halves are transferred, as Y224 p. 221 says. With ends of
   different parity the addresses never match, as M141 p. 140 warns. The two
-  books describe different cases. C stops on both.
+  books describe different cases. C carries out the first and refuses the
+  second. [All rules](signs-and-odd-addresses.md).
 - **False command after a transfer.** The third line is added to itself in the
   command register. A full end address then carries into the operation code
   and gives 01, a half address gives 00 (B333 p. 200, B367 p. 261). The false

@@ -55,12 +55,13 @@ for left, right in [(3, 5726623062), (5726623062, 3)]:
     assert small[36] == Row(6, 1, 36, 0, 0, 0, 0, 0, 0)
 
 # Y213 p. 210. In 06 only a nonzero multiplier selects a transfer.
-# The raw sign trigger can differ from the sign of the cleared sum.
+# The trigger holds the product sign until the last step, then follows S.
 for a in (0, U):
     for b in (0, U):
         trigger = a ^ b
         right_zero = run((2, a + HALF), (6, b))
-        assert right_zero[-1] == Row(6, 1, 36, 0, trigger, 0, 0, 0, 0)
+        assert all(row.r & U == trigger for row in right_zero[:-1])
+        assert right_zero[-1] == Row(6, 1, 36, 0, 0, 0, 0, 0, 0)
         left_zero = run((2, a), (6, b + HALF))
         assert left_zero[-1] == Row(
             6,

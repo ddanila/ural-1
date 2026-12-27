@@ -18,8 +18,10 @@
 
 Most operations also change R. After an addition it holds the magnitude of the operand with the sign of the result (T127 and T129). After a multiplication or division it is zero. After SIGN, SHIFT and the logical operations it holds a copy of S (T151, T158 and T162). Only REG loads R and leaves S alone.
 
+R and S share one sign trigger, and REG sets it from the number it loads (T105 and T129). If that sign differs from the sign of S, the commands DIFF, MUL, AND, OR, XOR, NORM, STORE and PRINT read S with its digits inverted (A324). After REG use MAC, SHIFT, a jump or a command that loads S.
+
 ## When the state changes
 
 The machine fetches the next command while the current one runs. At a stop the counter and the command register therefore show the next command, and the decoder lamps still show the previous one (Z15). The entries in this manual describe the state after the operation is complete.
 
-Sources · T19 T127 T129 T151 T158 T162 A316 B433 K30 Z7 Z15
+Sources · T19 T105 T127 T129 T151 T158 T162 A316 A324 B433 K30 Z7 Z15

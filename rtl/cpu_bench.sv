@@ -104,6 +104,7 @@ module cpu_bench;
         check_step(5,18'o230001,1);
         check_step(7,18'o300022,1);
         check_step(8,18'o010020,1);
+        if (r !== {18'o700000,18'b0}) $fatal(1,"Control command changed R");
         check_step(10,18'o370020,1);
         if (!phi) $fatal(1,"Missing overflow");
         check_step(11,0,1);

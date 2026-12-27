@@ -7,7 +7,8 @@ M Smolnikov and Z Zhdanyuk. Numbers after letters count scans from one.
 [Manual fixtures](manual.json) encode the worked examples in octal.
 The operands for other tests are constructed data. See the [RTL](../rtl/README.md)
 and [Rattle](../formal/rattle/README.md) notes for sequencing assumptions.
-[Control unit and drum](control-and-drum.md) compares volume III with these
+[Zeros, signs and odd addresses](signs-and-odd-addresses.md) are read from the
+circuits. [Control unit and drum](control-and-drum.md) compares volume III with these
 assumptions. [Machine time](clock.md) covers the drum clock and the tapes.
 
 ## Protocol 1
@@ -65,17 +66,18 @@ tact boundary for CPU programs.
 
 | Suite | Matching | Documented splits | Unresolved | Unexpected |
 |---|---:|---:|---:|---:|
-| Eight pairs from seed 1958 plus directed cases and product witnesses | 125 | 40 | 4 | 0 |
-| All 32 pairs and directed cases | 312 | 64 | 4 | 0 |
+| Eight pairs from seed 1958 plus directed cases and product witnesses | 148 | 98 | 0 | 0 |
+| All 32 pairs and directed cases | 335 | 122 | 0 | 0 |
 
 All 32 positions are exercised. See [device checks](devices.md) for
-group 31 and the three library discrepancies. Odd group transfers remain open. The unscored
-cases cover division by zero, 0/0, zero accumulation in 05 and odd full
-addressing. The [timing audit](timing.md) distinguishes unresolved zero
-accumulation from the explicit single-zero rule for 06 in Y213 p. 210.
+group 31 and the three library discrepancies. Most accepted
+differences are in zeros, division by zero, the sign trigger and odd full
+addresses. There C, RTL and Rattle follow the
+[circuits](signs-and-odd-addresses.md) and EMURAL does not. No fixture has an
+open reading.
 
 Seeded 01–06, 15 and 26 have final values from exact integer calculation
-in `quorum/cases.py`. The report lists the twenty scored fixtures without an
+in `quorum/cases.py`. The report lists the 24 scored fixtures without an
 independent final value under “Agreement without an independent result”.
 They cover logic, shifts, loops, command modification and some stores and
 normalizations. Their results still need a check against the books.

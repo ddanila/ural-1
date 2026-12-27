@@ -47,6 +47,7 @@ FAULTS = {
     "no_coast": "the tape stops at once",
     "coast_in_ns": "COAST is added to the position as ns, not as cells",
     "coast_in_time": "the machine waits for the coast",
+    "odd_half_low": "a full recording with odd ends leaves the odd half in the low half of the tape word",
 }
 
 
@@ -101,6 +102,9 @@ def play(kind, full, count, last, cell, start, origin, zone, words, lag, coast, 
     if fault is not None and fault not in FAULTS:
         raise ValueError(f"unknown fault {fault}")
     recording, magnetic = kind == "record", kind != "punch"
+    # Half words, and full words at odd addresses, of which only the odd half is read (B244 p.42, B555
+    # fig. 9.18, Y224 p.221), stand in the upper half of R. An input always collects the whole tape word.
+    upper = recording and (not full or last & 1)
 
     # The tape stands still for LAG after tact 1 (B272 p.92, B274 fig. 10.12, B507 p.97, B510 p.93).
     moving = {"no_lag": TACT, "lag_from_start": lag}.get(fault, TACT + lag)
@@ -132,10 +136,12 @@ def play(kind, full, count, last, cell, start, origin, zone, words, lag, coast, 
             at = last + step * (k - count)
             groups = drum_access(sl(k), at, fault)[0]
             for trail, z in groups:
-                place = z if full else z - 2 * (at & 1)      # a half word goes to the upper half
-                if 0 <= place < (4 if full else 2):
+                place = z - 2 * (at & 1) if upper else z
+                if 0 <= place < (2 if upper else 4):
                     entry = c120_after(groups[-1][0] if fault == "record_at_once" else trail)
-                    events.append((entry, "GROUP", word & 0o777 << 27 - 9 * place))
+                    group = word & 0o777 << 27 - 9 * place
+                    events.append((entry, "GROUP", group >> 18 if fault == "odd_half_low" and full and upper
+                                   else group))
         elif kind == "punch":                        # B264-269, B379
             for i, bits in enumerate(PUNCH_FULL if full else PUNCH_HALF):
                 if fault == "sign_row_wrong" and full:
@@ -184,7 +190,9 @@ def play(kind, full, count, last, cell, start, origin, zone, words, lag, coast, 
 def transfer(kind, full, count, last, cell, start, origin, zone, words, lag, coast, fault=None):
     """Predicted sl, end, stop, done (elapsed ns), s and r (ints).
 
-    `words` are words N..N+3; `lag` (ns) and `coast` (cells) are the settings of this tape.
+    `words` are words N..N+3, each as it stands complete in R: for a full recording with odd ends the
+    odd half above and zeros below. `count` is then (a2 - a1) / 2 + 1, as for even ends.
+    `lag` (ns) and `coast` (cells) are the settings of this tape.
     """
     result = play(kind, full, count, last, cell, start, origin, zone, words, lag, coast, fault)
     return {f: result[f] for f in FIELDS}
@@ -202,14 +210,18 @@ def new_position(origin, start, stop, cell, lag, coast, loop, fault=None):
 def random_case(rng, kind=None, full=None, cell=None):
     kind = kind or rng.choice(KINDS)
     full = rng.randrange(2) if full is None else full
-    words = [rng.randrange(1 << 36) & (0o777777777777 if full else 0o777777000000) for _ in range(4)]
+    last = rng.randrange(2048)
+    if full:                                         # one full transfer in three has odd ends
+        last = last & ~1 | (rng.randrange(3) == 0)
+    whole = full and not (kind == "record" and last & 1)
+    words = [rng.randrange(1 << 36) & (0o777777777777 if whole else 0o777777000000) for _ in range(4)]
     if kind != "record" and rng.random() < 0.2:      # word N is the last of its zone: blanks follow
         words[1:] = [0, 0, 0]
     cell = cell or rng.choice((11_818_181, 13_000_000, 14_444_444, rng.randint(11_818_181, 14_444_444)))
     search = rng.randrange(10**10)                   # number cells stand at whole cells from position 0
     zone = (search // cell + rng.randint(9, 700)) * cell
     lag = rng.choice((0, 25_000_000, 50_000_000, 10**9, rng.randrange(10**9)))
-    return [kind, full, rng.randint(1, 1023), rng.randrange(0, 2048, 1 + full), cell,
+    return [kind, full, rng.randint(1, 1023), last, cell,
             rng.randrange(10**5) * TACT, zone - search, zone, words, lag, rng.choice((0, 2, rng.randint(0, 15)))]
 
 
@@ -227,7 +239,8 @@ def cases(seed, count):
         elif aim == 5:                               # an SL and a drum group near each other
             while True:
                 case = random_case(rng, "record", cell=rng.randint(11_818_181, 12_200_000))
-                case[8] = [word | 0o111111111111 & -(1 << (0 if case[1] else 18)) for word in case[8]]
+                whole = case[1] and not case[3] & 1
+                case[8] = [word | (0o111111111111 if whole else 0o111111000000) for word in case[8]]
                 if transfer(*case) != transfer(*case, "group_before_sl"):
                     break
         else:

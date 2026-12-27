@@ -31,7 +31,8 @@ For each step it evaluates x + (5/2¹⁷)/(x²+y²), predicts y with step 0.01,
 advances x by 0.01/64, then corrects y using both slopes. It rounds each
 product separately, including the two half-slopes. All outputs match for
 1, 10 and 900 steps. The last full word for 900 is **321761227110**.
-The emulator uses 58,506 tacts directly and 58,634 with the bootstrap.
+EMURAL uses 58,506 tacts directly and 58,634 with the bootstrap. C counts
+4,528 [repeated fetches](../../evidence/control-and-drum.md) more.
 
 ## E. L. Yushchenko, 1963
 

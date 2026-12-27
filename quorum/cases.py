@@ -409,6 +409,35 @@ def controls():
     yield cpu(
         "even-store", "K28", [0o200017, 0o160200, 0o024200, halt], {0o201: 0o123456}
     )
+    # Fig. 12.28 (B436). The C trace must show one repeated fetch, then none.
+    yield cpu(
+        "store-near",
+        "B323",
+        [0o200017, 0o160111, halt],
+        start=0o76,
+        expected={"pc": "0101", "stop": "halt"},
+    )
+    yield cpu(
+        "store-far",
+        "B323",
+        [0o200017, 0o160200, halt],
+        start=0o77,
+        expected={"pc": "0102", "stop": "halt"},
+    )
+    # Distances 27 and 28, then −491 and −490.
+    yield cpu(
+        "store-limits",
+        "B323",
+        [0o200017, 0o160170, 0o160172, halt],
+        expected={"pc": "0104", "stop": "halt"},
+    )
+    yield cpu(
+        "store-limits-wrap",
+        "B323",
+        [0o200017, 0o160050, 0o160052, halt],
+        start=0o1774,
+        expected={"pc": "2000", "stop": "halt"},
+    )
     yield cpu("loop-carry", "K30", [0o250002, 0o614001, 0o240101, halt])
     yield cpu(
         "indexed-opcode",
@@ -437,6 +466,14 @@ def controls():
         [0o024200, 0o014200],
         {0o200: 0o300000, 1: halt},
         start=0o3776,
+    )
+    yield cpu(
+        "skip-onto-wrap",
+        "Z7",
+        [0o024200, 0o014200],
+        {0o200: 0o300000, 0: halt},
+        start=0o3775,
+        expected={"pc": "0001"},
     )
     yield cpu(
         "odd-full",

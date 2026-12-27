@@ -12,7 +12,7 @@ module miter(
     output wire next_active, ref_active,
     output wire [17:0] effective, ref_effective,
     output wire [1:0] stop, ref_stop,
-    output wire legal, mismatch,
+    output wire legal, mismatch, exhausted,
     output wire wrap, repeat_two, last_step, wrap_two, exit_loop, modify_negative, index_carry,
                 overflow_stop, overflow_block, skip, halt
 );
@@ -20,10 +20,13 @@ module miter(
     control_ref oracle(.next_pc(ref_pc),.next_f(ref_f),.next_active(ref_active),
                        .effective(ref_effective),.stop(ref_stop),.*);
     wire [4:0] op = cmd[16:12];
-    assign legal = response != 3 && (!overflow || op == 1 || op == 3 ||
+    // B326: the counter clears at 3777, so no step starts there. The proof of
+    // `exhausted` shows that no step ends there either.
+    assign legal = !(&f[10:0]) && response != 3 && (!overflow || op == 1 || op == 3 ||
                                      (op >= 4 && op <= 7));
     assign mismatch = {next_pc,next_f,next_active,effective,stop} !=
                       {ref_pc,ref_f,ref_active,ref_effective,ref_stop};
+    assign exhausted = &next_f[10:0] || &ref_f[10:0];
     assign wrap = pc == 2047 && next_pc == 0 && op == 0;
     assign repeat_two = op == 5'o24 && active && f == 12'o3773 && next_f == 12'o3775;
     assign last_step = op == 5'o24 && active && f == 12'o7776 && !next_active &&

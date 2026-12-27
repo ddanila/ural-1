@@ -56,8 +56,13 @@ def main():
     solve(source, "-verify -prove mismatch 0")
     report["proofs"].append({"name": "control_ref equivalence", "result": "pass",
                              "outputs": OUTPUTS,
-                             "assumptions": ["response <= 2",
+                             "assumptions": ["count bits of F are not 3777",
+                                             "response <= 2",
                                              "overflow implies opcode 01,03,04,05,06,07"]})
+    solve(source, "-verify -prove exhausted 0")
+    report["proofs"].append({"name": "counter never left at 3777", "result": "pass",
+                             "outputs": ["next_f"],
+                             "assumptions": report["proofs"][0]["assumptions"]})
     with tempfile.TemporaryDirectory(dir=OUT) as work:
         root = Path(work)
         for goal in COVERS:

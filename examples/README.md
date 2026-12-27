@@ -36,7 +36,9 @@ A direct start takes 32 tacts for this example. The same program started
 through the initial loader takes 105. The JSON result includes the next
 PC, original and effective commands, complemented F, internal 37-bit S,
 direct 36-bit R, flags and printer output. A blank string represents a
-line feed. Tact counts are decimal. The default limit is 100000 tacts.
+line feed. Tact counts here and in the pages below are decimal and come
+from EMURAL, which leaves out the
+[extra tacts](../evidence/control-and-drum.md) of the machine. The default limit is 100000 tacts.
 Exit codes are 0 for 37, 1 for input or I/O errors, 2 for the limit and
 3 for another CPU stop. Use `--block-phi` to inhibit overflow redirection
 or `--stop-phi` to stop after it. A drum dump saves data and the next

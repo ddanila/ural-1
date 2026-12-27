@@ -77,7 +77,7 @@ def main():
     source = CORE.read_text()
     for name, old, new, target in [
         ("stride", "m->f & 04000 ? 1 : 2", "1", "m.f == ref.next_f"),
-        ("modifier", "modifier ^= 0377777", "modifier ^= 0377776",
+        ("modifier", "base ^= 0377777", "base ^= 0377776",
          "m.command == ref.effective"),
     ]:
         if source.count(old) != 1:

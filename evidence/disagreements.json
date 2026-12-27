@@ -303,6 +303,9 @@
   {"id": "skip-over-wrap", "source": "T72 p.69, Z7 p.6", "reason": "EMURAL retains φ after overflow. The reconstruction resets it on the next non-division tact.",
     "observations": [
       {"tact": 3, "op": "37", "phase": 1, "field": "phi", "values": {"C": 0, "EMURAL": 1}, "expected": null}]},
+  {"id": "skip-onto-wrap", "source": "T72 p.69, Z7 p.6", "reason": "EMURAL retains φ after overflow. The reconstruction resets it on the next non-division tact.",
+    "observations": [
+      {"tact": 3, "op": "37", "phase": 1, "field": "phi", "values": {"C": 0, "EMURAL": 1}, "expected": null}]},
   {"id": "control-overflow-skip", "status": "accepted", "source": "T72 p.69, Z7 p.6", "reason": "EMURAL retains φ on halt, C reports a new event only.", "observations": [{"step": 3, "field": "phi", "values": {"C": 0, "EMURAL": 1}}]},
   {"id": "control-overflow-block", "status": "accepted", "source": "T72 p.69, Z7 p.6", "reason": "EMURAL retains φ on halt, C reports a new event only.", "observations": [{"step": 3, "field": "phi", "values": {"C": 0, "EMURAL": 1}}]},
   {"id": "control-marked-group", "status": "unresolved", "source": "M130 p.129", "reason": "External-memory group excluded from indexed instructions. Diagnostic marked group held by EMURAL, indexed elsewhere.", "observations": [{"step": 1, "field": "command", "values": {"C": "710076", "EMURAL": "710100", "Rattle": "710076", "RTL": "710076"}}]},

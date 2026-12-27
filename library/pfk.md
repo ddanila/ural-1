@@ -2,8 +2,9 @@
 
 Run `make pfk` for the fixed logarithm demonstration and `make test-pfk`
 for all 19 relocatable routines, damaged media and retries. The demonstration
-prints **405427103002** for ln(½)/32 after 492 tacts from the drum and
-604 with the punched bootstrap and magnetic input. The CPU executes
+prints **405427103002** for ln(½)/32 after 492 EMURAL tacts from the drum
+and 604 with the punched bootstrap and magnetic input. C also counts the
+[extra tacts](../evidence/control-and-drum.md). The CPU executes
 the [printed words](pfk.oct). Tests separately assemble the [annotated
 source](pfk.asm), compare its [listing](pfk.lst) and use the offline
 relocator as an independent check of the final drum.

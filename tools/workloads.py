@@ -20,8 +20,9 @@ import standard
 import smolnikov as sm
 import ural
 
-sys.path.insert(0, "tests")
+sys.path[:0] = ["tests", "quorum"]
 from standard_jobs import inputs, decode
+from runners import counter
 
 OUT = Path("build/workloads")
 CORE = Path("third_party/dac-emulation")
@@ -57,6 +58,8 @@ def observe(model, args, folder):
         state["reason"] == "halt" and not state["phi"] and not state.get("tapeError"),
         state,
     )
+    if model == "EMURAL":
+        state["counter"] = f"{counter(int(state['counter'], 8)):04o}"
     if model == "C":
         events = [
             [r["event"], r["zone"]] for r in map(json.loads, trace.open()) if r["zone"]

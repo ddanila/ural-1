@@ -23,7 +23,8 @@ Each row names the source scans, dataset or input, variant, model and suite
 revisions, expected and decoded results and first difference. The job
 directory includes a detailed report in `row.json`, generated programs
 and `runs.json` with the input hashes, checkpoints, raw registers, printer,
-timing and output hashes. A replay embeds the decks and magnetic media,
+timing and output hashes. EMURAL leaves out the
+[extra tacts](control-and-drum.md) that C counts, so their totals differ. A replay embeds the decks and magnetic media,
 budgets, switches and original observations. It runs both machines again
 without rebuilding the program. A changed input or observation fails.
 

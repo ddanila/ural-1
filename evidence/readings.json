@@ -11,6 +11,7 @@
  "T65":["T65 p.62, K28 p.253 table 8.1","15 normalization in two tacts","high"],
  "T70":["T70,128 pp.67,118","26 inhibits overflow event","high"],
  "K26":["K26–27 pp.251–252 table 8.1","10 through 14 sign, shift and logic","high"],
+ "B323":["B323–324 pp.182 and 184, fig. 12.28 (B436), M128 p.127","A store near the next command repeats its fetch. The distance is an estimate.","medium"],
  "K28":["K28–29 pp.253–254 table 8.1","16 store and 17 register transfer","high"],
  "K29":["K29 p.254 table 8.1, T69–70 pp.66–67","20 negative sets omega despite T129 p.119, 21 and 22 transfers","high"],
  "K30":["K30–31 pp.255–256 table 8.1","23 switch and 24/25 loops","high"],

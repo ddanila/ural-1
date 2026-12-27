@@ -7,7 +7,8 @@ from tempfile import TemporaryDirectory
 from cases import arithmetic_cases, controls, number, validate
 from compare import compare, count, matrix
 from main import accepted, collect, judge
-from runners import encoded
+from runners import counter, encoded
+from tacts import fold, retry
 
 
 class Contract(unittest.TestCase):
@@ -63,6 +64,44 @@ class Contract(unittest.TestCase):
                         "0000000000000"
                     )
                 self.assertEqual(judge(case, allow, Path(tmp))["status"], "failed")
+
+    def test_repeated_fetch(self):
+        # The two stores drawn in fig. 12.28, then both ends of the estimate.
+        for store, fetch, expected in (
+            (0o110, 0o100, True),
+            (0o200, 0o101, False),
+            (0o100, 0o100, True),
+            (0o76, 0o100, False),
+            (0o66, 0, True),
+            (0o70, 0, False),
+            (0o50, 0o1776, True),
+            (0o52, 0o1776, False),
+        ):
+            self.assertEqual(retry(store, fetch), expected, (store, fetch))
+
+    def test_idle_tacts(self):
+        base = dict.fromkeys(("s", "r", "extra", "omega", "phi", "f", "device"), 0)
+        base |= dict(original=0, writes=[], io=[], stop="none", origin=0o77)
+        store = base | dict(
+            decoder=0o16, idle="none", done=0, pc=0o100, command=0, writes=[[0o110, 1]]
+        )
+        idle = base | dict(decoder=0, idle="retry", done=1, pc=0o100, command=5)
+        folded = fold([store, idle])
+        self.assertEqual([r["command"] for r in folded], [5])
+        self.assertEqual(folded[0]["writes"], [[0o110, 1]])
+        for rows in (
+            [store | {"done": 1}],
+            [store | {"writes": [[0o200, 1]]}, idle],
+            [store, idle | {"s": 1}],
+            [store, idle | {"idle": "skip"}],
+            [store, idle | {"pc": 0o101}],
+        ):
+            with self.assertRaises(ValueError):
+                fold(rows)
+
+    def test_loop_counter(self):
+        for f, expected in ((0o7777, 0), (0o3777, 0), (0o7776, 0o7776), (0, 0)):
+            self.assertEqual(counter(f), expected)
 
     def test_open(self):
         with TemporaryDirectory() as tmp:

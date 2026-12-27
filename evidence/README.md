@@ -23,12 +23,18 @@ independently checked final fields and optionally a `reading` key in
   own state. The comparator checks 02 setup against direct conversion,
   17 against R, and the CPU fetch sequence against the projection.
 * `image` maps four-digit half addresses to six-digit halves. Other cells
-  start clear. Supply `entry`, a positive `limit` in architectural tacts and
+  start clear. Supply `entry`, a positive `limit` in tacts and
   `mode` (normal, block or stop). Panel keys stay off and no input device
   is mounted. These tests run only on C and EMURAL. The comparison makes
   no prediction of rotational latency or elapsed mechanical time.
 
-Every tact has a record in the saved replay. Field widths follow the
+Repeated fetches, skipped commands and the first tact of 30 occur only in
+C. `quorum/tacts.py` checks them against the
+[rules](control-and-drum.md) and removes them before the comparison, so a
+`limit` leaves them out. EMURAL keeps all ones in F after the last pass of a
+loop. The adapter reports that value as the cleared counter.
+
+Every remaining tact has a record in the saved replay. Field widths follow the
 [contract](../PLAN.md#machine-state). Flags and completion are integers.
 Writes are ordered address/half pairs, I/O is ordered event/word pairs.
 PC and command describe the fetched successor, held during an unfinished
@@ -58,8 +64,8 @@ tact boundary for CPU programs.
 
 | Suite | Matching | Documented splits | Unresolved | Unexpected |
 |---|---:|---:|---:|---:|
-| Eight pairs from seed 1958 plus directed cases and product witnesses | 121 | 39 | 4 | 0 |
-| All 32 pairs and directed cases | 308 | 63 | 4 | 0 |
+| Eight pairs from seed 1958 plus directed cases and product witnesses | 125 | 40 | 4 | 0 |
+| All 32 pairs and directed cases | 312 | 64 | 4 | 0 |
 
 All 32 positions are exercised. See [device checks](devices.md) for
 group 31 and the three library discrepancies. Odd group transfers remain open. The unscored
@@ -78,7 +84,7 @@ normalizations. Their results still need a check against the books.
 per participant change an S bit, remove ω or interrupt the process. Nine
 more give one participant a wrong operand, once per arithmetic opcode.
 `make quorum-mutants` changes one line of the C or RTL source at a time and
-requires a fixture to notice each of the 45 changes.
+requires a fixture to notice each of the 50 changes.
 
 * T50–51 pp.47–48. All four models give S = 0320000000000 for
   (91/256)/(7/16) = 13/16, with matching observed division tacts.

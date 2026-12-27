@@ -3,10 +3,13 @@
 Run `make -C formal/c equivalence-c` after generating
 `build/verification/ref.h` from the repository root. The driver requires
 CBMC 6.6.0 and Python 3.10 or later. It compiles the pinned
-`machines/ural1/ural1.c` directly and calls `ural1_tact` once. The proof
+`machines/ural1/ural1.c` directly and runs one instruction. The proof
 uses CBMC's array theory, standard checks and unwinding assertions at
 bound three. Every reported property must pass. The bound applies to
-loops inside that one call.
+loops inside each tact. The harness calls `ural1_tact` a second time for 30
+and for a skipped command, and proves that every other instruction here ends
+after one. It checks the counter and the kind of tact in between. Stores and
+their repeated fetches are outside this proof.
 
 ## Domain and evidence
 
@@ -18,7 +21,8 @@ and [evidence readings](../../evidence/readings.json). Opcodes here are octal.
   Smolnikov M120–121 pp. 119–120 describes the complemented counter and
   halt at the next command. K32 p. 257 and M120 p. 119 describe 30
   modifying the following command. The specific bit operations on unusual
-  inputs, including key zero and stride-two underflow, are model conventions.
+  inputs, including key zero and stride-two underflow, are model conventions. Count bits 3777 cannot
+  occur at the start of a step (B326 p. 188) and are excluded.
 * For 01, the production adder supplies the new φ to the reference.
   Zhdanyuk Z7 p. 6 describes all three responses. This checks their
   control effects, including the fetch after overflow stop. It does not
@@ -34,7 +38,7 @@ repeat, command hold and address stop off. The effective command, PC,
 counter, activation bit, keys, data registers and flags vary independently.
 There is no requirement that an earlier instruction reached this state.
 The automatic drum array is symbolic under CBMC. Constrain only operand
-halves and the specification's fetch cell to 18 bits. Guess that cell's
+halves, the successor and the specification's fetch cell to 18 bits. Guess that cell's
 address before execution and require it to equal the specification's next
 PC afterward. This preserves aliasing even if the implementation chooses
 a different PC. The specification's PC must be independent of fetched data.

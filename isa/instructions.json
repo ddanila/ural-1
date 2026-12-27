@@ -419,10 +419,11 @@
     "effects": "IR",
     "omega": "keep",
     "phi": false,
-    "tacts": 1,
+    "tacts": 2,
     "sources": [
       "M129",
-      "K32"
+      "K32",
+      "B445"
     ],
     "description": "Add signed half to following command",
     "status": "implemented",

@@ -27,7 +27,7 @@ def vectors():
 
 def verify():
     jobs = list(vectors())
-    check(len(jobs) >= 35, "incomplete witness set")
+    check(len(jobs) >= 40, "incomplete witness set")
     for model in ("Rattle", "RTL"):
         results = simulate(model, [v for name, v, expected in jobs])
         for (name, v, expected), actual in zip(jobs, results, strict=True):

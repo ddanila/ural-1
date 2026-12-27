@@ -9,7 +9,7 @@ from pathlib import Path
 
 sys.path.insert(0, "quorum")
 from cases import SIGN, U, check, signed
-from runners import COMMANDS
+from runners import COMMANDS, counter
 
 ACC = (1 << 43) - 1
 OUT = Path("build/timing")
@@ -103,6 +103,8 @@ def audit(key, run, src):
                     [binary, *args, *flags, "--dump-drum", dump], timeout=120
                 )
             )
+            if name == "external":
+                got["counter"] = f"{counter(int(got['counter'], 8)):04o}"
             expected = run["C" if name == "normal" else "EMURAL"]
             for field in (
                 "reason",

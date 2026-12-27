@@ -46,8 +46,8 @@ def main():
     models["built_control_sha256"] = sha(Path("build/rattle/control"))
     models["yosys"] = check_output(["yosys", "-V"], text=True).strip()
     proof = {k: load(OUT / (k + ".json")) for k in ("c", "rtl", "rattle")}
-    validate_proofs(proof["c"], [13, 16, 2])
-    validate_proofs(proof["rtl"], [1, 9, 8])
+    validate_proofs(proof["c"], [20, 17, 2])
+    validate_proofs(proof["rtl"], [2, 11, 10])
     check(proof["c"]["sha256"]["ref.h"] == sha(OUT / "ref.h"), "stale C reference")
     check(
         proof["rattle"]["laws"]

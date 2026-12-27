@@ -1,52 +1,96 @@
 # Control unit and drum against the emulators
 
 Volume III of the technical description explains the drum (chapter 9), the
-control unit (chapter 12) and tape transfers (chapter 13). This page compares
-it with the rules the models use. It changes no model or expected result.
+control unit (chapter 12) and tape transfers (chapter 13). This page turns
+them into rules for the models and lists what stays open.
 B is the second file in the [source register](../reference/README.md), with
-one-based PDF pages. Printed pages are from volume III. “C” is the pinned
-core. EMURAL was not run for this comparison.
+one-based PDF pages. Printed pages are from volume III. The C core follows
+every rule below. Rattle and RTL work at instruction boundaries, so they
+cover the loop counter and leave out the extra tacts. EMURAL has neither.
 
-## Where the description differs
+## Rules for the models
 
-| Topic | Description | C core | Register |
-|---|---|---|---|
-| Store close to the next command | The control unit discards the fetched command and fetches it again. This takes one more tact, with the counter held and the decoder empty. B323 p. 182, B324 p. 184, fig. 12.28 (B436) | No extra tact | `write-retry` |
-| Command skipped after φ or 23 | It is fetched and occupies a tact without being executed. B315 p. 168, B450 p. 171, fig. 12.16 (B451) | Jumps over it with no tact | `skip-tact` |
-| Command modification, 30 | Takes two tacts: one reads the modifier through the instruction channel, the next fetches the command and adds it. B445 p. 175, B443 p. 177 | One tact | `modify-tacts` |
-| S and R after a tape transfer | Every number passes through R and S, so the old values are lost. The programmer must clear S first. B357 p. 248, B367 p. 261 | S and R keep their old values | `group-registers` |
-| Command register at a stop on φ | The skipped command K+1, with the counter at K+2. B450 p. 171, fig. 12.16. Zhdanyuk Z7 p. 6 gives the command from K+2 | Follows Zhdanyuk | `phi-stop-register` |
-| Loop counter after the last pass | Reset to zero and held there, with indexing off. B326 p. 188 | Keeps 7777 or 3777 and the active flag | `loop-end-counter` |
+K is the address of the running command. Numbers in the rules are octal,
+except distances and times. The next command is fetched while
+the current one runs. The counter holds the address of the command in the
+command register. A tact is idle when the decoder is empty.
 
-The first three change the number of tacts, not results. The last changes only
-the displayed counter, since adding all ones leaves a marked command alone.
-The transfer rule matters to a program that uses S or R after a transfer without
-loading it.
+| Rule | Sources |
+|---|---|
+| **30 takes two tacts.** The first puts the modifier in the command register and holds the counter at K+1. A negative modifier has its 17 number bits inverted. The second fetches the command from K+1 and adds it. The decoder holds 30 throughout. | T11 p. 11, B445 p. 175, B443 p. 177, fig. 12.22 (B444) |
+| **A command skipped after φ or 23 takes one idle tact.** The running command ends with the counter at K+2 and the skipped command in the register. During the idle tact the command from K+2 is fetched. | B315 p. 168, B450 p. 171, fig. 12.16 (B451), M98 p. 97 |
+| **A stop on φ follows that idle tact.** The counter and register then show K+2 and its command, with the decoder empty. | Z7 p. 6, M98 p. 97 |
+| **A store shortly before the next command passes the heads repeats the fetch.** The store ends with the counter at K+1 and the register cleared. The same command is fetched again in one idle tact. This applies to 16 and to the second tact of 15, not to tape transfers. | B323 p. 182, B324 p. 184, fig. 12.28 (B436), M128–129 pp. 127–128 |
+| **The loop counter clears when its eleven count bits reach 3777.** This happens in the tact of the 24 or 25 that produces the value. All twelve bits become zero and indexing ends. The 24 that makes the last step still jumps. A later 24 falls through until the next 25. | B433 p. 187, B326 p. 188 |
 
-### How often a fetch is repeated
+An idle tact changes neither S, R, ω nor the drum. The console button for one
+tact completes 30, 07 and 15 (B443 p. 177, Z5–6 pp. 4–5). Each idle tact
+needs its own press.
+
+### Which stores repeat a fetch
+
+Let d be the position of the stored address minus that of the fetched command,
+where position is bits 2–10 of the address (`address >> 1 & 511`). The
+low bit and the drum half do not matter. The fetch repeats when d is from 0
+to 27, or −491 or less.
 
 A write disturbs the read amplifiers for 50–70 µs. The circuit blocks fetches
 for about 100 µs. Neighbouring drum positions pass 3.7 µs apart, so about 27
 positions are affected. Address counters count up to overflow (B227 p. 12),
 so higher addresses pass first and 1776 comes earliest (B570 p. 15).
-A store therefore delays a fetch from the same pair of halves or from up to
-27 pairs below it. This limit is our estimate from the approximate 100 µs.
+The limit of 27 is our estimate from the approximate 100 µs.
 Fig. 12.28 agrees with it: storing in 0110 repeats the fetch from 0100, and
 storing in 0200 does not disturb the fetch from 0101.
-The start of one group of rows can also be disturbed from the previous one.
-We infer from fig. 12.27 (B437) that the low address bit has no effect.
+M128 p. 127 gives 30–50 µs for the disturbance and advises placing working
+cells below the commands that store in them, which agrees with the direction.
+A store late in one group of rows also disturbs the start of the next, which
+gives the second range. That range, and the unused low bit, are inferences
+from fig. 12.27 (B437).
 
-[`retries.py`](../verification/retries.py) applies this estimate to C traces.
+### How the tacts are checked
 
-The last column counts uses of 30, each one tact short. None of these runs
-skips a command.
+[`tacts.py`](../quorum/tacts.py) derives the expected tacts of each
+instruction from these rules and rejects a C trace that differs. It then
+removes the extra tacts, so that C can be compared with EMURAL. The
+[C proof](../formal/c/README.md) covers 30 and both kinds of skip for every
+starting state the machine can reach. Repeated fetches are checked by
+`tacts.py` only.
 
-| Program | Tacts in C | Stores | Repeated fetches | Uses of 30 |
+| Program | Tacts | Repeated fetches | Uses of 30 | Without either |
 |---|---:|---:|---:|---:|
-| Euler integration, first 20,000 tacts | 20,000 | 5,537 | 1,537 | 0 |
-| ПФК with log32 | 492 | 55 | 27 | 73 |
-| Sparse product | 117 | 23 | 10 | 15 |
-| Nine standard routines at 1200, and log32 | 602 | 89 | 0 | 11 |
+| Euler integration | 63,034 | 4,528 | 0 | 58,506 |
+| ПФК with log32 | 592 | 27 | 73 | 492 |
+| Sparse product | 142 | 10 | 15 | 117 |
+| log32 at 1200, two arguments | 83 | 0 | 2 | 81 |
+
+Over the 105 [historical jobs](workloads.md) the total rises by 6.6%. The
+median job takes 5.9% longer and the slowest 21%. Results do not change.
+
+### Tact counts in Smolnikov
+
+Smolnikov gives 30 one tact, in his general rule (M115 p. 114) and in two
+program totals (M152 p. 151, M160 p. 159). His counts also leave out repeated
+fetches, although he describes them on M128. We follow the circuit
+description. Volume II lists 30 among the operations longer than a tact (T11
+p. 11), and fig. 12.22 shows the decoder holding it for two.
+
+## What stays open
+
+- **S and R after a transfer** (`group-registers`). Every number passes
+  through R and S, so the old values are lost and the programmer must clear S
+  first (B357 p. 248, B367 p. 261). Input leaves the last number in S. R is
+  then collecting digits of the next one, so its value depends on the timing
+  of tape and drum (B374 p. 249). The models keep the old S and R by
+  convention. None of the 105 historical jobs uses either register after its
+  10,644 transfers before loading it. The first 400,000 tacts of each stage
+  were checked.
+- **Display at a stop on φ** (`phi-stop-register`). Zhdanyuk Z7 p. 6 and the
+  worked example in M98 p. 97 show the command from K+2 in the register. The
+  description shows the skipped command from K+1 (B450 p. 171, fig. 12.16).
+  The models follow the two manuals.
+- **Tact after a transfer.** The machine spends one more tact on the third
+  line, even with the repair in M143. Transfers have a logical schedule in
+  the models, so this tact is not counted.
 
 ## What the description settles
 
@@ -88,10 +132,3 @@ skips a command.
   survives control commands.
 - Initial start shows counter 0001 and command 0002, reads zone 2 into
   0002–0010 and continues from 0002 (B333 p. 200, B417 p. 203).
-
-## Before changing a model
-
-Tact totals in the [workload results](workloads.md) and the visitor display
-leave out repeated fetches, skipped commands and the second tact of 30. The C core, the comparison
-with EMURAL and the proofs share that convention. Changing it needs a decision
-on the default model and a separate session for each model.

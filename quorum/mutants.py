@@ -137,8 +137,8 @@ C = [
     ),
     (
         '24 ends one late',
-        '(m->f & 03777) != 03777',
-        '(m->f & 03777) != 0',
+        '(m->f & 03777) == 03777',
+        '(m->f & 03777) == 0',
     ),
     (
         '25 F width',
@@ -147,8 +147,8 @@ C = [
     ),
     (
         '30 no negative modifier',
-        'modifier ^= 0377777;',
-        'modifier ^= 0;',
+        'base ^= 0377777;',
+        'base ^= 0;',
     ),
     (
         'fetch: no end-around carry',
@@ -162,18 +162,43 @@ C = [
     ),
     (
         'phi: default does not skip',
-        'm->response != URAL1_BLOCK) {\n        ++next;',
-        'm->response != URAL1_BLOCK) {\n        if (m->response == URAL1_STOP) ++next;',
+        'm->phi && m->response != URAL1_BLOCK)',
+        'm->phi && m->response == URAL1_STOP)',
     ),
     (
         'phi: skip ignored on stop',
-        'm->response != URAL1_BLOCK) {\n        ++next;',
-        'm->response != URAL1_BLOCK) {\n        if (m->response != URAL1_STOP) ++next;',
+        'm->phi && m->response != URAL1_BLOCK)',
+        'm->phi && m->response == URAL1_SKIP)',
     ),
     (
-        'pc no wrap',
+        'repeated fetch: limit one short',
+        'd >= 0 && d <= 27',
+        'd >= 0 && d <= 26',
+    ),
+    (
+        'repeated fetch: limit one long',
+        'd >= 0 && d <= 27',
+        'd >= 0 && d <= 28',
+    ),
+    (
+        'repeated fetch: next group of rows',
+        'd <= -491',
+        'd <= -490',
+    ),
+    (
+        'loop counter not cleared',
+        'm->f = 0;\n        m->indexing = false;',
+        'm->indexing = false;',
+    ),
+    (
+        'pc wraps to 0001',
         'm->pc = pc & 03777;',
-        'm->pc = pc > 03777 ? 0 : pc;',
+        'm->pc = pc > 03777 ? 1 : pc;',
+    ),
+    (
+        'skip does not wrap',
+        'm->pc = (m->pc + 1) & 03777;',
+        'm->pc = m->pc + 1;',
     ),
     (
         'odd short store high half lost',
@@ -267,7 +292,7 @@ def main():
     shutil.rmtree(OUT, ignore_errors=True)
     jobs = [("C", "baseline", "", ""), ("RTL", "baseline", "", "")]
     jobs += [("C", *row) for row in C] + [("RTL", *row) for row in CIRCUIT]
-    with ProcessPoolExecutor(min(4, os.cpu_count() or 1)) as pool:
+    with ProcessPoolExecutor(min(8, os.cpu_count() or 1)) as pool:
         results = list(pool.map(observe, jobs))
     baseline = {"C": results[0], "RTL": results[1]}
     for seen in results[:2]:

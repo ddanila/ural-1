@@ -235,12 +235,13 @@ The following rules have high confidence except where qualified.
 After the report driver generates `build/verification/ref.sv`, run `make
 -C rtl equivalence-rtl`. Yosys checks simultaneous equality of all five
 outputs for arbitrary two-state inputs with response 0–2 and overflow
-permitted only on 01, 03–07. The miter includes unconstrained memory
-samples and F values, including states no program reaches. A counter
-supplied at 3777 is held cleared: every opcode except 25 gives F = 0000
-and inactive, and 24 falls through. A 25 loads its own count as usual.
-Other F values supplied while inactive are kept. Each cover asks whether
-one such transition exists. No reachability from reset, drum
+permitted only on 01, 03–07. Memory samples and F are unconstrained,
+except that F may not start with count bits 3777: the counter clears there
+(B326 p. 188). A second proof shows that no step in either model leaves F
+with those count bits, so the excluded inputs cannot follow from an allowed
+one. Other F values that no program reaches are included, and an inactive
+one is kept. Each cover asks whether one such transition exists. No
+reachability from reset, drum
 consistency, clocked wrapper equivalence or arithmetic correctness
 follows from this combinational result.
 

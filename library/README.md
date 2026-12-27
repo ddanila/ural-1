@@ -161,8 +161,9 @@ represented value. One unit is 2⁻³⁵. These measurements describe samples.
   30 3771 and 35 through the return jump. There are 28 instructions on
   that path, with one extra tact for normalization and three extra for
   each division. The overflow path takes 34 including the jump. Caller,
-  printing, bootstrap and stop are excluded. The book’s counting convention
-  remains open.
+  printing, bootstrap and stop are excluded. These are EMURAL counts. The
+  machine needs one more tact for 30. Smolnikov counts 30 as one tact
+  elsewhere, see [tact counts](../evidence/control-and-drum.md#tact-counts-in-smolnikov).
 
 The checked reports pin these discrepancies. A change in the measurements
 requires renewed investigation. Passing CI means the published words and

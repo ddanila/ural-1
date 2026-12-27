@@ -47,14 +47,15 @@ compiler and the solvers is explicit. No theorem proves the renderer.
 
 | Target | Checked result | Boundary |
 |---|---|---|
-| [Rattle](../formal/rattle/control/README.md) | 13 contracts and 17 laws | One transition with explicit event and memory inputs. The runner also checks 19 examples. |
-| [Production C](../formal/c/README.md) | 13 assertions and 16 covers with CBMC | One real tact for idle slots, 21–25, 30, 37 and 01. The actual adder supplies φ. Halt data excludes odd full addresses. |
-| [RTL](../rtl/README.md) | All five outputs jointly with Yosys SAT and nine covers | One combinational transition with a sampled drum port and a legal response. The clocked integration is tested in Icarus. |
+| [Rattle](../formal/rattle/control/README.md) | 15 contracts and 28 laws | One transition with explicit event and memory inputs. The runner also checks 26 examples. |
+| [Production C](../formal/c/README.md) | 20 assertions and 17 covers with CBMC | One whole instruction, including its extra tact, for idle slots, 21–25, 30, 37 and 01. The actual adder supplies φ. Halt data excludes odd full addresses. |
+| [RTL](../rtl/README.md) | All five outputs jointly with Yosys SAT, no transition that leaves the counter at 3777, and 11 covers | One combinational transition with a sampled drum port, a legal response and count bits of F other than 3777. The clocked integration is tested in Icarus. |
 
 The counterexamples cover PC saturation, branch inversion, wrong stride,
-lost carry, address-only indexing, skipped modification, holding PC on halt
-and ignoring overflow stop in RTL. The C mutations change stride and signed
-modifier conversion. The report checks both executables on all 35 cover
+lost carry, address-only indexing, skipped modification, holding PC on halt,
+ignoring overflow stop, keeping an exhausted counter and dropping the last
+jump of a loop in RTL. The C mutations change stride and signed
+modifier conversion. The report checks both executables on all 40 cover
 and fault input vectors against the unmutated specification. Counterexamples
 describe deliberate changes to temporary copies.
 

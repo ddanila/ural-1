@@ -18,6 +18,7 @@ int main(void)
     struct ural1 m;
     m.stop = URAL1_RUNNING;
     m.device = URAL1_IDLE;
+    m.idle = URAL1_NO_IDLE;
     m.phase = m.print_mode = 0;
     m.hold_command = m.repeat = m.address_stop = false;
     m.punched.zones = m.magnetic.zones = 0;
@@ -37,6 +38,8 @@ int main(void)
     m.command = cmd;
     m.f = f;
     m.indexing = active;
+    // B326: the counter clears at 3777, so no step starts there.
+    __CPROVER_assume((f & 03777) != 03777);
     m.omega = omega;
     m.keys = keys;
     m.response = response;
@@ -56,8 +59,34 @@ int main(void)
     unsigned fetch_pc = nondet() & 03777;
     unsigned stored = m.drum[fetch_pc];
     __CPROVER_assume(stored <= 0777777);
+    // The successor also passes through the register when it is skipped.
+    unsigned next = (pc + 1) & 03777;
+    __CPROVER_assume(m.drum[next] <= 0777777);
     struct ural1_event event = ural1_tact(&m);
     unsigned overflow = op == 1 && m.phi;
+    bool skip = (op == 023 && key) || (overflow && response != 1);
+    bool longer = skip || op == 030;
+    CHECK(event.done == !longer);
+    CHECK(event.idle == URAL1_NO_IDLE && !event.writes);
+    CHECK(m.idle == (skip ? URAL1_IDLE_SKIP : URAL1_NO_IDLE));
+    if (longer) {
+        CHECK(m.pc == ((pc + (skip ? 2 : 1)) & 03777));
+        CHECK(m.stop == URAL1_RUNNING);
+        CHECK(skip || (m.phase == 1 && m.decoder == 030));
+        // Restating the checked state as constants keeps the solver from
+        // exploring every instruction again.
+        m.stop = URAL1_RUNNING;
+        if (skip) {
+            m.idle = URAL1_IDLE_SKIP;
+            event = ural1_tact(&m);
+        } else {
+            m.idle = URAL1_NO_IDLE;
+            m.phase = 1;
+            m.decoder = 030;
+            event = ural1_tact(&m);
+        }
+        CHECK(event.idle == (skip ? URAL1_IDLE_SKIP : URAL1_NO_IDLE));
+    }
     struct control_result ref = control_ref(pc, cmd, f, active, omega, key, hi,
                                             overflow, response, stored);
     CHECK(ref.next_pc <= 03777);
@@ -93,7 +122,8 @@ int main(void)
     COVER(skip, op == 023 && key && pc == 03776);
     COVER(single, op == 024 && active && f == 07776);
     COVER(double, op == 024 && active && f == 03775);
-    COVER(terminal, op == 024 && active && f == 03777);
+    COVER(terminal, op == 024 && !active);
+    COVER(begin_empty, op == 025 && addr == 0);
     COVER(begin_indexed, op == 025 && !active && addr && (stored & 0400000));
     COVER(carry, op == 030 && hi == 1 && stored == 0777777);
     COVER(alias, op == 030 && addr == ref.next_pc && hi > 0400000);

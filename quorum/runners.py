@@ -8,6 +8,7 @@ import tempfile
 from pathlib import Path
 
 from cases import DURATION, WIDTH, check, octal, validate
+from tacts import fold
 
 DAC = Path("third_party/dac-emulation")
 EM = Path(os.environ.get("EMURAL", "../emural")).resolve()
@@ -39,6 +40,14 @@ def encoded(field, val):
 
 def halves(addr, x):
     return [[addr, x >> 18], [addr + 1, x & 0o777777]]
+
+
+def counter(f):
+    """EMURAL keeps all ones after the last pass, where the counter clears.
+
+    The value occurs in no other state. See loop-end-counter in the register.
+    """
+    return 0 if f & 0o3777 == 0o3777 else f
 
 
 def external(trace, summary, entry):
@@ -78,7 +87,7 @@ def external(trace, summary, entry):
                 "r": r,
                 "omega": status & 1,
                 "phi": (status >> 1) & 1,
-                "f": f,
+                "f": counter(f),
                 "done": int(phase == 0),
                 "writes": writes,
                 "io": io,
@@ -97,7 +106,11 @@ def external(trace, summary, entry):
         ("f", "counter"),
         ("command", "command"),
     ):
-        check(last[field] == int(final[key], 8), "terminal trace disagreement " + key)
+        value = int(final[key], 8)
+        check(
+            last[field] == (counter(value) if field == "f" else value),
+            "terminal trace disagreement " + key,
+        )
     for field in ("omega", "phi"):
         check(last[field] == final[field], "terminal flag disagreement")
     check(
@@ -141,7 +154,10 @@ def machine(name, case, interrupt):
             + "\n"
             + "".join(a + " " + v + "\n" for a, v in sorted(case["image"].items()))
         )
-        args = [*COMMANDS[name], path, "--max-tacts", str(case["limit"])]
+        # Limits count tacts without the idle ones and the second one of 30.
+        # The C core takes at most one of these per counted tact.
+        limit = case["limit"] * (2 if name == "C" else 1)
+        args = [*COMMANDS[name], path, "--max-tacts", str(limit)]
         if case.get("keys"):
             check(name == "C", "key input unavailable")
             args += ["--keys", str(case["keys"])]
@@ -152,7 +168,9 @@ def machine(name, case, interrupt):
         p = invoke(name, args, interrupt)
         if name == "C":
             p.check_returncode()
-            return [json.loads(s) for s in p.stdout.splitlines()]
+            rows = [json.loads(s) for s in p.stdout.splitlines()]
+            rows = fold(rows, case.get("keys", 0), case["mode"] == "block")
+            return rows[: case["limit"]]
         check(p.returncode in (0, 2, 3), p.stderr or "EMURAL failed")
         rows = external(trace, p.stdout, int(case["entry"], 8))
         memory = [0] * 2048

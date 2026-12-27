@@ -81,6 +81,10 @@ python3 reference/description.py --build
 python3 reference/description.py --search 'клапан'
 ```
 
+`drawings_ocr.py` drafts the lettering of the indexed diagrams for searching.
+It needs the OCR environment and a local Ollama model, does not trace wires
+and misreads many labels. Its output stays in the ignored `ocr/drawings/`.
+
 Search folds letters this typescript and model confuse, such as ы with н and
 ж with х, and can return false matches. Check every reading on the scan.
 

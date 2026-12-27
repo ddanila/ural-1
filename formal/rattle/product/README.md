@@ -16,6 +16,9 @@ The residual and accumulation laws propagate a floor invariant and a
 bound on discarded magnitude under the stated input hypotheses. The carry
 law accounts for the end-around carry. The nearest and guard laws apply
 to the stored sum. The loop in the Rust driver, I/O, sign preparation,
-and reachability of input states are outside these local proofs. The
+and reachability of input states are outside these local proofs.
+The laws allow a multiplicand with extra places, which 05 has after a shift to
+the right. The driver starts with clear extra places, so its records and
+examples do not cover that case. The
 executable checks exercise table 8.2 and the guard threshold. The larger
 comparison also runs the independent architectural arithmetic target.

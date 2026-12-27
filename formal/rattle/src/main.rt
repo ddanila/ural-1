@@ -2,14 +2,13 @@
 #![dialect(Rust)]
 
 mod adder;
-use adder::{add, encode, overflow, finish};
+use adder::{add, encode, equal, magnitude, overflow, right, finish};
 use std::io::{self, Read, Write};
 
 const SIGN: u64 = 1 << 35;
 const WORD: u64 = 2 * SIGN;
 const MAIN: u64 = 2 * WORD;
 const TOP: u64 = MAIN * 32;
-const MASK: u64 = MAIN * 64 - 1;
 
 fn direct(m: u64, neg: bool) -> u64 {
     m % SIGN + (neg as u64) * SIGN
@@ -22,9 +21,10 @@ fn emit(out: &mut Vec<u8>, a: u64, r: u64, w: bool, f: bool, write: u64) {
 }
 
 // TU2 pp. 40-43, table 8.2. Truncate each shifted partial product.
-fn product(mut a: u64, p: u64, q: u64) -> u64 {
+// x holds the extra places of the multiplicand.
+fn product(mut a: u64, p: u64, x: u64, q: u64) -> u64 {
     let neg = (p >= SIGN) != (q >= SIGN);
-    let mut m = (p % SIGN) * 64;
+    let mut m = (p % SIGN) * 64 + x;
     let mut test = SIGN;
     for _i in 0..35 {
         test /= 2;
@@ -38,11 +38,13 @@ fn product(mut a: u64, p: u64, q: u64) -> u64 {
 
 // TU2 pp. 44-49, 70, 132, 135-138. Shift the main 37-bit
 // remainder cyclically. The six other positions hold quotient bits.
+// The first subtraction uses the extra places of S, then they are dropped.
 fn divide(out: &mut Vec<u8>, a: u64, d: u64) -> (u64, u64) {
     let m = d % SIGN;
     let dn = d >= SIGN;
     let first = add(a, encode(m * 64, a < TOP));
-    let equal = first == MASK;
+    // TU2 p. 92, fig. 8.19. The extra places are not tested.
+    let same = equal(first);
     let mut phi = (first >= TOP) == (a >= TOP);
     emit(out, first, d, false, phi, 0);
     let mut rem = first / 64;
@@ -59,7 +61,7 @@ fn divide(out: &mut Vec<u8>, a: u64, d: u64) -> (u64, u64) {
         }
         if half == 1 {
             q = (q + (((rem >= WORD) == dn) as u64)) % WORD;
-            if equal && !dn { phi = !phi; }
+            if same && !dn { phi = !phi; }
         }
         emit(out, rem * 64 + q / (1 << 30), d, false, phi, 0);
     }
@@ -67,7 +69,7 @@ fn divide(out: &mut Vec<u8>, a: u64, d: u64) -> (u64, u64) {
     let full = q + (neg as u64) * WORD;
     let result = if neg { (full - 1) * 64 + 63 } else { full * 64 };
     let r = direct(0, neg);
-    emit(out, result, r, neg, phi || equal, 0);
+    emit(out, result, r, neg, phi || same, 0);
     (result, r)
 }
 
@@ -77,17 +79,41 @@ fn transfer(a: u64, r: u64) -> u64 {
     if r >= SIGN { SIGN - 1 - v } else { v }
 }
 
+// TU2 pp. 49-54, 140-143. The count is in digits 19-24 of S, its sign in the
+// sign digit. R shifts to the right with its extra places. A copy in S shifts
+// to the left. The sign of the number takes part in both.
+fn shift(a: u64, r: u64, x: u64) -> (u64, u64, u64) {
+    let back = a >= TOP;
+    let count = magnitude(a) / (1 << 24) % 64;
+    let mut w = if back { r * 64 + x } else { r * 64 };
+    for _i in 0..count {
+        w = if back { right(w) } else { w * 2 % (WORD * 64) };
+    }
+    let r = w / 64;
+    (encode(w % (SIGN * 64), r >= SIGN), r, w % 64)
+}
+
+// TU2 pp. 52-59, 144-148. The sign is one of the 36 digits.
+fn logic(op: u64, p: u64, q: u64) -> u64 {
+    match op {
+        0o12 => p & q,
+        0o13 => p | q,
+        _ => p ^ q,
+    }
+}
+
 // TU2 pp. 60-64, 93, 111-112. The count occupies positions 19-24.
 // The trigger may differ from the sign of S. All 37 digits rotate, also
 // for a zero copy. Its count is then cleared.
 fn normalize(out: &mut Vec<u8>, a: u64, r: u64) -> (u64, u64) {
     let neg = r >= SIGN;
-    let right = overflow(a);
+    let excess = overflow(a);
     let m = transfer(a, r);
     // TU2 pp. 61, 152. The right shift inserts a leading one even at exact unity.
-    let zero = !right && m == 0;
+    let zero = !excess && m == 0;
     let mut count = 0u64;
-    let normalized = if right {
+    // TU2 p. 63. The digit shifted out of R stands in the top extra place.
+    let normalized = if excess {
         count = 1;
         encode((SIGN + m) * 32, neg)
     } else {
@@ -101,10 +127,10 @@ fn normalize(out: &mut Vec<u8>, a: u64, r: u64) -> (u64, u64) {
     };
     // Digits follow the trigger, the stored sign the overflow digit.
     let stored = direct(transfer(normalized, r), normalized / 64 & SIGN != 0);
-    emit(out, normalized, if right { stored } else { direct(m, neg) },
+    emit(out, normalized, if excess { stored } else { direct(m, neg) },
          zero, false, 0);
-    let result = encode(count << 24, !right);
-    let r = direct(count << 18, !right);
+    let result = encode(count << 24, !excess);
+    let r = direct(count << 18, !excess);
     emit(out, result, r, zero, false, stored);
     (result, r)
 }
@@ -122,6 +148,8 @@ fn main() -> io::Result<()> {
     let mut out = Vec::new();
     let mut a = 0u64;
     let mut r = 0u64;
+    // The extra places of R. Only 11 leaves them nonzero.
+    let mut x = 0u64;
     for row in input.chunks(16) {
         let op = read_word(&row[..8]);
         let d = read_word(&row[8..]);
@@ -129,7 +157,38 @@ fn main() -> io::Result<()> {
         let m = d % SIGN;
         let neg = d >= SIGN;
         match op {
+            0o11 => {
+                let state = shift(a, r, x);
+                a = state.0;
+                r = state.1;
+                x = state.2;
+                emit(&mut out, a, r, r % SIGN == 0, false, 0);
+            }
+            // TU2 pp. 49, 138-140. The sign digit of S selects the code.
+            0o10 => {
+                let v = magnitude(a) / 64 % SIGN;
+                a = encode(v * 64, neg);
+                r = direct(v, neg);
+                x = 0;
+                emit(&mut out, a, r, neg, false, 0);
+            }
+            0o12 | 0o13 | 0o14 => {
+                r = logic(op, direct(transfer(a, r), r >= SIGN), d);
+                a = encode(r % SIGN * 64, r >= SIGN);
+                x = 0;
+                // TU2 pp. 69, 147-148. All 36 digits count.
+                emit(&mut out, a, r, (r == 0) != (op == 0o14), false, 0);
+            }
+            // TU2 pp. 66, 119 and fig. 8.9.
+            0o20 => {
+                assert!(d < 4096);
+                r = direct(d % 2048 * (1 << 18), d >= 2048);
+                a = encode(r % SIGN * 64, r >= SIGN);
+                x = 0;
+                emit(&mut out, a, r, a >= TOP, false, 0);
+            }
             0o17 => {
+                x = 0;
                 r = d;
                 emit(&mut out, a, r, m == 0, false, 0);
             }
@@ -137,16 +196,18 @@ fn main() -> io::Result<()> {
                 let state = if op == 7 { divide(&mut out, a, d) } else { normalize(&mut out, a, r) };
                 a = state.0;
                 r = state.1;
+                x = 0;
             }
             _ => {
                 a = match op {
                     1 | 3 | 0o26 => add(a, encode(m * 64, neg != (op == 3))),
                     2 => encode(m * 64, neg),
                     4 => add(transfer(a, r) * 64, encode(m * 64, true)),
-                    5 => product(a, r, d),
-                    6 => product(0, direct(transfer(a, r), r >= SIGN), d),
+                    5 => product(a, r, x, d),
+                    6 => product(0, direct(transfer(a, r), r >= SIGN), 0, d),
                     _ => panic!(),
                 };
+                x = 0;
                 r = direct(if op == 5 || op == 6 { 0 } else { m }, a >= TOP);
                 let phi = matches!(op, 1 | 3 | 5) && overflow(a);
                 emit(&mut out, a, r, a >= TOP, phi, 0);

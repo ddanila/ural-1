@@ -17,6 +17,12 @@ magnitude a = cond (leb 4398046511104 a) (8796093022207 - a) a
 abbrev pub overflow : ℕ → Bool
 overflow a = leb 2199023255552 a && not (leb 6597069766656 a)
 
+abbrev pub equal : ℕ → Bool
+equal a = leb 8796093022144 a
+
+abbrev pub right : ℕ → ℕ
+right w = w / 2
+
 abbrev pub add : ℕ → ℕ → ℕ
 add a b = fold (a % 8796093022208 + b % 8796093022208)
 
@@ -44,6 +50,29 @@ closed a b ha hb = omega
 pub flags : (a : ℕ) → a < 8796093022208 →
     overflow a ≡ leb 2199023255552 (magnitude a)
 flags a h = grind_qf
+
+-- The test for equal numbers in 07 reads the 37 main places. It holds for
+-- minus zero and for every negative remainder below one unit of digit 1.
+pub equal_main : (a : ℕ) → a < 8796093022208 →
+    equal a ≡ leb 137438953471 (a / 64)
+equal_main a h = grind_qf
+
+pub equal_range : (m : ℕ) → m < 4398046511104 →
+    equal (encode m true) ≡ not (leb 64 m)
+equal_range m h = grind_qf
+
+-- A word d with extra places x. Digit 1 enters place 6, place 1 is lost.
+pub right_chain : (d x : ℕ) → x < 64 →
+    right (64 * d + x) ≡ 64 * (d / 2) + 32 * (d % 2) + x / 2
+right_chain d x h = omega
+
+pub right_loss : (w : ℕ) → 2 * right w + w % 2 ≡ w
+right_loss w = omega
+
+-- An inverse copy of R to S inverts the main and the extra places alike.
+pub inverse_copy : (d x : ℕ) → d < 68719476736 → x < 64 →
+    encode (64 * d + x) true ≡ 64 * (137438953471 - d) + (63 - x)
+inverse_copy d x hd hx = grind_qf
 
 pub nearest : (m : ℕ) → m < 4398046511104 →
     rounded m ≡ m / 64 + cond (leb 32 (m % 64)) 1 0

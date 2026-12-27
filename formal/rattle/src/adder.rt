@@ -29,6 +29,22 @@ pub fn overflow(a: u64) -> bool
     a >= 2199023255552 && a < 6597069766656
 }
 
+// The test for equal numbers in 07 sees the 37 main places only.
+#[total]
+pub fn equal(a: u64) -> bool
+    ensures { result ≡ specs.equal a }
+{
+    a >= 8796093022144
+}
+
+// One shift of R with its six extra places. The lowest digit is lost.
+#[total]
+pub fn right(w: u64) -> u64
+    ensures { result ≡ specs.right w }
+{
+    w / 2
+}
+
 #[total]
 pub fn add(a: u64, b: u64) -> u64
     ensures { result ≡ specs.add a b }

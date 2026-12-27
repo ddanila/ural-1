@@ -87,8 +87,8 @@ C = [
     ),
     (
         '11 always shifts left',
-        'm->s >> 36 ? r >> shift : (r << shift) & WORD',
-        '(r << shift) & WORD',
+        'if (m->s >> 36)\n            shift_right',
+        'if (0)\n            shift_right',
     ),
     (
         '11 count mask 077->037',
@@ -260,6 +260,21 @@ C = [
         'if ((addr & 1) && (m->command & 04000))',
         'if (0)',
     ),
+    (
+        '11 drops the shifted digits',
+        'm->r_extra = chain & 077;',
+        'm->r_extra = 0;',
+    ),
+    (
+        '05 ignores the extra places of R',
+        'uint64_t part = (y & MAG) << 6 | (accumulate ? m->r_extra : 0);',
+        'uint64_t part = (y & MAG) << 6;',
+    ),
+    (
+        '15 drops the shifted digit',
+        'm->r_extra = (digits & 1) << 5;',
+        'm->r_extra = 0;',
+    ),
 ]
 CIRCUIT = [
     ("adder drops the end carry", "sum[42:0] + {42'b0,sum[43]}", "sum[42:0]"),
@@ -272,6 +287,31 @@ CIRCUIT = [
     ("06 keeps the product sign", "r <= {rounded[36],35'b0};", "r <= {accumulate ? rounded[36] : r[35],35'b0};"),
     ("15 stops on a zero R", "s[34] != r[35] ||", "s[34] != r[35] || !(|r[34:0]) ||"),
     ("normalization count", "r <= {r[35],1'b1,magnitude[34:1]};", "r <= 0;"),
+    (
+        '05 ignores the extra places of R',
+        "r_low <= op==MAC ? r_low : 6'd0;",
+        'r_low <= 0;',
+    ),
+    (
+        '07 tests the extra places',
+        'equal <= &first[42:6];',
+        'equal <= &first;',
+    ),
+    (
+        '10 keeps the sign of S',
+        '{operand[35], s[34:0] ^ {35{s[36]}}}',
+        '{s[36], s[34:0] ^ {35{s[36]}}}',
+    ),
+    (
+        '12 keeps the sign of S',
+        'word = {r[35],magnitude} & operand;',
+        'word = {r[35],magnitude & operand[34:0]};',
+    ),
+    (
+        '20 loses its sign',
+        'word = {operand[11],6',
+        "word = {1'b0,6",
+    ),
 ]
 
 

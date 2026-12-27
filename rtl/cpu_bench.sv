@@ -141,6 +141,42 @@ module cpu_bench;
         #1;
         check_step(1,18'o424044,1);
 
+        // One unit of the upper half shifted right by 19 places is half a low
+        // unit. 00 and 27 keep it in S and R. 0.5 - 0.5 * 0.75 rounds to 0.
+        reset=1;
+        drum[0]=18'o204023;
+        drum[1]=18'o170020;
+        drum[2]=18'o110000;
+        drum[3]=18'o000000;
+        drum[4]=18'o270000;
+        drum[5]=18'o050021;
+        drum[6]=0;
+        drum[16]=1;
+        drum[17]=18'o700000;
+        @(negedge clk);
+        reset=0;
+        #1;
+        check_step(1,18'o170020,1);
+        check_step(2,18'o110000,1);
+        check_step(3,18'o000000,1);
+        check_step(4,18'o270000,1);
+        check_step(5,18'o050021,1);
+        if (s !== 0 || extra !== 32 || r !== 0) $fatal(1,"Extra places");
+        check_step(6,0,1);
+        if (s !== 0 || extra !== 0) $fatal(1,"Accumulation after a shift");
+
+        // 37 loads as 02 and clears the extra places.
+        reset=1;
+        drum[3]=18'o370021;
+        @(negedge clk);
+        reset=0;
+        #1;
+        check_step(1,18'o170020,1);
+        check_step(2,18'o110000,1);
+        check_step(3,18'o370021,1);
+        check_step(4,18'o270000,1);
+        if (s !== 37'o1477777777777 || extra !== 63 || stopped !== 1) $fatal(1,"Halt after a shift");
+
         // The last step jumps and clears. The next 24 falls through.
         load_loop(18'o250001);
         check_step(1,18'o240003,1);

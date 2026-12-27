@@ -83,7 +83,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert [e[2:] for e in events if e[1] == "halt"] == [
         ["5", "0"],
         ["3720", "0"],
-        ["3731", "523767333650"],
+        ["3731", "46045674306"],
     ]
     assert state["pc"] == "3732"
     assert sm.checksum([word(mem, a) for a in range(0, 0o3776, 2)]) == int(

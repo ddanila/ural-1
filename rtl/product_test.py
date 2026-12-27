@@ -91,6 +91,17 @@ assert cancel[-1].s == NEG_ZERO and cancel[-1].extra == 63
 overflow = run((2, U - 1), (0o17, HALF), (5, HALF))
 assert overflow[-1].s == U - 1 + HALF // 2 and overflow[-1].phi == 1
 
+# 05 takes the extra places of R as they stand. 3 shifted right by one place
+# leaves 1.5 units. The product by one half is 0.75. 06 and 17 clear them.
+CONST, SHIFT = 16, 9
+shifted = (CONST, 0o4001), (0o17, 3), (SHIFT, 0)
+kept = run(*shifted, (5, HALF))
+assert [(r.r, r.low) for r in kept[:3]] == [(1, 32), (0, 48), (0, 24)]
+assert (kept[1].s, kept[1].extra) == (2, 16) and kept[-1].s == 2
+for clearing in ([(6, HALF)], [(0o17, 1), (5, HALF)]):
+    rows = run(*shifted, *clearing)
+    assert [(r.r, r.low) for r in rows[:2]] == [(1, 0), (0, 32)]
+
 # Division signs and timings from T142–151. Only inspect the R magnitude
 # during transfer. The trigger remains separate from the cleared register.
 ordinary = run((2, 91 << 27), (7, 7 << 31))

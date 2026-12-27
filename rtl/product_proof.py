@@ -36,6 +36,7 @@ MUTATIONS = {
     "wrong_guard": ("s + {36'b0, extra[5]}", "s + {36'b0, extra[4]}"),
     "negative_correction": ("s - {36'b0,!extra[5]}", "s - {36'b0,extra[5]}"),
     "suppress_overflow": ("phi <= accumulate &&", "phi <= 1'b0 &&"),
+    "drop_multiplicand_extra": ("r_low <= op==MAC ? r_low : 6'd0;", "r_low <= 0;"),
     "keep_product_sign": ("{rounded[36],35'b0}", "{r[35],35'b0}"),
 }
 

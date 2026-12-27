@@ -53,7 +53,7 @@ remain visible. Use `--retry-magnetic` separately for read-only retry jobs.
 2. Reset and clear the drum before the loader run. Keep the magnetic
    tape mounted. Load `loader.upt` in the punched drive. Press **Начальный
    пуск**, then **Пуск** at 0005 and again at 3720 after checking +0.
-   The final halt at 3731 shows checksum `523767333650` in direct code
+   The final halt at 3731 shows checksum `046045674306` in direct code
    in R. The command counter shows the next address at each halt.
 3. For the separate calculation, reset, clear the drum and start
    `demo.upt` with the runnable magnetic tape. Resume once at 0005.

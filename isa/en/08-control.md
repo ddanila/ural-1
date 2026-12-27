@@ -2,7 +2,7 @@
 
 ## Branches
 
-JMP always jumps and JNZ jumps when ω = 1. KEY looks at a console key and skips the next command when the key is on. The operator’s manual contradicts itself on this. Its worked example and Smolnikov agree on the rule given here (Z11 and M119).
+JMP always jumps and JNZ jumps when ω = 1. KEY looks at a console key and skips the next command when the key is on (Z11 and M119).
 
 ## Skip after overflow
 

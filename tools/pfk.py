@@ -16,7 +16,7 @@ with (sm.LIB / "catalogue.csv").open(encoding="utf-8") as f:
 
 # Relative halfword, printed value, editorial value. See library/reconstruction.md.
 CORRECTIONS = {
-    "to-decimal": [(0o62, 0o731023, 0o351027), (0o63, 0o240213, 0o160217)],
+    "to-decimal": [(0o4, 0o567776, 0o167776)],
     "asin-fp": [(0o142, 0o75, 0o76), (0o143, 0o76, 0o75)],
     "tan-fp": [(0o7, 0o064055, 0o064056)],
 }

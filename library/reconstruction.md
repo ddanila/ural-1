@@ -71,10 +71,10 @@ each old value before applying the following corrections.
 |---|---|---|---|
 | 0072 | 0007 = 064055 | 064056 | M312 labels the operand 1/π. M313 places that full word at 0056. This change restores the printed checksum. |
 | 0066 | 0142–0143 = 000075 000076 | 000076 000075 | [M331](../reference/transcriptions.md#m331--замеченные-опечатки--order-297) explicitly corrects M324 p. 323 (last and span). The masks cover 0001 through 0076. Swapping the pair restores the printed checksum. |
-| 0177 | 3772–3773 = 731023240213 | 351027160217 | Both the M269 checker and the independent sum over 3710–3771 give the latter. Only the checksum is changed. The cause of the disagreement remains open. |
+| 0177 | 3714 = 567776 | 167776 | M269 prints −16 7776. Without the minus the printed checksum 731023240213 is exact. The next command reads 7776 back without an index. |
 
 The two relative originals halt at 3736 in ПФК. The fixed original
-halts at 3722 with minus zero. The revised checksum takes the positive
+halts at 3722 with minus zero. The runnable version takes the positive
 zero stop at 3720. The runner reports the next PC in each case.
 
 M271 counts 037 halfwords for square root. M272 pads 0037 with zero,

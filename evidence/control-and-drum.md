@@ -38,7 +38,9 @@ A write disturbs the read amplifiers for 50–70 µs. The circuit blocks fetches
 for about 100 µs (B399 p. 227). Drum positions pass 3.66 µs apart (T14 fig. 7.2),
 so 27 positions are affected. Address counters count up to overflow (B227 p. 12),
 so higher addresses pass first and 1776 comes earliest (B570 p. 15).
-The limit of 27 is as exact as the approximate 100 µs.
+The limit of 27 is as exact as the approximate 100 µs. K23 p. 248 warns of
+an extra revolution up to 100₈ half cells, or 32 positions, after the store.
+It says "may", so the circuit time decides.
 Fig. 12.28 agrees with it: storing in 0110 repeats the fetch from 0100, and
 storing in 0200 does not disturb the fetch from 0101.
 M128 p. 127 gives 30–50 µs for the disturbance and advises placing working
@@ -117,7 +119,8 @@ p. 11), and fig. 12.22 shows the decoder holding it for two.
 - **Marked 31.** The gate that adds the loop counter has no input for group
   operations (B326 p. 188, fig. 12.29 at B325), and it opens at И4, before
   the decoder receives 31. The first line would be indexed, as in C, RTL and
-  Rattle. M130 p. 129 excludes such commands. The other two lines remain open.
+  Rattle. M130 p. 129 excludes such commands. The other two lines remain open. The core
+  indexes them once.
 
 ## Rules confirmed
 

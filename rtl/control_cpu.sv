@@ -22,8 +22,8 @@ module control_cpu(
 );
     wire [4:0] op = cmd[16:12];
     assign address = cmd[11:0];
-    wire arithmetic = (op >= 1 && op <= 7) || op == 5'o15 ||
-                      op == 5'o17 || op == 5'o26 || op == 5'o37;
+    wire arithmetic = (op >= 1 && op <= 5'o15) || op == 5'o17 || op == 5'o20 ||
+                      op == 5'o26 || op == 5'o37;
     wire idle = op == 0 || op == 5'o27 || op == 5'o33 ||
                 op == 5'o35 || op == 5'o36;
     assign unsupported = !(arithmetic || idle || (op >= 5'o21 && op <= 5'o25)
@@ -35,7 +35,9 @@ module control_cpu(
     assign retire = run && (!arithmetic || (issued && ready));
     assign tact = run && (arithmetic ? alu_tact : 1'b1);
     assign write = retire && op == 5'o15;
-    ural alu(clk,reset,start,op == 5'o37 ? 5'o02 : op,operand,
+    // 20 takes its constant from the address of the command.
+    wire [35:0] word = op == 5'o20 ? {24'b0,cmd[11:0]} : operand;
+    ural alu(clk,reset,start,op == 5'o37 ? 5'o02 : op,word,
              ready,alu_tact,s,r,extra,omega,phi,store);
 
     wire [10:0] next_pc;

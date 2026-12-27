@@ -12,9 +12,11 @@ module ural(
     output reg [35:0] store
 );
     localparam [4:0] ADD=1, LOAD=2, SUB=3, DIFF=4, MAC=5, MUL=6, DIV=7,
-                     NORM=5'o15, REGLOAD=5'o17, SUM=5'o26;
+                     SIGN=5'o10, SHIFT=5'o11, AND=5'o12, OR=5'o13,
+                     DIFFER=5'o14, NORM=5'o15, REGLOAD=5'o17, CONST=5'o20,
+                     SUM=5'o26;
     localparam [2:0] IDLE=0, PRODUCT=1, ROUND=2, DIVIDE=3, TRANSFER=4,
-                     LEFT=5, EXPONENT=6;
+                     LEFT=5, EXPONENT=6, MOVE=7;
     reg [2:0] phase;
     reg [5:0] count;
     reg [42:0] acc;
@@ -40,9 +42,23 @@ module ural(
                         (op==DIFF) ? add43(encode(0,magnitude), encode(1,operand[34:0])) :
                                      add43(acc,argument);
 
+    // Direct words formed by 10, 12-14 and 20. The sign trigger selects the
+    // code of S, except that 10 uses the sign digit of S (T151-152, T159-163).
+    // 20 takes its 12-bit address from the low operand bits (T129).
+    reg [35:0] word;
+    always @* case (op)
+        SIGN:    word = {operand[35], s[34:0] ^ {35{s[36]}}};
+        AND:     word = {r[35],magnitude} & operand;
+        OR:      word = {r[35],magnitude} | operand;
+        DIFFER:  word = {r[35],magnitude} ^ operand;
+        default: word = {operand[11],6'b0,operand[10:0],18'b0};
+    endcase
+
+    // The six extra places of R. A shift to the right moves digits into them.
+    reg [5:0] r_low;
+
     // One right shift of the multiplicand for each multiplier fraction bit.
     reg [34:0] multiplier;
-    reg [5:0] r_low;
     reg accumulate;
     wire [40:0] shifted_r = {r[34:0],r_low} >> 1;
     wire [42:0] partial = {2'b0,shifted_r} ^ {43{r[35]}};
@@ -76,6 +92,7 @@ module ural(
             phase <= IDLE;
             acc <= 0;
             r <= 0;
+            r_low <= 0;
             omega <= 0;
             phi <= 0;
             q <= 0;
@@ -88,12 +105,14 @@ module ural(
                     LOAD, ADD, SUB, SUM, DIFF: begin
                         acc <= added;
                         r <= {added[42],operand[34:0]};
+                        r_low <= 0;
                         omega <= added[42];
                         phi <= (op==ADD || op==SUB) && (added[42] ^ added[41]);
                         tact <= 1;
                     end
                     REGLOAD: begin
                         r <= operand;
+                        r_low <= 0;
                         omega <= !(|operand[34:0]);
                         tact <= 1;
                     end
@@ -101,29 +120,53 @@ module ural(
                         accumulate <= op==MAC;
                         if (op==MUL) acc <= 0;
                         r <= {r[35] ^ operand[35], op==MAC ? r[34:0] : magnitude};
-                        r_low <= 0;
+                        // R is not reset before 05, so its extra places take part.
+                        r_low <= op==MAC ? r_low : 6'd0;
                         multiplier <= operand[34:0];
                         phase <= PRODUCT;
                     end
                     DIV: begin
                         acc <= first;
                         r <= operand;
+                        r_low <= 0;
                         phi <= s[36] == first[42];
                         equal <= &first[42:6];
                         q <= 0;
                         phase <= DIVIDE;
                         tact <= 1;
                     end
+                    SIGN, AND, OR, DIFFER, CONST: begin
+                        acc <= encode(word[35],word[34:0]);
+                        r <= word;
+                        r_low <= 0;
+                        case (op)
+                            AND, OR: omega <= !(|word);
+                            DIFFER:  omega <= |word;
+                            default: omega <= word[35];
+                        endcase
+                        tact <= 1;
+                    end
+                    SHIFT: begin
+                        // The counter takes digits 19-24 of S. A negative
+                        // count shifts right. A positive one resets the extra
+                        // places of R, even when it is zero (T54, T154-155).
+                        right <= s[36];
+                        count <= s[23:18] ^ {6{s[36]}};
+                        if (!s[36]) r_low <= 0;
+                        phase <= MOVE;
+                    end
                     NORM: begin
                         right <= s[36] ^ s[35];
                         if (s[36] != s[35]) begin
                             r <= {r[35],1'b1,magnitude[34:1]};
+                            r_low <= {magnitude[0],5'b0};
                             acc <= {2'b00,1'b1,magnitude,5'b0} ^ {43{r[35]}};
                             count <= 1;
                             phase <= EXPONENT;
                             tact <= 1;
                         end else begin
                             r <= {r[35],magnitude};
+                            r_low <= 0;
                             phase <= LEFT;
                         end
                     end
@@ -177,6 +220,19 @@ module ural(
                     {acc,q} <= {acc[41:0],q,1'b0};
                 end
             end
+            MOVE: begin
+                // The sign shifts with the digits (T54 p. 51).
+                if (count!=0) begin
+                    count <= count - 1'b1;
+                    if (right) {r,r_low} <= {1'b0,r,r_low[5:1]};
+                    else r <= r << 1;
+                end else begin
+                    acc <= {2'b0,r[34:0],r_low} ^ {43{r[35]}};
+                    omega <= !(|r[34:0]);
+                    phase <= IDLE;
+                    tact <= 1;
+                end
+            end
             LEFT: begin
                 // A true zero never meets the condition. The bound ends it.
                 if (s[34] != r[35] || count==35) begin
@@ -192,6 +248,7 @@ module ural(
             EXPONENT: begin
                 store <= {s[35],magnitude};
                 r <= exponent;
+                r_low <= 0;
                 acc <= encode(exponent[35],exponent[34:0]);
                 phase <= IDLE;
                 tact <= 1;

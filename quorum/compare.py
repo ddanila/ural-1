@@ -124,7 +124,10 @@ def compare(case, traces):
     if program:
         check(i == len(program) and not phase, "incorrect tact boundary")
     elif not case["id"].endswith("-prefix"):
-        check(rows["C"]["stop"] != "none", "CPU case did not stop")
+        check(
+            rows["C"]["stop"] != "none" or case["expected"].get("stop") == "none",
+            "CPU case did not stop",
+        )
     return {
         "events": events,
         "fields": fields,

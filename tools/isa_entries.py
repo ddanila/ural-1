@@ -20,8 +20,8 @@ ENTRIES = {
     "01": (
         "ADD a", "S M", "S ← S + M; R ← |M| with the sign of S", "014400",
         {"S": QUARTER, "R": ZERO, "M": EIGHTH, "w": 1}, {"S": "140000000000", "R": EIGHTH, "w": 0}, 1,
-        "Carry passes through six extra places kept from the previous addition. φ skips the next command.",
-        "Перенос проходит через шесть дополнительных разрядов, сохранённых от прошлого сложения. При φ следующая команда пропускается.",
+        "Carry passes through six extra places kept from the previous addition or shift. φ skips the next command.",
+        "Перенос проходит через шесть дополнительных разрядов, сохранённых от прошлого сложения или сдвига. При φ следующая команда пропускается.",
     ),
     "02": (
         "LOAD a", "M", "S ← M; R ← M", "024400",
@@ -69,8 +69,8 @@ ENTRIES = {
     "11": (
         "SHIFT", "S R", "n = bits 19–24 of S; S ← R shifted by n places, left if S > 0, right if S < 0; R ← S", "110000",
         {"S": "000003000000", "R": "000000000001", "w": 0}, {"S": "000000000010", "R": "000000000010", "w": 0}, 1,
-        "Moves all 36 bits, including the sign, without rounding. Usual order: CONST, REG, SHIFT.",
-        "Сдвигаются все 36 разрядов вместе со знаком, без округления. Обычный порядок: Пск, Пр, Сд.",
+        "Moves all 36 bits, including the sign, without rounding. Six places shifted out on the right stay in the extra places. Usual order: CONST, REG, SHIFT.",
+        "Сдвигаются все 36 разрядов вместе со знаком, без округления. При сдвиге вправо шесть вышедших разрядов остаются в дополнительных. Обычный порядок: Пск, Пр, Сд.",
     ),
     "12": (
         "AND a", "S M", "S ← S AND M; R ← S", "124400",

@@ -9,6 +9,7 @@ U = 1 << 35
 SIGN = (U << 2) - 1
 ARITH = (1, 2, 3, 4, 5, 6, 7, 0o15, 0o26)
 AUX = 0o17
+LOGIC = (0o10, 0o11, 0o12, 0o13, 0o14, 0o20)
 SEED = 1958
 DURATION = {7: 4, 0o15: 2}
 WIDTH = {
@@ -105,9 +106,14 @@ def project(case):
     data = {}
     for i, (op, x) in enumerate(ops):
         op = number(op, 5)
-        check(op in (*ARITH, AUX), "not arithmetic")
+        check(op in (*ARITH, AUX, *LOGIC), "not arithmetic")
         operand = number(x, 36)
         check(op != 0o15 or operand == 0, "normalization destination must start clear")
+        if op in (0o11, 0o20):
+            # No operand cell. 20 carries its constant in the command.
+            check(operand < (1 << 12 if op == 0o20 else 1), "constant too long")
+            code.append((op << 12) + operand)
+            continue
         addr = 0o400 + 2 * i
         code.append((op << 12) + 0o4000 + addr)
         data[addr], data[addr + 1] = divmod(operand, 1 << 18)
@@ -139,7 +145,7 @@ def validate(case):
         elif k == "printed":
             number(v, 36)
         elif k == "stop":
-            check(v in ("halt", "overflow"), "bad stop")
+            check(v in ("halt", "overflow", "none"), "bad stop")
         else:
             number(v, WIDTH[k])
     return c
@@ -300,9 +306,69 @@ def zeros():
         )
 
 
+def worked():
+    """Printed examples, and the extra places worked by hand from the rules."""
+    return json.loads(Path("evidence/worked.json").read_text())
+
+
+def logic(op, x, y, n, constant):
+    """Final state of 10-14 and 20 from the rules, without the models."""
+    extra = 0
+    if op == 0o10:
+        word = x % U + (y & U)
+    elif op == 0o11:
+        word, extra = divmod((y << 6) >> n, 64) if n > 0 else ((y << -n) % (2 * U), 0)
+    elif op == 0o20:
+        word = (constant >> 11) * U + (constant % 2048 << 18)
+    else:
+        word = {0o12: x & y, 0o13: x | y, 0o14: x ^ y}[op]
+    negative = word >= U
+    if op in (0o10, 0o20):
+        omega = negative
+    elif op == 0o11:
+        omega = word % U == 0
+    else:
+        omega = (word == 0) != (op == 0o14)
+    return {
+        "s": octal(SIGN - word % U if negative else word, 37),
+        "r": octal(word, 36),
+        "extra": octal(63 - extra if negative else extra, 6),
+        "omega": int(omega),
+        "phi": 0,
+    }
+
+
+def logic_cases(count):
+    rng = random.Random(SEED + 1)
+    for i in range(count):
+        x, y = rng.randrange(2 * U), rng.randrange(2 * U)
+        n = rng.randrange(1, 36) * (-1 if i & 1 else 1)
+        constant = rng.randrange(1 << 12)
+        for op, source in (
+            (0o10, "K26"),
+            (0o11, "T97"),
+            (0o12, "T59"),
+            (0o13, "T61"),
+            (0o14, "T62"),
+            (0o20, "M129"),
+        ):
+            ops = [(2, x), (op, y)]
+            if op == 0o11:
+                ops = [(0o20, abs(n) + (2048 if n > 0 else 0)), (AUX, y), (op, 0)]
+            elif op == 0o20:
+                ops = [(op, constant)]
+            yield arithmetic(
+                f"seed-{SEED}-{i}-{op:02o}",
+                source,
+                ops,
+                logic(op, x, y, n, constant),
+            )
+
+
 def arithmetic_cases(count):
     yield from json.loads(Path("evidence/manual.json").read_text())
     yield from json.loads(Path("evidence/conversions.json").read_text())
+    yield from (c for c in worked() if "program" in c)
     for name, value in (("plus", 0), ("minus", U)):
         yield arithmetic(
             name + "-zero",
@@ -380,6 +446,7 @@ def arithmetic_cases(count):
         yield arithmetic(
             "div-" + name, "T142", [(2, x), (7, y)], {"phi": 1}
         )
+    yield from logic_cases(count)
     rng = random.Random(SEED)
     for i in range(count):
         x = rng.randrange(1, U)
@@ -423,6 +490,7 @@ def arithmetic_cases(count):
 
 def controls():
     halt = 0o370000
+    yield from (c for c in worked() if "program" not in c)
     yield cpu(
         "idle",
         "K33",

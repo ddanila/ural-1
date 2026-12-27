@@ -197,8 +197,11 @@ def verify(c, result):
             # 26 end-around carry includes the six extra positions.
             total = sum(U - x if x >= U else x for x in words[:-1])
             s = (64 * total % ((1 << 43) - 1)) >> 6
+            # Digits follow the sign. The stored sign is the overflow place.
+            digits = (SIGN - s if s >> 36 else s) % U
+            stored = (s >> 35 & 1) * U + digits
             check(
-                words[-1] == int(result["r"], 8) == U + SIGN - s,
+                words[-1] == int(result["r"], 8) == stored,
                 "independent drum checksum",
             )
 

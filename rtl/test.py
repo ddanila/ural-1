@@ -120,6 +120,96 @@ assert run(*zeros, (0o15, 0))[-2:] == [
     (1 << 18, 1 << 18, 0, 0, 0, sign + half),
 ]
 
+# Printed examples T53, T56, T57, T59, T61 and T62. The signs of T53 follow
+# its third row, as the final row has a misprint. T56 and T57 print one extra
+# group of digits.
+SIGN, SHIFT, AND, OR, DIFFER, NORM, R, CONST = 8, 9, 10, 11, 12, 13, 15, 16
+assert run((2, 0o235353740152), (SIGN, 0o571725255356))[-1] == (
+    0o1542424037625, 0o635353740152, 63, 1, 0, 0)
+assert run((CONST, 0o0013), (R, 0o666515171577), (SHIFT, 0))[-1] == (
+    0o1713031003777, 0o464746774000, 63, 0, 0, 0)
+assert run((CONST, 0o4013), (R, 0o266515171577), (SHIFT, 0)) == [
+    (0o1777764777777, 0o400013000000, 63, 1, 0, 0),
+    (0o1777764777777, 0o266515171577, 63, 0, 0, 0),
+    (0o0000055523236, 0o000055523236, 0o33, 0, 0, 0)]
+assert run((2, 0o644222444223), (AND, 0o007770007770))[-1] == (
+    0o4220004220, 0o4220004220, 0, 0, 0, 0)
+assert run((2, 0o152000552000), (OR, 0o407770007770))[-1] == (
+    0o1620007220007, 0o557770557770, 63, 0, 0, 0)
+assert run((2, 0o314770077005), (DIFFER, 0o252007777000))[-1] == (
+    0o146777700005, 0o146777700005, 0, 1, 0, 0)
+# The first tact of T66 leaves the lost digit in the extra places.
+assert run((2, 0o777777777777), (3, 0o223000000000), (NORM, 0))[-2:] == [
+    (0o1466400000000, 0o711377777777, 0o37, 0, 0, 0),
+    (1 << 18, 1 << 18, 0, 0, 0, 0o711377777777)]
+
+# Omega of 12 and 13 needs 36 zeros. 14 reports any difference.
+for op, a, b, word, omega in (
+        (AND, sign + 5, 2, 0, 1), (AND, sign + 5, sign + 2, sign, 0),
+        (OR, 0, 0, 0, 1), (OR, sign, 0, sign, 0),
+        (DIFFER, sign + 5, sign + 5, 0, 0), (DIFFER, sign + 5, 5, sign, 1)):
+    assert run((2, a), (op, b))[-1] == (
+        code(word), word, 63 * (word >> 35), omega, 0, 0)
+# 20 puts eleven digits in places 19 to 29 and the sign in place 12.
+assert run((CONST, 0o3777))[-1] == (0o3777 << 18, 0o3777 << 18, 0, 0, 0, 0)
+assert run((CONST, 0o7777))[-1] == (
+    minus_zero - (0o3777 << 18), sign + (0o3777 << 18), 63, 1, 0, 0)
+# With the trigger unlike S, 10 reads S by its own sign, 12 by the trigger.
+split = (2, 3), (R, sign + 1)
+assert run(*split, (SIGN, 0))[-1] == (3, 3, 0, 0, 0, 0)
+assert run(*split, (AND, sign + 7))[-1] == (code(sign + 4), sign + 4, 63, 0, 0, 0)
+
+# 11 shifts all 36 digits. The counter has six places, so 64 counts as zero.
+for count, word, wanted in (
+        (0o1, sign + half // 2, half), (0o1, half, sign), (0o44, sign - 1, 0),
+        (0o100, sign + 5, sign + 5), (0o4100, sign + 5, sign + 5),
+        (0o4043, sign, 1), (0o4043, sign + half, 1)):
+    zero = not wanted % sign
+    low = 0o40 if (count, word) == (0o4043, sign + half) else 0
+    assert run((CONST, count), (R, word), (SHIFT, 0))[-1] == (
+        code(wanted), wanted, 63 if wanted & sign else low, zero, 0, 0)
+
+# Extra places, from evidence/extra-places.md. 3 >> 1 is 1.5, so S and R hold
+# one unit and 40 octal in the extra places. The rows give S and its extra
+# places after further commands, the last one in full.
+shifted = (CONST, 0o4001), (R, 3), (SHIFT, 0)
+assert run(*shifted)[-1] == (1, 1, 32, 0, 0, 0)
+three_quarters = 3 << 33
+for commands, wanted in (
+        ([(1, 1)], (2, 1, 32, 0, 0, 0)),
+        ([(3, 2)], (minus_zero, sign + 2, 31, 1, 0, 0)),
+        ([(3, 2), (1, 1)], (0, 1, 32, 0, 0, 0)),
+        ([(0o26, sign + 1)], (0, 1, 32, 0, 0, 0)),
+        ([(2, 5)], (5, 5, 0, 0, 0, 0)),
+        ([(4, 5)], (minus_zero - 4, sign + 5, 63, 1, 0, 0)),
+        ([(SIGN, sign + 1)], (minus_zero - 1, sign + 1, 63, 1, 0, 0)),
+        ([(AND, 1)], (1, 1, 0, 0, 0, 0)),
+        ([(DIFFER, 1)], (0, 0, 0, 0, 0, 0)),
+        # 1.5 + 1.5 * 0.75 = 2.625 and 1.5 - 1.5 * 0.75 = 0.375.
+        ([(5, three_quarters)], (3, 0, 0, 0, 0, 0)),
+        ([(5, sign + three_quarters)], (0, 0, 0, 0, 0, 0)),
+        # 17 clears the places of R only. 1.5 + 1 * 0.75 = 2.25.
+        ([(R, 1)], (1, 1, 32, 0, 0, 0)),
+        ([(R, 1), (5, three_quarters)], (2, 0, 0, 0, 0, 0)),
+        # -0.5 rounds to -1 and -0.25 to -0.
+        ([(3, 2), (R, 1), (5, 0)], product(minus_zero - 1)),
+        ([(3, 2), (R, 1), (5, half // 2)], product(minus_zero)),
+        # 06 takes the digits of S only. 1 * 0.375 rounds to 0.
+        ([(6, 3 << 32)], (0, 0, 0, 0, 0, 0)),
+        # A second shift with count +0, S holding zero digits.
+        ([(SHIFT, 0)], (1, 1, 0, 0, 0, 0))):
+    assert run(*shifted, *commands)[-1] == wanted, commands
+# 15 keeps the places of S while it rotates and does not pull them in.
+assert run(*shifted, (NORM, 0))[-2:] == [
+    (half, 1, 32, 0, 0, 0),
+    (minus_zero - (34 << 18), sign + (34 << 18), 63, 0, 0, half)]
+# 07 sees 37 places after tact one. 3.5 / 4 counts as equal, 1.5 / 3 is 2/3.
+rows = run((CONST, 0o4001), (R, 7), (SHIFT, 0), (7, 4))
+assert rows[3] == (minus_zero, 4, 31, 0, 0, 0) and rows[-1] == (sign, 0, 0, 0, 1, 0)
+rows = run(*shifted, (7, 3))
+assert rows[3] == (minus_zero - 1, 3, 31, 0, 0, 0)
+assert rows[-1] == ((2 * sign + 1) // 3, 0, 0, 0, 0, 0)
+
 # Exercise both divisor signs without using the non-restoring recurrence.
 random_source = random.Random(4373)
 instructions = []

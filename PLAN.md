@@ -86,9 +86,12 @@ Start with the open entries in
 
 - S and R after a tape transfer, which depend on tape speed and position
 - the time a tape takes to start and stop
+- the order of two events on one pulse at the end of 05, and one sign that may
+  stay in the register after 11 with a count of −0
 
 Zeros, signs and odd addresses are settled from the
-[circuit drawings](evidence/signs-and-odd-addresses.md).
+[circuit drawings](evidence/signs-and-odd-addresses.md), and so are the
+[extra places](evidence/extra-places.md) of S and R.
 
 Fixtures for an open reading carry the status `unresolved` and list the
 alternatives. Report what each model does and leave these cases out of the
@@ -129,7 +132,8 @@ position. Drum writes, I/O events and the stop reason complete a record.
 Null means unavailable and is never equal to an observed zero.
 
 The six extra positions carry over between successive `01`, `03` and `26`
-instructions. The EMURAL runner does not print them. Record null there and
+instructions and hold the last digits of a [shift to the
+right](evidence/extra-places.md). The EMURAL runner does not print them. Record null there and
 expose them with chains of additions whose later results depend on them.
 
 ### Runs

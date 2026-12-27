@@ -30,10 +30,9 @@ The names NOP and Ноп are editorial. K33 calls these codes unused.
   M134 warns that an odd stride-two offset never terminates. A loop
   crossing 3777 needs two ranges to avoid opcode corruption.
 * M135–137. Save the single counter via −20 7777 and 16, restore
-  via 30 and 25 7777 (25 3777 for stride one). M137 prints **25 5542**.
-  Its binary sum is **010 101 101 110 100 010**, or **25 5642**.
-  Subtracting 2135 from 7777 also gives 5642, whose 12-bit complement
-  is 2135, the printed restored counter. Use that result in tests.
+  via 30 and 25 7777 (25 3777 for stride one). M137 prints **25 5642**,
+  the sum **010 101 101 110 100 010**. Its 12-bit complement is 2135,
+  the printed restored counter.
 * T70, T128, M137–138. Checksum addition uses the 01 path including
   carry through six extra positions, with φ generation inhibited.
   Store then reload before comparison to duplicate the sign.

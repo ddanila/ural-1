@@ -115,7 +115,7 @@ are historical machine descriptions for emulation.
 | Пропуск такта, Многократная выдача, Блокировка сброса регистра команд | Clear РГК to skip, freeze the counter to repeat, inhibit command reset for maintenance. | Z6 |
 | Остановка по адресу | Enable plus 11 switches. Stop before executing the selected address, with its instruction loaded. | Z6 |
 | Адрес контрольного регистра | 12 switches select the drum contents displayed in the 36-bit control row. | Z12, Z15 |
-| Передача управления | Seven keys for 23. See the conflict below. 21 uses ω, 22 transfers unconditionally. | Z6, Z11–12 |
+| Передача управления | Seven keys for 23. 21 uses ω, 22 transfers unconditionally. | Z6, Z11–12 |
 | Блокировка φ, Остановка по φ, Сброс φ | Select overflow response. Reset clears the indication independently of program execution. | Z7–8 |
 | Печать программы, Печать восьмеричная — десятичная, Печать содержимого сумматора | Select I or II, number format, or one-shot S output. | Z8–11 |
 
@@ -156,12 +156,11 @@ The footnote gives 0001 for early machines in the last case. The tests
 target the main text. In the blocked case the prose lists 0305 after
 0304 even though 0304 is a jump. Only the immediate successor is used.
 
-Z11 p. 10. The rule above the example says an enabled key executes the
-successor. The example says key 6 **on** at 0127 (23 0006) skips
+Z11 p. 10. A key that is off lets the successor run, a key that is on
+skips it. In the example key 6 **on** at 0127 (23 0006) skips
 0130 (22 0214) and reaches 0131 (37 7422), stopping with the contents
-of 7422 in S. Off takes the jump to 0214. Tests use the example.
-Smolnikov M101–102 (read in M331 order) and M119–120 confirm the example. Follow enabled
-= skip, preserving the contradictory sentence in the transcription.
+of 7422 in S. Off takes the jump to 0214. Smolnikov M101–102 (read in
+M331 order) and M119–120 give the same rule.
 M121 specifies that 37 loads the operand and stops at the next command.
 
 ## Printing

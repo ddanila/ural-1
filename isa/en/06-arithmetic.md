@@ -2,11 +2,11 @@
 
 ## Addition
 
-ADD, SUB, DIFF and SUM use the same adder. It has 43 places: sign, overflow, 35 magnitude places and six extra places below them (T35). LOAD clears the extra places. MAC, MUL and DIV leave them clear after rounding. ADD, SUB and SUM keep them, so a long sum carries slightly more precision than one word.
+ADD, SUB, DIFF and SUM use the same adder. It has 43 places: sign, overflow, 35 magnitude places and six extra places below them (T21). LOAD clears the extra places. MAC, MUL and DIV leave them clear after rounding. ADD, SUB and SUM keep them, so a long sum carries slightly more precision than one word.
 
 ## Overflow
 
-ADD, SUB, MAC and DIV raise φ when the result does not fit. After an addition S still holds the whole result, because it has a separate overflow place. NORM can then bring it back into range with one shift to the right (T164). STORE and PRINT take the sign from the overflow place, so they give the wrong sign (T99). SUM never raises φ (T70).
+ADD, SUB, MAC and DIV raise φ when the result does not fit. After an addition S still holds the whole result, because it has a separate overflow place. NORM can then bring it back into range with one shift to the right (T164). STORE and PRINT take the sign from the overflow place, so they give the wrong sign (T68 and T168). SUM never raises φ (T70).
 
 A negative overflow sets both φ and ω. After an operation that may overflow, write the ordinary path first and the overflow path second. Chapter 11 has an example.
 
@@ -26,4 +26,4 @@ A zero multiplier gives +0 in MUL and leaves S unchanged in MAC. A zero multipli
 
 After ADD, LOAD, SUB, DIFF, MAC, MUL, DIV, SIGN, CONST, SUM, STORE and HALT ω is the sign of the result. The same command JNZ is therefore a test for a negative number here, and a test for zero after REG or AND.
 
-Sources · T35 T37 T42 T45 T70 T99 T142 T147 T149 T164 K25 K26 K29 Y213 Y214
+Sources · T21 T35 T37 T42 T45 T68 T70 T142 T147 T149 T164 T168 K25 K26 K29 Y213 Y214

@@ -37,6 +37,7 @@ always @(posedge clk) begin
             want_acc <= op==MAC ? acc : 0;
             want_r <= {operand[35] != r[35],
                        op==MAC ? r[34:0] : (r[35] ? ~acc[40:6] : acc[40:6])};
+            want_low <= op==MAC ? r_low : 0;
             want_count <= 0;
             want_multiplier <= operand[34:0];
             want_mac <= op==MAC;

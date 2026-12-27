@@ -35,7 +35,8 @@ module bench;
             if (fields!=2 || $isunknown(opcode) || $isunknown(data) ||
                 opcode>31 || data>=64'd68719476736) $fatal(1,"Invalid input");
             case (opcode[4:0])
-                1,2,3,4,5,6,7,5'o15,5'o17,5'o26: start=1;
+                1,2,3,4,5,6,7,5'o10,5'o11,5'o12,5'o13,5'o14,5'o15,5'o17,
+                5'o20,5'o26: start=1;
                 default: $fatal(1,"Unsupported instruction");
             endcase
             cycles = 0;

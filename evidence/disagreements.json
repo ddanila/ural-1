@@ -208,8 +208,8 @@
       {"field": "drum[1706]", "values": {"C": "161777", "EMURAL": "162000"}},
       {"field": "drum[1707]", "values": {"C": "777776", "EMURAL": "000000"}},
       {"field": "drum[1761]", "values": {"C": "000000", "EMURAL": "000002"}},
-      {"field": "drum[3777]", "values": {"C": "333664", "EMURAL": "333650"}},
-      {"field": "r", "values": {"C": "523767333664", "EMURAL": "523767333650"}}]},
+      {"field": "drum[3777]", "values": {"C": "674322", "EMURAL": "674306"}},
+      {"field": "r", "values": {"C": "046045674322", "EMURAL": "046045674306"}}]},
   {"id": "load-printed", "source": "M262–263 pp.261–262, T42–43 pp.41–42", "reason": "Shifted transfers retain six guards (T42 and T139). Identical tape transfers, six converted fractions differ by two low units. See evidence/devices.md.",
     "observations": [
       {"field": "drum[1526]", "values": {"C": "107777", "EMURAL": "110000"}},
@@ -747,5 +747,79 @@
       {"tact": 8, "op": "16", "phase": 1, "field": "writes", "values": {"C": [["0300", "377777"], ["0301", "777777"]], "EMURAL": [["0300", "000000"], ["0301", "000000"]]}, "expected": null},
       {"tact": 9, "op": "37", "phase": 1, "field": "s", "values": {"C": "0377777777777", "EMURAL": "0000000000000"}, "expected": "0377777777777"},
       {"tact": 9, "op": "37", "phase": 1, "field": "r", "values": {"C": "377777777777", "EMURAL": "000000000000"}, "expected": null},
-      {"tact": 9, "op": "37", "phase": 1, "field": "phi", "values": {"C": 0, "EMURAL": 1}, "expected": null}]}
+      {"tact": 9, "op": "37", "phase": 1, "field": "phi", "values": {"C": 0, "EMURAL": 1}, "expected": null}]},
+  {"id": "printed-norm-right", "source": "T66 p.63", "reason": "EMURAL reports phi during 15 after an overflow. The circuit clears it.",
+    "observations": [
+      {"tact": 3, "op": "15", "phase": 1, "field": "r", "values": {"C": "711377777777", "EMURAL": "623000000000", "RTL": "711377777777", "Rattle": "711377777777"}, "expected": null},
+      {"tact": 3, "op": "15", "phase": 1, "field": "phi", "values": {"C": 0, "EMURAL": 1, "RTL": 0, "Rattle": 0}, "expected": null},
+      {"tact": 4, "op": "15", "phase": 2, "field": "phi", "values": {"C": 0, "EMURAL": 1, "RTL": 0, "Rattle": 0}, "expected": 0}]},
+  {"id": "shifted-add-negative", "source": "T57 p.54, T97 p.91, T100 p.94", "reason": "EMURAL clears the digits a shift to the right moves into the extra places. The circuit keeps them.",
+    "observations": [
+      {"tact": 4, "op": "01", "phase": 1, "field": "s", "values": {"C": "0000000000000", "EMURAL": "1777777777777", "RTL": "0000000000000", "Rattle": "0000000000000"}, "expected": "0000000000000"},
+      {"tact": 4, "op": "01", "phase": 1, "field": "r", "values": {"C": "000000000001", "EMURAL": "400000000001", "RTL": "000000000001", "Rattle": "000000000001"}, "expected": "000000000001"},
+      {"tact": 4, "op": "01", "phase": 1, "field": "omega", "values": {"C": 0, "EMURAL": 1, "RTL": 0, "Rattle": 0}, "expected": 0}]},
+  {"id": "shifted-div", "source": "T57 p.54, T97 p.91, T100 p.94", "reason": "EMURAL clears the digits a shift to the right moves into the extra places. The circuit keeps them.",
+    "observations": [
+      {"tact": 4, "op": "07", "phase": 1, "field": "s", "values": {"C": "1777777777776", "EMURAL": "1777777777775", "RTL": "1777777777776", "Rattle": "1777777777776"}, "expected": null},
+      {"tact": 7, "op": "07", "phase": 4, "field": "s", "values": {"C": "0252525252525", "EMURAL": "0125252525253", "RTL": "0252525252525", "Rattle": "0252525252525"}, "expected": "0252525252525"}]},
+  {"id": "shifted-div-equal", "source": "T57 p.54, T97 p.91, T100 p.94", "reason": "EMURAL clears the digits a shift to the right moves into the extra places. The circuit keeps them.",
+    "observations": [
+      {"tact": 4, "op": "07", "phase": 1, "field": "s", "values": {"C": "1777777777777", "EMURAL": "1777777777776", "RTL": "1777777777777", "Rattle": "1777777777777"}, "expected": null},
+      {"tact": 6, "op": "07", "phase": 3, "field": "phi", "values": {"C": 1, "EMURAL": 0, "RTL": 1, "Rattle": 1}, "expected": null},
+      {"tact": 7, "op": "07", "phase": 4, "field": "s", "values": {"C": "0400000000000", "EMURAL": "0300000000000", "RTL": "0400000000000", "Rattle": "0400000000000"}, "expected": "0400000000000"},
+      {"tact": 7, "op": "07", "phase": 4, "field": "phi", "values": {"C": 1, "EMURAL": 0, "RTL": 1, "Rattle": 1}, "expected": 1}]},
+  {"id": "shifted-div-negative", "source": "T57 p.54, T97 p.91, T100 p.94", "reason": "EMURAL clears the digits a shift to the right moves into the extra places. The circuit keeps them.",
+    "observations": [
+      {"tact": 4, "op": "03", "phase": 1, "field": "s", "values": {"C": "1777777777776", "EMURAL": "1777777777775", "RTL": "1777777777776", "Rattle": "1777777777776"}, "expected": null},
+      {"tact": 5, "op": "07", "phase": 1, "field": "s", "values": {"C": "0000000000002", "EMURAL": "1777777777775", "RTL": "0000000000002", "Rattle": "0000000000002"}, "expected": null}]},
+  {"id": "shifted-idle-mac", "source": "T57 p.54, T97 p.91, T100 p.94", "reason": "EMURAL clears the digits a shift to the right moves into the extra places. The circuit keeps them.",
+    "observations": [
+      {"tact": 6, "op": "05", "phase": 1, "field": "s", "values": {"C": "0000000000003", "EMURAL": "0000000000002"}, "expected": "0000000000003"}]},
+  {"id": "shifted-mac", "source": "T57 p.54, T97 p.91, T100 p.94", "reason": "EMURAL clears the digits a shift to the right moves into the extra places. The circuit keeps them.",
+    "observations": [
+      {"tact": 4, "op": "05", "phase": 1, "field": "s", "values": {"C": "0000000000003", "EMURAL": "0000000000002", "RTL": "0000000000003", "Rattle": "0000000000003"}, "expected": "0000000000003"}]},
+  {"id": "shifted-mac-half", "source": "T57 p.54, T97 p.91, T100 p.94", "reason": "EMURAL clears the digits a shift to the right moves into the extra places. The circuit keeps them.",
+    "observations": [
+      {"tact": 4, "op": "05", "phase": 1, "field": "s", "values": {"C": "0000000000003", "EMURAL": "0000000000002", "RTL": "0000000000003", "Rattle": "0000000000003"}, "expected": "0000000000003"}]},
+  {"id": "shifted-mac-round-down", "source": "T57 p.54, T97 p.91, T100 p.94", "reason": "EMURAL clears the digits a shift to the right moves into the extra places. The circuit keeps them.",
+    "observations": [
+      {"tact": 4, "op": "03", "phase": 1, "field": "s", "values": {"C": "1777777777777", "EMURAL": "1777777777776", "RTL": "1777777777777", "Rattle": "1777777777777"}, "expected": null},
+      {"tact": 5, "op": "17", "phase": 1, "field": "s", "values": {"C": "1777777777777", "EMURAL": "1777777777776", "RTL": "1777777777777", "Rattle": "1777777777777"}, "expected": null}]},
+  {"id": "shifted-mac-round-keep", "source": "T57 p.54, T97 p.91, T100 p.94", "reason": "EMURAL clears the digits a shift to the right moves into the extra places. The circuit keeps them.",
+    "observations": [
+      {"tact": 4, "op": "03", "phase": 1, "field": "s", "values": {"C": "1777777777777", "EMURAL": "1777777777776", "RTL": "1777777777777", "Rattle": "1777777777777"}, "expected": null},
+      {"tact": 5, "op": "17", "phase": 1, "field": "s", "values": {"C": "1777777777777", "EMURAL": "1777777777776", "RTL": "1777777777777", "Rattle": "1777777777777"}, "expected": null},
+      {"tact": 6, "op": "05", "phase": 1, "field": "s", "values": {"C": "1777777777777", "EMURAL": "1777777777776", "RTL": "1777777777777", "Rattle": "1777777777777"}, "expected": "1777777777777"}]},
+  {"id": "shifted-mac-round-overflow", "source": "T57 p.54, T97 p.91, T100 p.94", "reason": "EMURAL clears the digits a shift to the right moves into the extra places. The circuit keeps them.",
+    "observations": [
+      {"tact": 5, "op": "05", "phase": 1, "field": "s", "values": {"C": "0400000000000", "EMURAL": "0377777777777", "RTL": "0400000000000", "Rattle": "0400000000000"}, "expected": "0400000000000"},
+      {"tact": 5, "op": "05", "phase": 1, "field": "phi", "values": {"C": 1, "EMURAL": 0, "RTL": 1, "Rattle": 1}, "expected": null}]},
+  {"id": "shifted-mul-negative", "source": "T57 p.54, T97 p.91, T100 p.94", "reason": "EMURAL clears the digits a shift to the right moves into the extra places. The circuit keeps them.",
+    "observations": [
+      {"tact": 4, "op": "03", "phase": 1, "field": "s", "values": {"C": "1777777777776", "EMURAL": "1777777777775", "RTL": "1777777777776", "Rattle": "1777777777776"}, "expected": null},
+      {"tact": 5, "op": "06", "phase": 1, "field": "s", "values": {"C": "1777777777777", "EMURAL": "1777777777776", "RTL": "1777777777777", "Rattle": "1777777777777"}, "expected": "1777777777777"}]},
+  {"id": "shifted-norm-negative", "source": "T57 p.54, T97 p.91, T100 p.94", "reason": "EMURAL clears the digits a shift to the right moves into the extra places. The circuit keeps them.",
+    "observations": [
+      {"tact": 4, "op": "03", "phase": 1, "field": "s", "values": {"C": "1777777777776", "EMURAL": "1777777777775", "RTL": "1777777777776", "Rattle": "1777777777776"}, "expected": null},
+      {"tact": 5, "op": "15", "phase": 1, "field": "r", "values": {"C": "400000000001", "EMURAL": "400000000003", "RTL": "400000000001", "Rattle": "400000000001"}, "expected": null},
+      {"tact": 6, "op": "15", "phase": 2, "field": "s", "values": {"C": "1777735777777", "EMURAL": "1777736777777", "RTL": "1777735777777", "Rattle": "1777735777777"}, "expected": "1777735777777"},
+      {"tact": 6, "op": "15", "phase": 2, "field": "r", "values": {"C": "400042000000", "EMURAL": "400041000000", "RTL": "400042000000", "Rattle": "400042000000"}, "expected": "400042000000"}]},
+  {"id": "shifted-norm-right", "source": "T57 p.54, T97 p.91, T100 p.94", "reason": "EMURAL clears the digits a shift to the right moves into the extra places. The circuit keeps them.",
+    "observations": [
+      {"tact": 5, "op": "15", "phase": 1, "field": "r", "values": {"C": "200000000000", "EMURAL": "000000000001", "RTL": "200000000000", "Rattle": "200000000000"}, "expected": null},
+      {"tact": 5, "op": "15", "phase": 1, "field": "phi", "values": {"C": 0, "EMURAL": 1, "RTL": 0, "Rattle": 0}, "expected": null},
+      {"tact": 6, "op": "15", "phase": 2, "field": "phi", "values": {"C": 0, "EMURAL": 1, "RTL": 0, "Rattle": 0}, "expected": 0}]},
+  {"id": "shifted-subtract-add", "source": "T57 p.54, T97 p.91, T100 p.94", "reason": "EMURAL clears the digits a shift to the right moves into the extra places. The circuit keeps them.",
+    "observations": [
+      {"tact": 4, "op": "03", "phase": 1, "field": "s", "values": {"C": "1777777777777", "EMURAL": "1777777777776"}, "expected": null},
+      {"tact": 5, "op": "16", "phase": 1, "field": "s", "values": {"C": "1777777777777", "EMURAL": "1777777777776"}, "expected": null},
+      {"tact": 5, "op": "16", "phase": 1, "field": "writes", "values": {"C": [["0204", "400000"], ["0205", "000000"]], "EMURAL": [["0204", "400000"], ["0205", "000001"]]}, "expected": null},
+      {"tact": 6, "op": "01", "phase": 1, "field": "s", "values": {"C": "0000000000000", "EMURAL": "1777777777777"}, "expected": "0000000000000"},
+      {"tact": 6, "op": "01", "phase": 1, "field": "r", "values": {"C": "000000000001", "EMURAL": "400000000001"}, "expected": "000000000001"},
+      {"tact": 6, "op": "01", "phase": 1, "field": "omega", "values": {"C": 0, "EMURAL": 1}, "expected": 0}]},
+  {"id": "shifted-sum", "source": "T57 p.54, T97 p.91, T100 p.94", "reason": "EMURAL clears the digits a shift to the right moves into the extra places. The circuit keeps them.",
+    "observations": [
+      {"tact": 4, "op": "26", "phase": 1, "field": "s", "values": {"C": "0000000000000", "EMURAL": "1777777777777", "RTL": "0000000000000", "Rattle": "0000000000000"}, "expected": "0000000000000"},
+      {"tact": 4, "op": "26", "phase": 1, "field": "r", "values": {"C": "000000000001", "EMURAL": "400000000001", "RTL": "000000000001", "Rattle": "000000000001"}, "expected": "000000000001"},
+      {"tact": 4, "op": "26", "phase": 1, "field": "omega", "values": {"C": 0, "EMURAL": 1, "RTL": 0, "Rattle": 0}, "expected": 0}]}
 ]

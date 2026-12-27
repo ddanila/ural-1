@@ -61,7 +61,7 @@ application prints 160342031701 and 101103000614 in both runners.
 words beginning at half addresses 1526, 1564, 1620, 1646, 1706 and 1760
 differ by two low units each. The independent 43-bit end-around sum of
 4000–7774, including the six extra bits, reproduces each machine's own
-result at 7776. C reports 523767333664 and EMURAL reports 523767333650.
+result at 7776. C reports 046045674322 and EMURAL reports 046045674306.
 The application also differs at 1121. The [exact observations](disagreements.json)
 are regression checks. The shift order follows T139 p. 127.
 

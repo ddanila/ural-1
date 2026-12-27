@@ -11,8 +11,9 @@ printf '2 12213813248\n7 15032385536\n' | vvp build/ural.vvp
 ```
 
 The bench accepts decimal opcode and unsigned decimal 36-bit direct word
-pairs on stdin. The octal codes 15, 17 and 26 therefore take decimal 13,
-15 and 22. A fresh process resets to zero. Each tact produces one decimal
+pairs on stdin. The octal codes 10–17, 20 and 26 therefore take decimal
+8–15, 16 and 22. It accepts 01–07, 10–15, 17, 20 and 26. For 20 the word holds
+the 12-bit constant in its lowest bits. For 11 the word is ignored. A fresh process resets to zero. Each tact produces one decimal
 row `S R extra omega phi store`. Store is zero except at the end of 15,
 where it carries the direct word. The input word for 15 is ignored.
 This arithmetic bench omits memory, PC, fetch and stop logic.
@@ -39,6 +40,7 @@ described transfers. Inferences and exceptions are identified separately.
   position. Preserve both zeros. R reports the sign trigger above 35
   magnitude positions. The trigger is shared, so the sign can change while
   the magnitude remains in R (T105–106 pp. 99–100, T127 p. 117).
+  R has six extra places of its own. The arithmetic bench does not print them.
 * **01, 02, 03, 26.** T33–35 pp. 32–34, T38 p. 37, T70 p. 67,
   T127–129 pp. 117–119. Load clears the accumulator before addition.
   Subtract reverses the operand sign. The result sign supplies ω and
@@ -64,6 +66,23 @@ described transfers. Inferences and exceptions are identified separately.
   enable overflow only for 05. Both write the sign of the result to the
   trigger at I5.
   T44 table 8.2 and T45 p. 43 show a negative rounding correction.
+* **10.** T52–53 pp. 49–50 and T151–154 pp. 138–140. Read the digits of S by
+  the sign digit of S, not by the trigger. The operand supplies the new sign.
+  ω is one for a negative result. In the example of T53 the final row is a
+  misprint. The test follows the third row.
+* **11.** T52–57 pp. 49–54 and T154–158. The sign of S gives the direction. The
+  counter takes digits 19–24 of S, so a count of 64 shifts by nothing. Shift
+  the sign with the digits. On a shift to the right the sign enters digit 35
+  and the last digits stay in the extra places of R. ω is one when all 35
+  digits of the result are zero, whatever its sign. φ stays zero and nothing
+  is rounded.
+* **12, 13, 14.** T55–62 pp. 52–59 and T159–163 pp. 144–147. Read S by the
+  trigger and combine all 36 digits with the operand in direct code. ω is one
+  in 12 and 13 when all 36 digits are zero, and in 14 when any digit differs.
+  An odd half as the operand is outside this model.
+* **20.** T69 p. 66 and T129 p. 119. The constant fills digits 19–29 and its
+  bit 12 is the sign. ω is one for a negative constant, as T69 says. T129 says
+  that ω is always zero.
 * **15.** T63–67 pp. 60–64, T164 p. 148, T166–168 pp. 150–152 and
   T170–171 pp. 154–155. On overflow shift the magnitude with a leading
   one right once in R, keeping the lost bit in the high extra position
@@ -113,11 +132,12 @@ deduced from these rules have medium confidence.
 The rules and their sources are in
 [Zeros, signs and odd addresses](../evidence/signs-and-odd-addresses.md).
 `make -C rtl test` checks them for the commands in this model. The model
-has no 10–14, 16, 20 or 32.
+has no 16 or 32.
 
 * **Trigger and S differ.** This happens after 17 with an operand of the
-  other sign and after 0 ÷ 0 with equal signs. 04, 06 and 15 invert the
-  digits of S when the trigger is one. 04 and 06 ignore the sign digit of S.
+  other sign and after 0 ÷ 0 with equal signs. 04, 06 and 12–15 invert
+  the digits of S when the trigger is one. 10 and 11 use the sign digit of S
+  instead. 04 and 06 ignore the sign digit of S.
   15 compares the sign and overflow digits of S to choose the direction.
   The stored word takes its sign from the overflow digit.
 * **Products.** A zero multiplier gives +0 in 06 and leaves the sum
@@ -133,13 +153,32 @@ sign 0 and ones in the extra positions. In 05 with a zero factor the rounding
 step then adds one unit. The model reads the sign of the result after this
 carry. The rules list the order as open.
 
+## Extra places
+
+The rules and their sources are in
+[The extra places of R and S](../evidence/extra-places.md).
+
+* A shift to the right in 11 and in tact one of 15 moves digits from R into its
+  extra places. R then goes to S together with them.
+* Going from S to R takes the 35 digits only.
+* After a command, only 11 to the right leaves digits in the extra places of R.
+  11 with count −0 and the control commands keep them. All others clear them. 05 first uses them in the multiplicand.
+* 01, 03, 26, 05 and tact one of 07 add in 43 places, with the extra places
+  of S. 17 keeps them. A shift to the left does not move them.
+* The equality test of 07 sees 37 places. A remainder between −1 and 0 units
+  therefore counts as zero.
+
+Two readings are open. φ of 05 is taken after the rounding carry. After 11 with
+count −0 and a negative R, a following 05 does not shift the sign into digit 35.
+
 ## Arithmetic events
 
 `make -C rtl product-test` builds and checks `build/product.vvp`. Use the
 same input as for the ordinary bench. Only 05, 06 and 07 emit lines.
 Each decimal row is `op tact step S R extra omega phi r_low`. The two
 indices are local to the instruction. R includes the raw sign trigger.
-`r_low` holds the six additional multiplicand bits and reads zero for 07.
+`r_low` holds the six extra places of R and reads zero for 07. In step 0 of 05
+it is nonzero only after 11 to the right.
 
 | Opcode | Tact | Steps | Registers sampled after the clock edge |
 |---|---:|---|---|
@@ -172,7 +211,8 @@ contributes exactly when i + j ≥ 29, counting from zero at the low end.
 reset inactive and one of three states at the first time step. Admit
 idle with start and opcode 05 or 06, a shift with count 0–34, or the
 rounding state. All other register inputs are arbitrary two-state values
-of their declared widths. The monitor halves the extended magnitude,
+of their declared widths. This includes the extra places of R, which 05
+keeps at its start and 06 clears. The monitor halves the extended magnitude,
 forms the signed contribution by subtraction from all ones, reduces
 end-around carry and rounds the absolute value. It checks S and its
 extras, R and its low bits, multiplier, sequence state, count, accumulate
@@ -181,11 +221,12 @@ local transition. It does not prove reachability, a whole multiply from
 reset or elapsed time.
 
 `build/verification/product-rtl.json` stores symbolic starting states
-for five cover goals and nine deliberate changes to temporary RTL
+for five cover goals and ten deliberate changes to temporary RTL
 copies. Icarus checks each witness against the original and checks for
 the predicted mismatch on each faulty copy. The faults exercise shifting,
 guard retention, carry, bit selection, termination, both correction paths,
-overflow detection and the sign written to the trigger.
+overflow detection, the sign written to the trigger and the extra places that
+R brings to 05.
 
 ## Control, drum interface and arithmetic integration
 
@@ -201,7 +242,8 @@ full accesses and external devices are outside this model.
 
 Sample `tact` and `retire` before the rising edge. PC, F and the command
 advance together on retirement. The arithmetic unit runs once per issue,
-including a load for 37. A division test counts four tacts before advance.
+including a load for 37. It takes all commands of the arithmetic bench. 20 gets
+its constant from the address. A division test counts four tacts before advance.
 The model works at instruction boundaries and does not count idle tacts:
 those after skipped commands, repeated fetches after a store and the second
 tact of 30. Each control instruction therefore takes one tact here.

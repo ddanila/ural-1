@@ -49,7 +49,7 @@ pulse (B241 p. 36).
 
 After the last word, that С4 pulse gives the signal У5 (B420 p. 199, B370
 p. 259). It stops the СЛ signals and closes the tape inputs (B352 p. 238,
-B489 p. 125). Fig. 13.8 and these pages fix the registers:
+B487 p. 125). Fig. 13.8 and these pages fix the registers:
 
 - **S** normally holds the last word. The wait for У5 can exceed one tape
   period, and then the next word has already replaced it.

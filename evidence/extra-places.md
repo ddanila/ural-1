@@ -65,18 +65,56 @@ and no later command changes S without clearing R. So only 05 can use it.
 - 3 shifted right by one place, minus 2, is −0.5 units. S holds 37 ones with
   xS = 37 and a store writes −0.
 - 05 straight after such a shift multiplies by the digits in xR as well. The
-  drawings give R no reset before 05 (figs. 8.16 and 8.56). No printed
-  example shows this.
+  drawings give R no reset before 05 (figs. 8.16 and 8.56), and the text puts
+  the multiplicand in R at that point (T135). All 41 places pass to S (figs.
+  8.17 and 8.61). No printed example shows this.
 - 07 compares only 37 places after tact 1. A remainder between −1 and 0 units
   of digit 1 therefore counts as equal numbers and raises φ. For 3.5 ÷ 4
   units S becomes 0400000000000. This follows from Сп37-30 in fig. 8.19. No
   text mentions it.
 - 07 drops the extra places after tact 1. 1.5 ÷ 3 units gives ⅔.
 
-## Open
+## The sign register
 
-- A positive 05 whose rounding carries into the overflow place samples φ at
-  the same И5 pulse (T140 p. 128). The models read it after the carry.
-- After 11 with count −0 and a negative R the sign register keeps the sign
-  (fig. 8.18, T94). A following 05 shifts that register into digit 35.
-  Fig. 8.33 for 05 does not draw it. The models leave it out.
+A trigger beside digit 35 holds the sign while R shifts (09-Рг-20, fig. 8.18
+T94). It is part of the shift chain in every operation: it shares the reset and
+shift line of R, and a delay line joins it to digit 35 without any gate (T93
+p. 88, A483 p. 178, fig. 8.58 A423).
+
+- 11 loads it with the sign of R at И1. A shift to the right moves it into
+  digit 35, and a shift to the left resets it with R (T157–158, T89).
+- **11 with count −0** neither shifts nor resets, so the register keeps the
+  sign.
+- A transfer loads it with the sign that arrives with a tape word (T95 p. 90),
+  so it equals the sign of the word left in R.
+- Every other operation leaves it at 0. It is cleared together with xR.
+- **05 shifts it into digit 35.** 05 does not reset R at its start. Its first
+  pulse only reads the sign, and the second moves the register into digit 35
+  (T139 p. 127). The multiplicand is then |R| + 1 instead of |R|. Fig. 8.33
+  does not draw the register, but figs. 8.16, 8.18 and 8.58 do.
+
+No text mentions this last effect. It follows from the wiring.
+
+## The carry after rounding in 05
+
+A positive result is rounded by clearing xS at И5. If place 6 was 1, a carry
+enters digit 1. The same И5 reads φ, ω and the sign trigger.
+
+| Event | Time after the start of И5 |
+|---|---:|
+| xS cleared, with no series pulse in the path (T187, T214) | 0 |
+| Sign trigger written, end of С100 (T216) | 100 µs |
+| φ and ω written, end of С120 (fig. 8.9 T76, T178) | 120 µs |
+| Carry through 35 ones reaches the overflow place | 131 µs or more |
+
+Each place delays the carry by a line of 3.75 µs (A43 p. 20) and by its trigger.
+И5 is one pulse of С120 (T16). **φ, ω and the sign trigger therefore show the
+state before the rounding carry.** Only a carry through all 35 digits can reach
+the overflow place, so this matters in two cases:
+
+- A positive sum with 35 ones and place 6 set becomes 1.0 in S with φ = 0.
+- 05 with a zero factor after 0 ÷ 0, see [zeros](signs-and-odd-addresses.md).
+
+The schematics print 3.5 µs for the same line (T207, T213). That gives 122 µs
+without any trigger delay, so the order stays the same. A negative result is
+rounded at И4, 190 µs earlier, and the carry is over before И5.

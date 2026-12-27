@@ -47,7 +47,7 @@ input domains. The mapping to wire fields is an observation convention.
 |---|---|---|
 | 02, 01, 03, 26 | T32–33 pp. 31–32, T35–39 pp. 34–38, T70 p. 67, T100 p. 94 | Load or add with modified ones' complement and end-around carry through six extra places. 03 reverses the second sign. 26 suppresses φ. |
 | 04 | T38 p. 37, T40–41 pp. 39–40, T133 p. 122 | Transfer S through R to recover its magnitude before subtracting the second magnitude. |
-| 05, 06 | T41–43 pp. 40–42, T44 table 8.2, T45–46 pp. 43–44, T140–141 pp. 128–129 | Accumulate shifted partial products with six guard bits. For 06 use S as the multiplicand and clear the sum. 05 also uses the extra places of R in the multiplicand. Round on the high guard bit, with the opposite bit sense for a negative result. |
+| 05, 06 | T41–43 pp. 40–42, T44 table 8.2, T45–46 pp. 43–44, T140–141 pp. 128–129 | Accumulate shifted partial products with six guard bits. For 06 use S as the multiplicand and clear the sum. 05 also uses the extra places of R and the sign register in the multiplicand. Round on the high guard bit, with the opposite bit sense for a negative result. For a positive result φ, ω and the trigger show the sum before the rounding carry. |
 | 07 | T46–48 pp. 44–46, T49 table 8.3, T50–52 pp. 47–49, T83 p. 79, T85 p. 81, T87 p. 83, T100 p. 94, T147 p. 134 | First add the divisor magnitude with sign opposite S. Rotate the 37-bit remainder 18 times per middle tact. After each rotation its sign digit gives the quotient bit and selects adding or subtracting the divisor (T147 p. 134). Compare signs once more to round. |
 | 07 flags and finish | T73 p. 70, T98–99 pp. 92–93, T145 p. 132, T148–149 pp. 135–136, T151 p. 138 | Detect minus zero after the first subtraction in the 37 main places only (T98 p. 92). Then drop the extra places of the remainder. For equality and a positive divisor flip φ at tact three. Combine the quotient sign with φ before forcing final φ for equality. Subtract one for a negative quotient. |
 | 10 | T52 p. 49, T151–154 pp. 138–140 | Invert the digits of S by its sign digit. Give them the sign of the operand. ω is the new sign. |
@@ -72,9 +72,11 @@ them to 01, 03, 05, 26 or 07.
 
 T129 p. 119 says that ω is always zero after 20. T69 p. 66 says that a negative
 constant gives ω = 1, and fig. 8.9 at T76 shows this gate. The runner follows
-the drawing. After 11 with count −0 and a negative R the sign register keeps
-the sign. Whether a following 05 shifts it into digit 35 is **open**, and the
-runner leaves it out.
+the drawing.
+
+The [sign register](../../evidence/extra-places.md#the-sign-register) keeps the
+sign of a negative R after 11 with count −0. A following 05 then multiplies by
+|R| + 1. Every other operation in this model clears it. It is not on the wire.
 
 Zeros follow the same page. The runner has no special case for them.
 A zero multiplier adds nothing. A zero multiplicand with a negative product
@@ -82,10 +84,9 @@ adds −0 for each one in the multiplier. Division by zero runs the ordinary
 steps, and φ is 1.
 
 After 0 ÷ 0 with equal signs the six extra places of S are ones. A following
-05 with a zero factor rounds up into the sign. Whether ω and the trigger see
-that sign is **unresolved**. The runner reads the sign after the carry, so both
-are 1. It leaves the extra places zero and sets φ from the two sign digits.
-These last two results are choices of this participant.
+05 with a zero factor rounds up into the sign. φ, ω and the trigger are read
+[before this carry](../../evidence/extra-places.md#the-carry-after-rounding-in-05),
+so φ is 1 and the other two are 0. The extra places of S are then zero.
 
 Treat oversized dividends beyond the
 one-place normalization range as exploratory. The intermediate quotient
@@ -96,7 +97,7 @@ or propagation timing is asserted.
 
 ## What is proved
 
-[AnTT](specs/Lib.antt) works over natural numbers. The nine total
+[AnTT](specs/Lib.antt) works over natural numbers. The ten total
 functions in [adder.rt](src/adder.rt) carry contracts against those
 definitions. The following claims concern 43-bit raw codes and magnitudes
 in units of 2^-41.
@@ -115,6 +116,7 @@ in units of 2^-41.
   smaller than one unit of digit 1.
 - `right_chain` states that a shift to the right moves digit 1 into the top
   extra place and loses the lowest one. `right_loss` gives the exact loss.
+  `right_sign` states that the sign register enters digit 35 on the first shift.
   `inverse_copy` states that an inverse copy inverts main and extra places.
 - `nearest`, `limit` and `lower` prove rounding to the nearest multiple
   of 64, ties away from zero, with error at most 32 guard units.
@@ -122,6 +124,9 @@ in units of 2^-41.
   bit rule, including the final six positions, for every code of each
   sign. The bound concerns the magnitude before re-encoding. A rounded
   magnitude of 2^42 is outside the representable range.
+- `quiet_carry` and `late_carry` cover the flags of 05 for positive sums below
+  unity. The rounding carry changes the overflow test only for 35 ones with
+  the top extra place set. `sampled` then shows no overflow and `finish` does.
 - `below_half`, `at_least_half` and `division_rounding` cover an unsigned
   proper fraction with 0 ≤ a < d < 2^35. Assume an exact Euclidean
   decomposition 2^35 a = d q + r with 0 ≤ r < d and a guard bit set
@@ -139,7 +144,7 @@ These proofs assume the specified widths, code convention and guard-bit
 input. They do not prove accuracy relative to an untruncated real
 product. The Rust-dialect [driver](src/main.rt), instruction sequencing,
 division recurrence, shift counts and direction, 10, 12–14, 20, normalization,
-resets of the extra places, flags dispatch, I/O and agreement with historical
+resets of the extra places and the sign register, flags dispatch, I/O and agreement with historical
 hardware are outside the contracts and only tested. Trust the pinned research compiler,
 checker and native natural-number extension subject to the
 [toolchain limitations](https://github.com/ddanila/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL.md).

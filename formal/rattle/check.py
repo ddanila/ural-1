@@ -108,8 +108,7 @@ check(run(*equal, (4, 0))[-1][0], minus_zero)
 check(run(*equal, (6, 0))[-1], (0,) * 6)
 check(run(*equal, (6, 5))[-1], (minus_zero, unit, 63, 1, 0, 0))
 for d in zeros:
-    row = run(*equal, (5, d))[-1]
-    check((row[0], row[1], row[3]), (2 * unit, unit, 1))
+    check(run(*equal, (5, d))[-1], (2 * unit, 0, 0, 0, 1, 0))
 
 # Printed examples of TU2, cited by scan and printed page.
 # T53 p. 50. The printed result complements the wrong number.
@@ -171,6 +170,18 @@ row = run((0o20, 2048), (0o17, word), (0o11, 0))[-1]
 check(row, (minus_zero - 5, word, 63, 0, 0, 0))
 rows = run((0o20, 2049), (0o17, 7), (0o11, 0), (0o11, 0))
 check(rows[-1], (3, 3, 0, 0, 0, 0))
+# The sign register then adds one to the multiplicand of 05, once.
+held = [(2, unit), (0o17, unit + unit // 2), (0o11, 0)]
+check(run(*held)[-1], (minus_zero - unit // 2, unit + unit // 2, 63, 0, 0, 0))
+row = run(*held, (5, unit // 2))[-1]
+check(row, (minus_zero - 5 * unit // 4, unit, 63, 1, 1, 0))
+row = run(*held, (5, unit // 8))[-1]
+check(row, (minus_zero - 11 * unit // 16, unit, 63, 1, 0, 0))
+row = run(*held, (0o17, unit + unit // 2), (5, unit // 2))[-1]
+check(row, (minus_zero - 3 * unit // 4, unit, 63, 1, 0, 0))
+# Rounding 35 ones carries after φ, ω and the trigger are read.
+check(run((2, ones), (0o17, 1), (5, unit // 2))[-1], (unit, 0, 0, 0, 0, 0))
+check(run((2, ones), (0o17, 2), (5, unit // 2))[-1], (unit, 0, 0, 0, 1, 0))
 # All 36 digits decide ω in 12, 13 and 14.
 for op, sign in [(0o12, 1), (0o13, 1), (0o14, 0)]:
     row = run((2, unit), (op, unit * sign))[-1]

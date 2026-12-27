@@ -66,6 +66,11 @@ pub right_chain : (d x : ℕ) → x < 64 →
     right (64 * d + x) ≡ 64 * (d / 2) + 32 * (d % 2) + x / 2
 right_chain d x h = omega
 
+-- The sign register above digit 35 enters that digit on the first shift.
+pub right_sign : (d x : ℕ) →
+    right (64 * (34359738368 + d) + x) ≡ 1099511627776 + right (64 * d + x)
+right_sign d x = omega
+
 pub right_loss : (w : ℕ) → 2 * right w + w % 2 ≡ w
 right_loss w = omega
 
@@ -113,6 +118,18 @@ positive_guard a h = grind_qf
 pub negative_guard : (a : ℕ) → 4398046511104 ≤ a → a < 8796093022208 →
     finish a ≡ (a / 64 - cond (leb 32 (a % 64)) 0 1) * 64 + 63
 negative_guard a lo hi = grind_qf
+
+abbrev pub sampled : ℕ → ℕ
+sampled a = cond (leb 4398046511104 a) (finish a) a
+
+-- Rounding a positive sum shows in its sign digits only when 35 ones carry.
+pub quiet_carry : (a : ℕ) → a < 2199023255520 →
+    overflow (finish a) ≡ overflow (sampled a)
+quiet_carry a h = grind_qf
+
+pub late_carry : (a : ℕ) → 2199023255520 ≤ a → a < 2199023255552 →
+    (overflow (finish a) ≡ true) × (overflow (sampled a) ≡ false)
+late_carry a lo hi = (grind_qf, grind_qf)
 
 -- Unsigned division in units of 2^-35. Assume Euclidean quotient q,
 -- remainder r, and a guard bit from comparing twice r against d.

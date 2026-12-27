@@ -66,3 +66,12 @@ pub fn finish(a: u64) -> u64
     let v = rounded(magnitude(a)) * 64;
     if a >= 4398046511104 { 8796093022207 - v } else { v }
 }
+
+// The sum whose sign digits give the flags of a product. The carry from
+// rounding a positive sum arrives too late for them.
+#[total]
+pub fn sampled(a: u64) -> u64
+    ensures { result ≡ specs.sampled a }
+{
+    if a >= 4398046511104 { finish(a) } else { a }
+}

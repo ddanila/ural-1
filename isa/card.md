@@ -1,5 +1,9 @@
 # Ural-1 instruction card
 
+**A modern reconstruction, not a factory document.** © LLM, Danila Sukharev, 2026. The instructions come from the
+Ural-1 technical description (1958) and textbooks by Krinitsky and Smolnikov (1961). The aliases,
+wording and checks are new. Rights in those works remain with their holders. [Sources](https://github.com/ddanila/ural-1)
+
 Octal opcodes. See the [programmer’s reference](index.html) for flags and sources.
 
 |Op|Russian|Alias|Operand|Tacts|Operation|

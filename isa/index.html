@@ -1,10 +1,22 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><title>Ural-1 programmer’s reference</title>
+<html lang="en"><meta charset="utf-8"><title>Ural-1 programmer’s reference · © LLM, Danila Sukharev, 2026</title>
+<meta name="author" content="LLM, Danila Sukharev">
 <style>body{font:16px/1.45 system-ui;color:#162739;margin:3%}table{border-collapse:collapse}
 th,td{padding:.4em;text-align:left;border-bottom:1px solid #ccd}th{background:#e2eef7}
 tr:nth-child(even){background:#f5f8fa}input{font:inherit;padding:.3em}
+.about{border-left:4px solid #6b9ac4;background:#f5f8fa;padding:.6em 1em;max-width:60em}
+@page{margin:14mm 12mm 16mm;@bottom-left{content:"Modern reconstruction · © LLM, Danila Sukharev, 2026";font:8pt system-ui}
+@bottom-right{content:counter(page);font:8pt system-ui}}
 @media print{input,label{display:none}body{font-size:9pt;margin:0}}</style>
 <h1>Ural-1 programmer’s reference</h1>
+<div class="about"><p><b>This is a modern reconstruction, written in 2026. It is not a factory document
+and not a reprint of a manual from the 1950s.</b></p>
+<p>The instructions, their Russian names, effects and times come from the Ural-1 technical description (1958),
+Krinitsky et al., <i>Programming</i>, and Smolnikov, <i>Programming the Ural</i> (1961). The English aliases, wording,
+status notes and tests are new. Danila Sukharev made them with a large language model (LLM).</p>
+<p>The conclusions rest on scans and models. None has been measured on a real machine.</p>
+<p>© LLM, Danila Sukharev, 2026. Rights in the original works remain with their holders.
+<a href="https://github.com/ddanila/ural-1">https://github.com/ddanila/ural-1</a></p></div>
 <p>Octal notation. Bit 18 selects indexing (−), bits 17–13 select the operation,
 bits 12–1 hold the operand. Drum addresses 0000–3777 select halves.
 Add 4000 for a full word at an even address. One nominal tact takes 10 ms.</p>

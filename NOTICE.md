@@ -1,6 +1,7 @@
 # Notice
 
-Original code and documentation here are under the [MIT license](LICENSE).
+Original code and documentation here are © LLM, Danila Sukharev, 2026, under
+the [MIT license](LICENSE). They are a modern reconstruction of a 1950s machine.
 
 `reference/`, `isa/` and `tools/catalog.py` were written by Danila Sukharev
 in the [EMURAL research fork](https://github.com/ddanila/emural/tree/dbc8d26ac4fd760a90e571daaa72a971d3e6e750)

@@ -5,13 +5,18 @@ from pathlib import Path
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
+CREDIT = "© LLM, Danila Sukharev, 2026"
+REPOSITORY = "https://github.com/ddanila/ural-1"
 ISA = json.loads((ROOT / "isa/instructions.json").read_text(encoding="utf-8"))
 
 
 def render():
     assert [r["op"] for r in ISA] == [f"{i:02o}" for i in range(32)]
     assert len({r[k].casefold() for r in ISA for k in ("ru", "en")}) == 64
-    card = ["# Ural-1 instruction card", "", "Octal opcodes. See the [programmer’s reference](index.html) for flags and sources.", "",
+    card = ["# Ural-1 instruction card", "", f"**A modern reconstruction, not a factory document.** {CREDIT}. The instructions come from the",
+            "Ural-1 technical description (1958) and textbooks by Krinitsky and Smolnikov (1961). The aliases,",
+            f"wording and checks are new. Rights in those works remain with their holders. [Sources]({REPOSITORY})", "",
+            "Octal opcodes. See the [programmer’s reference](index.html) for flags and sources.", "",
             "|Op|Russian|Alias|Operand|Tacts|Operation|", "|---|---|---|---|---|---|"]
     rows = []
     for r in ISA:
@@ -21,12 +26,24 @@ def render():
                    ", ".join(r["sources"]), r["status"], r["test"]]
         rows.append("<tr>" + "".join(f"<td>{html.escape(str(x))}</td>" for x in fields) + "</tr>")
     page = """<!doctype html>
-<html lang="en"><meta charset="utf-8"><title>Ural-1 programmer’s reference</title>
+<html lang="en"><meta charset="utf-8"><title>Ural-1 programmer’s reference · CREDIT</title>
+<meta name="author" content="LLM, Danila Sukharev">
 <style>body{font:16px/1.45 system-ui;color:#162739;margin:3%}table{border-collapse:collapse}
 th,td{padding:.4em;text-align:left;border-bottom:1px solid #ccd}th{background:#e2eef7}
 tr:nth-child(even){background:#f5f8fa}input{font:inherit;padding:.3em}
+.about{border-left:4px solid #6b9ac4;background:#f5f8fa;padding:.6em 1em;max-width:60em}
+@page{margin:14mm 12mm 16mm;@bottom-left{content:"Modern reconstruction · CREDIT";font:8pt system-ui}
+@bottom-right{content:counter(page);font:8pt system-ui}}
 @media print{input,label{display:none}body{font-size:9pt;margin:0}}</style>
 <h1>Ural-1 programmer’s reference</h1>
+<div class="about"><p><b>This is a modern reconstruction, written in 2026. It is not a factory document
+and not a reprint of a manual from the 1950s.</b></p>
+<p>The instructions, their Russian names, effects and times come from the Ural-1 technical description (1958),
+Krinitsky et al., <i>Programming</i>, and Smolnikov, <i>Programming the Ural</i> (1961). The English aliases, wording,
+status notes and tests are new. Danila Sukharev made them with a large language model (LLM).</p>
+<p>The conclusions rest on scans and models. None has been measured on a real machine.</p>
+<p>CREDIT. Rights in the original works remain with their holders.
+<a href="REPOSITORY">REPOSITORY</a></p></div>
 <p>Octal notation. Bit 18 selects indexing (−), bits 17–13 select the operation,
 bits 12–1 hold the operand. Drum addresses 0000–3777 select halves.
 Add 4000 for a full word at an even address. One nominal tact takes 10 ms.</p>
@@ -52,6 +69,7 @@ for(const row of document.querySelectorAll('tbody tr'))
 row.hidden=!row.textContent.toLowerCase().includes(this.value.toLowerCase())}
 </script></html>
 """
+    page = page.replace("CREDIT", CREDIT).replace("REPOSITORY", REPOSITORY)
     return {"card.md": "\n".join(card)+"\n", "index.html": page}
 
 

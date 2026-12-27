@@ -13,7 +13,7 @@ Short passages, tables and worked examples quoted from the books listed in
 [reference/books/README.md](reference/books/README.md) remain subject to
 the rights of their authors and publishers. The MIT license does not cover them.
 
-The [pinned arithmetic release](https://github.com/ddanila/ural-1/releases/tag/arithmetic-bc244842),
+The [pinned arithmetic release](https://github.com/ddanila/ural-1/releases/tag/arithmetic-6abec7ac),
 [control release](https://github.com/ddanila/ural-1/releases/tag/control-1ac8a983)
 and [product release](https://github.com/ddanila/ural-1/releases/tag/product-446664e3)
 include code from the [Rattle toolchain](https://github.com/ddanila/rattle/tree/3237c1496bb7566637d2bacf51c67d8c984d4e56).

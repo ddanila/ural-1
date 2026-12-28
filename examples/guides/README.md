@@ -17,6 +17,9 @@ names, and the readings of addition (M122–124) and loops (M132–134) in the
   place, so whole numbers appear at the right end of the lamps and the paper.
 - Each tape starts with a stop. The visitor can then step through the program or
   press Run.
+- Guide 1 ends by reading the sum in the control register. The visitor sets
+  address 4204 on its twelve switches (Z12, Z15, see the
+  [operator notes](../../reference/manuals.md)).
 - The numbers are at 0200. A store closer to the next command would add an
   [idle tact](../../evidence/control-and-drum.md#which-stores-repeat-a-fetch).
 

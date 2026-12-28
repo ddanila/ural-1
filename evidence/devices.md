@@ -123,9 +123,45 @@ The centre «−» key sets the sign, as the 4 of the high octal digit does, and
 «+» adds nothing ([sources](signs-and-odd-addresses.md#desk)). Paint, dimensions
 and key colours are reconstruction choices for these monochrome plates.
 
-Power, heating, the clock and transport
-mechanics are illustrative. The two erase buttons latch for keyboard
-access. Modern single-tact debugging can enter a group, whereas the
+Heating of the drum and transport mechanics are illustrative. The two
+erase buttons latch for keyboard access. Modern single-tact debugging can enter a group, whereas the
 historical single-step key cannot (Z5–6 pp. 4–5). Split normalization
 does not emulate the undocumented incorrect numerical result. See the
 [operator notes](../reference/manuals.md) for additional differences.
+
+### Voltmeter, power and clock
+
+The page models these parts, the C core does not. B is volume III of the
+technical description.
+
+**Voltmeter.** It measures AC and the anode supply through two switches of 12
+positions (B5 p. 5, B25–26 pp. 28–30, Z4 p. 3). Fig. 14.21 (B27) gives the wiring
+of the left switch:
+
+| ПI | Measures | Shown |
+|---|---|---:|
+| 1–3 | phase voltage after the stabiliser | 127 V |
+| 4–6 | line voltage after the stabiliser | 220 V |
+| 7–9 | line voltage of the mains | 220 V |
+| 10–12 | one of the 36 contacts of ПII | 140 V |
+
+B7 p. 8 names the same three AC groups. The mains wires leave after the main
+contactor (fig. 14.3, B7 p. 9), so every position reads zero with Сеть off.
+The needle shows nominal values. A ВСД-60 rectifier gives 120–160 V (B25 p. 28)
+and about 140 V at its load of 0.4 A (fig. 14.10, B13 p. 20). Fig. 14.21 marks the
+range as 300 V. Z23 fig. 1 draws a scale to 60, read here as fives.
+
+**Power buttons.** Сеть closes the main contactor and Накал the heaters. The bias
+follows by itself after 2–3 minutes. Анод is blocked without heaters or bias
+(B9 p. 12, B25 p. 28), and losing the bias drops it (B38). A red lamp confirms each
+step (B6 p. 6). The initial reset is needed after switching on (B431), and the
+page does it. The page keeps the other registers, whose real state would be random.
+
+**Clock.** It has a seconds hand and serves to time a program (Z16 p. 15). It
+shows the local time of the visitor.
+
+**Open.** The list that names the 36 contacts of ПII is missing. The racks hold
+27 numbered rectifiers (fig. 14.22, B28–29), so some contacts must measure something
+else. All show 140 V as an estimate. In position 6 the drawing has no link
+to the third phase, although positions 4 and 5 have theirs. It is read as
+an omission.

@@ -41,6 +41,15 @@ one production Ural-1. No scan was found. [CIA index cards](https://archive.org/
 list an English translation of pp. 5–19 and 66–75 (chapters I and III) as
 FTD-HT-67-313, 29 pages, September 1968.
 
+## Reports on real machines
+
+Local copies are checked by [reports.sha256](reports.sha256) and are not
+committed. [Machine time](../evidence/clock.md#reports-from-outside-the-manuals)
+compares their figures with the core: RAND RM-2541 (1960, shortened in
+[CACM 3(3), pp. 131–166](https://people.eecs.berkeley.edu/~alanmi/publications/other/ware_acm59.pdf)),
+Шабанова (1962) and [Charamza](https://archive.org/details/DTIC_ADA363512)
+(1961, English translation).
+
 ## Checked without a change
 
 | Work | Result |

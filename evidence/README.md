@@ -10,6 +10,7 @@ and [Rattle](../formal/rattle/README.md) notes for sequencing assumptions.
 [Zeros, signs and odd addresses](signs-and-odd-addresses.md) and the [extra
 places of S and R](extra-places.md) are read from the circuits. [Control unit and drum](control-and-drum.md) compares volume III with these
 assumptions. [Machine time](clock.md) covers the drum clock and the tapes.
+[A real machine on film](film.md) compares a filmed division test with the core.
 
 ## Protocol 1
 

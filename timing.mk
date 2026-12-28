@@ -24,6 +24,7 @@ rounding-audit: workloads
 .PHONY: clock
 clock: workloads
 	$(PYTHON) tools/clock.py
+	$(PYTHON) tests/film.py third_party/dac-emulation/build/ural1-run
 
 product-prove:
 	$(MAKE) -C formal/rattle product-prove

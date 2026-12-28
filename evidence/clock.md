@@ -122,7 +122,7 @@ These sources describe real machines but were not used to set any value.
 | W. H. Ware (ed.), [Soviet Computer Technology – 1959](https://www.rand.org/pubs/research_memoranda/RM2541.html), RAND RM-2541, pp. 73, 131, 135 | Magnetic tape 0.75 m/s and 104 words a metre, punched tape 1½ m/s and 50 numbers a metre, both 75 numbers a second. Closed loops. Printer 100 lines a minute | 104 words a metre at 0.75 m/s is 12.8 ms a word, 50 numbers a metre at 1½ m/s is 13.3 ms. The core uses 13 ms |
 | А. И. Шабанова, Труды ЦНИИГАиК 145, Геодезиздат, 1962, p. 78 | A table of normalized spherical functions for one latitude takes 0.3, 1.2 and 4.3 minutes for order 3, 8 and 16 | See below |
 | F. Charamza, [geodetic program](https://archive.org/details/DTIC_ADA363512), Prague, 1961, PDF p. 17 | The second main problem over 1000 km takes about 4 minutes and the first about 3 | Not compared, the program is not printed |
-| [Film of a school's Ural-1](https://www.youtube.com/watch?v=WpCA1LylZu4), Leningrad, dated 1966 by the uploader | The type bars of the printer fall every 13.8 frames, 104–109 lines a minute if the film runs at 24–25 frames a second. No tape starts or stops in view | 100 lines a minute, inside the ±10% of Y198. The frame rate of the original film is unknown |
+| [Film of a school's Ural-1](https://www.youtube.com/watch?v=WpCA1LylZu4), Leningrad, dated 1966 by the uploader | The type bars of the printer fall every 13.8 frames, 102 lines a minute at the 23.5 frames a second that follow from [its console lamps](film.md). No tape starts or stops in view | 100 lines a minute, inside the ±10% of Y198 |
 
 **Shabanova's times fit 100 tacts a second.** Order n needs (n+1)(n+2)/2
 values, so 10, 45 and 153. Each general value takes two square roots by formula (2).
@@ -133,17 +133,10 @@ value for the rest at order 16 and 72 ± 7 at order 8. The program itself is
 not printed, so this shows that the times are plausible, not that the
 tact counts are exact.
 
-**The film also shows the console lamps for about 4.5 seconds.**
-
-- The command counter can be read. The machine repeats one loop from 0217 to
-  0263, and the lamps repeat every 11.75 frames. The camera shake does not
-  repeat, so the footage itself is not looped.
-- At 24–25 frames a second one pass takes 0.47–0.49 s, or 47–49 tacts of 10 ms.
-  This number is not confirmed: fits of the lamp pattern allow 44 to 69 tacts.
-- The pattern suggests one command and then six equal groups of six, with
-  one or two commands of each group skipped.
-- Many lamps of S and R can be read too, but a frame blurs several tacts. The
-  program has not been identified and no register value was compared with the core.
+**The film also shows the console lamps for about 4.5 seconds.** They show a
+division test with a loop of 50 tacts, in which 07 takes four tacts. This puts
+the film at 23.5 frames a second. The core runs the same loop, see
+[a real machine on film](film.md).
 
 ## Checks and results
 

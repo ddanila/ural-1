@@ -35,7 +35,8 @@ division traces, or `make rounding-audit` for the nine workload paths.
 
 Milestone 10 adds [machine time](evidence/clock.md) to the C core: the drum,
 both tapes and the printer. Run `make clock` to compare every tape transfer
-with an independent model.
+with an independent model. It also runs a division test decoded from
+[a film of a real machine](evidence/film.md).
 
 ## Run on x86-64 Linux
 

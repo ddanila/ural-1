@@ -10,7 +10,7 @@ the reuse rights are unclear.
 **The machine runs a division test.** One pass of its loop makes six
 divisions, checks each and starts again. The lamps repeat over the seven
 passes that could be measured, so no check failed. The core runs the
-[rebuilt loop](../tests/film.py) with the same tacts, the same quotient digits
+[rebuilt loop](../examples/film/README.md) with the same tacts, the same quotient digits
 where the film shows them, and an overflow in the same division.
 
 ## How the lamps were read
@@ -95,6 +95,12 @@ over all 265 ways to do so. Swapping a single group is a weaker test: for
 groups 0, 1, 3 and 4 some other group's remainders fit as well as their own.
 So the film supports the remainders as a whole, not each step.
 
+**The core's own lamp times fit better.** The core can also give the time each
+lamp is lit within a tact, from the pulse times in the books. Blurred like a
+frame and with only the brightness of each lamp fitted, this explains 86% of
+the changes of the 24 lamps of S, 89% for the 17 readable lamps of R and 97%
+for φ. The times of the frames come from the counter lamps alone. Moved by one tact in either direction, S falls to 55% or less.
+
 ## The φ lamp
 
 | Group | φ lit on the film, in tacts from the start of 07 |
@@ -110,25 +116,47 @@ These intervals explain 97.6% of the changes of the lamp.
 - **Groups 2 and 3** have a negative dividend and no overflow. И2 copies the
   sign of the dividend into the φ trigger, and И5 adds the inverted sign of the
   difference (T142 p. 130). The lamp must therefore light for the first tact.
-  The core gives φ only at the end of a tact and does not show this flash.
 - No command is skipped after group 4, so the switch «Блокировка φ» was on
   (B450 p. 171).
+
+**The lamp goes out by itself, so it shows φ of the arithmetic unit.** The
+books say the same: it is lit for one tact in automatic work (M97 p. 96), and
+the signal comes straight from the unit (B345 p. 224). A separate trigger
+remembers an overflow until «Сброс φ» is pressed. Its neon is on the cell in the
+third rack, and it is not set while φ is blocked (M98 p. 97). Zhdanyuk
+describes only this trigger (Z8 p. 7).
+
+After a command of one tact the drawings light φ only from И5 to the next И1,
+about 0.2 ms (fig. 8.9 at T76, fig. 12.16 at B451), while M97 says one tact. The
+core follows the drawings. The film has no such overflow.
 
 ## Lamps that stay dark
 
 The command register and ω look almost dark while the machine runs. The
 register holds a command only from И3 to the clearing after И2 of the next
-tact (B312 p. 164). ω lasts from И5 to the next И1 (B458 p. 163). Both are
+tact (B312 p. 164). ω lasts from И5 to the next И1 (B313 p. 166). Both are
 short parts of a tact. 07 holds its command for three tacts, and the lamps
-then show digits 2 and 3 of the operation and address digit 12. Lamp 1 of the
-operation is very faint.
+then show digits 2 and 3 of the operation. Lamp 1 of the operation is very
+faint, and the address digits cannot be read.
+
+## The other models
+
+C, RTL and Rattle agree in every tact of all six divisions. EMURAL reaches the
+same quotients with other remainders in S. It also sets φ only at the end of 07
+and keeps it afterwards. The film shows φ lit from the end of tact one to the
+end of 07, as T142 describes. The [quorum](README.md) runs each division as
+`film-division-1` to `film-division-6` and one pass of the loop as `film-loop`.
+Their expected quotients come from exact fractions.
 
 ## What remains open
 
 - **The commands other than 07.** The rebuilt loop loads with 02, compares with
-  14, then uses 13 and 21. This fits the lamps, but the film does not show
-  these codes. S is dark after the comparison, so it is not 03, which would
-  leave −0 and light all of S.
+  14, goes to a stop with 21 if the numbers differ, and jumps over the stop
+  with 22. This fits the lamps, but the film does not show these codes. S is
+  dark after the comparison, so it is not 03, which would leave −0 and light
+  all of S. The ω lamp is dark during the jump (−19 ± 10 on a scale where φ
+  gives about 740). A jump with 21 on ω = 1 would light it for that tact, if
+  the lamp worked, so 22 is the better reading.
 - The addresses of the numbers, and the command in the skipped cell.
 - The film cannot test the last ten digits, so it says nothing about rounding.
 

@@ -47,6 +47,11 @@ quorum-replay: quorum-tools
 rattle-prove:
 	$(MAKE) -C formal/rattle prove
 
+.PHONY: film
+film:
+	mkdir -p build
+	$(PYTHON) tools/ural.py asm examples/film/division-test.asm -o build/film.mem --listing build/film.lst --tape build/film.upt
+
 .PHONY: exhibit
 exhibit:
 	$(MAKE) -C third_party/dac-emulation wasm-ural1 build/ural1-run

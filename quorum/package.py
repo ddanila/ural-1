@@ -20,7 +20,7 @@ manifest = {
     ).splitlines()[0],
     "sha256": {
         f: hashlib.sha256((root / f).read_bytes()).hexdigest()
-        for f in ["ural1.wasm", "visitor.upt", "roundtrip.upt", "playback.upt"]
+        for f in ["ural1.wasm", "visitor.upt", "roundtrip.upt", "playback.upt", "film.upt"]
     },
 }
 (root / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")

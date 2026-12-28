@@ -3,7 +3,11 @@
 import csv
 import json
 import random
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import ural
 
 U = 1 << 35
 SIGN = (U << 2) - 1
@@ -306,6 +310,40 @@ def zeros():
         )
 
 
+def film():
+    """The six divisions of the filmed test, and one pass of its loop.
+
+    The quotients come from exact fractions, not from the film or a model.
+    """
+    start, mem = ural.assemble(Path("examples/film/division-test.asm").read_text())[:2]
+    image = {octal(a, 11): octal(v, 18) for a, v in mem.items()}
+
+    def word(addr):
+        return (mem[addr] << 18) + mem[addr + 1]
+
+    for i in range(6):
+        x, y, stored = (word(0o300 + 6 * i + k) for k in (0, 2, 4))
+        q, r = divmod(x % U * U, y % U)
+        q += 2 * r >= y % U
+        check((x ^ y) < U and stored == q % U, "film quotient")
+        yield arithmetic(
+            f"film-division-{i + 1}",
+            "FILM",
+            [(2, x), (7, y)],
+            {"s": octal(q, 37), "omega": 0, "phi": int(q >= U)},
+        )
+    yield {
+        "id": "film-loop",
+        "source": "FILM",
+        "image": image,
+        "entry": octal(start, 11),
+        "limit": 50,
+        "mode": "block",
+        "expected": {"pc": octal(start, 11), "phi": 0, "stop": "none"},
+        "reading": None,
+    }
+
+
 def worked():
     """Printed examples, and the extra places worked by hand from the rules."""
     return json.loads(Path("evidence/worked.json").read_text())
@@ -369,6 +407,7 @@ def arithmetic_cases(count):
     yield from json.loads(Path("evidence/manual.json").read_text())
     yield from json.loads(Path("evidence/conversions.json").read_text())
     yield from (c for c in worked() if "program" in c)
+    yield from (c for c in film() if "program" in c)
     for name, value in (("plus", 0), ("minus", U)):
         yield arithmetic(
             name + "-zero",
@@ -491,6 +530,7 @@ def arithmetic_cases(count):
 def controls():
     halt = 0o370000
     yield from (c for c in worked() if "program" not in c)
+    yield from (c for c in film() if "program" not in c)
     yield cpu(
         "idle",
         "K33",

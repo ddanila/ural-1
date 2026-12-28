@@ -92,7 +92,7 @@ logical tact totals are recorded separately. No motor speed is inferred.
 ## DAC publication
 
 With Emscripten on PATH (tested with 4.0.23) run `make exhibit`.
-Copy the four files listed in `build/media/manifest.json` and that manifest
+Copy the files listed in `build/media/manifest.json` and that manifest
 to DAC's `public/ural-1/`. Copy `build/visitor.json` to
 `tests/ural-native.json` there and run `npx playwright test tests/ural.spec.js`.
 Only the C executable is delivered to visitors. The browser worker advances

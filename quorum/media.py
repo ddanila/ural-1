@@ -1,5 +1,6 @@
 """Generate annotated punched fixtures without importing an assembler."""
 
+import sys
 from pathlib import Path
 
 
@@ -164,3 +165,8 @@ if __name__ == "__main__":
     (root / "visitor.upt").write_text(demo())
     (root / "roundtrip.upt").write_text(magnetic_job(True))
     (root / "playback.upt").write_text(magnetic_job(False))
+    sys.path.insert(0, "tools")
+    import ural
+
+    film = Path("examples/film/division-test.asm").read_text()
+    (root / "film.upt").write_text(ural.tape(*ural.assemble(film)[:2]))

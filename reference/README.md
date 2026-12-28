@@ -33,6 +33,14 @@ The [additional textbook register](books/README.md)
 covers Kitov and Krinitsky (1959) and Yushchenko (1963). These PDFs
 have a [separate checksum file](historical.sha256) for local copies.
 
+## Not located
+
+М. В. Бураков, «Опыт эксплуатации цифровой вычислительной машины "Урал"»,
+Советское радио, 1962, 184 pages, describes the running and modification of
+one production Ural-1. No scan was found. [CIA index cards](https://archive.org/details/cia-readingroom-document-cia-rdp91-00929r000200950059-2)
+list an English translation of pp. 5–19 and 66–75 (chapters I and III) as
+FTD-HT-67-313, 29 pages, September 1968.
+
 ## Complete technical description, volumes I–IV
 
 Two declassified CIA files together hold all four volumes of the 1958

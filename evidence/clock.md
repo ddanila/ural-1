@@ -66,8 +66,11 @@ the command (B370 p. 259).
 
 ## Starting and stopping a tape
 
-No source found gives these times. The books describe the drive, and they
-can be estimated from it:
+No source found gives these times as numbers. An American delegation that
+visited the Penza factory in 1959 lists start/stop of the magnetic tape as
+"Milliseconds", against "Seconds" for BESM-II and Strela
+([RM-2541](#reports-from-outside-the-manuals), table 3, p. 135). The books
+describe the drive, and the times can be estimated from it:
 
 | Fact | Sources |
 |---|---|
@@ -109,6 +112,25 @@ can stand anywhere before an access. It is an input of each run.
 The machine goes on while a line is printed. A second print command waits in
 whole tacts until the first line is finished (B328 p. 190, B329 p. 192). The
 printer makes 100 lines a minute and the punch 150, both ±10% (Y198 p. 195).
+
+## Reports from outside the manuals
+
+These sources describe real machines but were not used to set any value.
+
+| Source | What it gives | Compared with the core |
+|---|---|---|
+| W. H. Ware (ed.), [Soviet Computer Technology – 1959](https://www.rand.org/pubs/research_memoranda/RM2541.html), RAND RM-2541, pp. 73, 131, 135 | Magnetic tape 0.75 m/s and 104 words a metre, punched tape 1½ m/s and 50 numbers a metre, both 75 numbers a second. Closed loops. Printer 100 lines a minute | 104 words a metre at 0.75 m/s is 12.8 ms a word, 50 numbers a metre at 1½ m/s is 13.3 ms. The core uses 13 ms |
+| А. И. Шабанова, Труды ЦНИИГАиК 145, Геодезиздат, 1962, p. 78 | A table of normalized spherical functions for one latitude takes 0.3, 1.2 and 4.3 minutes for order 3, 8 and 16 | See below |
+| [Film of a school's Ural-1](https://www.youtube.com/watch?v=WpCA1LylZu4), Leningrad, dated 1966 by the uploader | The type bars of the printer fall every 13.8 frames, 104–109 lines a minute if the film runs at 24–25 frames a second. No tape starts or stops in view | 100 lines a minute, inside the ±10% of Y198. The frame rate of the original film is unknown |
+
+**Shabanova's times fit 100 tacts a second.** Order n needs (n+1)(n+2)/2
+values, so 10, 45 and 153. Each general value takes two square roots by formula (2).
+Smolnikov's [fixed-point root](../library/sqrt.oct) takes 56 tacts in the core
+for each of the 513 arguments tried. If that routine was used, the roots
+take 15,176 of the 25,800 tacts at order 16. This leaves 69 ± 2 tacts a
+value for the rest at order 16 and 72 ± 7 at order 8. The program itself is
+not printed, so this shows that the times are plausible, not that the
+tact counts are exact.
 
 ## Checks and results
 

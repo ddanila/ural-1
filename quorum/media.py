@@ -1,9 +1,10 @@
-"""Generate annotated punched fixtures without importing an assembler."""
+"""Generate annotated punched fixtures. Only the example programs are assembled."""
 
 import sys
 from pathlib import Path
 
-
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import ural
 
 
 def zone(number, values, decimal=False):
@@ -79,12 +80,29 @@ def library(file):
     return (Path("library/media") / file).read_text()
 
 
+def example(name):
+    return ural.tape(*ural.assemble(Path(f"examples/{name}.asm").read_text())[:2])
+
+
 def fixtures():
     def case(name, source, deck, **options):
         return dict(id=name, source=source, deck=deck, **options)
 
     yield case("zhdanyuk", "Z19", punched([0o370000]), pc="0012")
     yield case("visitor", "Z19", demo(), pc="0016", printer=["320000000000", ""])
+    # The guides stop after loading. Run then takes them to the end.
+    for name, source, pc, total in [
+        ("add", "M122", "0026", 1 + 2),
+        ("loop", "M132", "0032", sum(range(1, 6))),
+    ]:
+        yield case(
+            "guide-" + name,
+            source,
+            example("guides/" + name),
+            resume=["0020"],
+            pc=pc,
+            printer=[f"{total:012o}"],
+        )
     image = "entry 0100\n0100 314200\n0101 030011\n0102 004204\n0103 370000\n0200 000007\n0202 000010\n0204 000011\n"
     old = "zone 0011\n111111111111\n"
     new = "zone 0011\n000007000000\n000010000000\n000011000000\n"
@@ -165,8 +183,6 @@ if __name__ == "__main__":
     (root / "visitor.upt").write_text(demo())
     (root / "roundtrip.upt").write_text(magnetic_job(True))
     (root / "playback.upt").write_text(magnetic_job(False))
-    sys.path.insert(0, "tools")
-    import ural
-
-    film = Path("examples/film/division-test.asm").read_text()
-    (root / "film.upt").write_text(ural.tape(*ural.assemble(film)[:2]))
+    (root / "film.upt").write_text(example("film/division-test"))
+    for name in ("add", "loop"):
+        (root / f"guide-{name}.upt").write_text(example("guides/" + name))

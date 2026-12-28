@@ -1,5 +1,7 @@
 # Ural-1 programming examples
 
+New to the machine? Start with the two [guides](guides/README.md).
+
 These runnable reconstructions use the [reviewed instruction readings](../reference/isa.md).
 M, K and T refer to one-based scan numbers. The programs use octal notation.
 I supplied the data, labels, placement, print probes and stops where the

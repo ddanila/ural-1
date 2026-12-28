@@ -41,6 +41,13 @@ one production Ural-1. No scan was found. [CIA index cards](https://archive.org/
 list an English translation of pp. 5–19 and 66–75 (chapters I and III) as
 FTD-HT-67-313, 29 pages, September 1968.
 
+## Checked without a change
+
+| Work | Result |
+| --- | --- |
+| RAND [RM-3804](https://files.infoua.net/yushchenko/Soviet-Cybernetics-Technology-III_1963.pdf) (1963), pp. 31–44, from Гнеденко, Королюк, Ющенко, «Элементы программирования», 1961 | States S, R and ω for each Ural operation. It clears R after 11, as Y207 does. The register row `shift-register` explains why the circuits take precedence. Yushchenko is an author of both books, so they are not independent |
+| RAND [RM-3797](https://apps.dtic.mil/sti/tr/pdf/AD0414793.pdf) (1963), pp. 5–26 | Covers Ural-2 and Ural-4 only. Average search times for the Ural-2 tapes, no start or stop time |
+
 ## Complete technical description, volumes I–IV
 
 Two declassified CIA files together hold all four volumes of the 1958

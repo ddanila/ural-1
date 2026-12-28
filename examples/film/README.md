@@ -22,4 +22,5 @@ third_party/dac-emulation/build/ural1-run build/film.upt --max-tacts 2000 --bloc
 The loop has no end. The switch «Блокировка φ» must be on, because the fifth
 division overflows on purpose. Without it the machine skips the comparison
 that follows. In the [DAC exhibit](https://ddanila.github.io/dac/ural-1.html)
-choose the deck "Division test from a 1966 film".
+press "Run the division test from a 1966 film". A
+commented listing next to the console follows the machine.

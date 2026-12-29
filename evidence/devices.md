@@ -158,17 +158,36 @@ step (B6 p. 6). The initial reset is needed after switching on (B431), and the
 page does it. The page keeps the other registers, whose real state would be random.
 
 **Clock.** It has a seconds hand and serves to time a program (Z16 p. 15). It
-shows the local time of the visitor. Fig. II.7 (M329) also draws a thin central
-hand at 12 and a round fitting at each lower corner. The page treats these as a
-stopwatch hand and two knobs. The left knob pulls out to set the hands, and the
-right one starts, stops and zeroes the stopwatch, as on the
-[АЧХО aircraft clock](https://vzletim.ru/upload/iblock/d85/navigation02.pdf) (fig. 6).
+shows the local time of the visitor. Photographs of the
+[Polytechnic Museum machine](https://commons.wikimedia.org/wiki/File:Ural-1_Indicators.jpg)
+of 1959 and the one in the
+[Cryptography Museum](https://commons.wikimedia.org/wiki/File:Ural-1_computer_in_the_Cryptography_Museum_in_Moscow.jpg)
+show the same clock. It has running seconds in the centre, a dial marked
+СЕКУНДОМЕР with two hands, a red left knob and a right knob with an arrow.
+The dial, knobs and case outline match a
+[123ЧС](https://zapadpribor.com/123-chs/) technical clock from Chelyabinsk.
 
-**Open.** The books do not name the clock or explain its fittings, so the use
-of its knobs is `unresolved`. The АЧХО has a dial for flight time that fig. II.7
-lacks, and its lower dial counts stopwatch minutes. Here the lower dial shows
-running seconds, because the figure draws its hand away from zero while the
-central hand is at 12. The list that names the 36 contacts of ПII is missing. The racks hold
+| Control of the 123ЧС | Action | On the page |
+|---|---|---|
+| Red knob, turned | winds the clock | not modelled |
+| Red knob, pulled out and turned | sets the hands | yes |
+| ПУСК knob, pressed | starts, stops, then zeroes the stopwatch | yes |
+| ПУСК knob, turned | brakes or starts the whole clock | yes |
+
+The [description of the 123ЧС](https://www.drive2.ru/l/8387000/) gives these
+actions. The direction, clockwise to stop, comes from the related
+[АЧС-1](https://poznayka.org/s43025t1.html), which adds a flight-time dial. The
+Strela computer has an АЧС-1 on its
+[central console](https://polymus.ru/collection/detail/panel-tsentralnogo-pulta-upravleniya-evm-strela).
+The stopwatch counts to 60 minutes.
+
+**Open.** The type of the clock is `unresolved`. No photograph shows the marking
+on its back, and no source dates the name 123ЧС to the 1950s. One seller lists
+the same dial as [122ЧС](http://petroslav.ru/chasy-pribornye-122-chs), but the
+[122ЧС passport](https://doc.vintagetorg.com/watch/741-chasy-122-chs.html) of 1981
+describes no stopwatch. Fig. II.7 (M329) draws the same three central hands and
+two knobs, with a simpler small dial. The 1957 views keep that dial and assume
+the same mechanism. The list that names the 36 contacts of ПII is missing. The racks hold
 27 numbered rectifiers (fig. 14.22, B28–29), so some contacts must measure something
 else. All show 140 V as an estimate. In position 6 the drawing has no link
 to the third phase, although positions 4 and 5 have theirs. It is read as

@@ -32,14 +32,19 @@ tr:nth-child(even){background:var(--mist)}
 svg{max-width:100%;height:auto}
 figure{margin:1em 0}
 figure svg{display:block;width:100%}
-figure rect{fill:var(--paper);stroke:var(--ink);stroke-width:1.2}
-figure .unit{fill:var(--mist);stroke:var(--line)}
-figure .drum,figure .on{fill:#cae8df}
-figure polyline{fill:none;stroke:var(--sea);stroke-width:1.5}
+figure rect{fill:var(--paper);stroke:var(--ink);stroke-width:1.1}
+figure .drum{fill:#e3eeec;stroke:#b9cbc9}
+figure .unit{fill:#f1f6f5;stroke:#cbd8d8}
+figure .command{fill:#cfe6df}
+figure .number{fill:#f3e3c3}
+figure path{fill:none;stroke:var(--ink);stroke-width:1.1}
+figure polyline{fill:none;stroke:var(--sea);stroke-width:1.7;stroke-linejoin:round}
 figure polygon{fill:var(--sea)}
-figure text{fill:var(--ink);font-size:14px}
-figure .name{font-weight:bold}
-figure .small{font-size:12.5px}
+figure text{fill:var(--ink);font:13.5px "PT Sans","Lato","DejaVu Sans",sans-serif}
+figure .soft{fill:#526a7a;font-size:13px}
+figure .name{font-size:16px;font-weight:bold}
+figure .digits{font-size:14px;font-weight:bold}
+figure .sign{font:bold 14px "STIX Two Text","Cambria","DejaVu Serif",serif}
 @media screen and (max-width:720px){figure{overflow-x:auto}figure svg{min-width:640px}}
 @media print{#\30 2-state td{padding-block:.2em}}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:1.5em}

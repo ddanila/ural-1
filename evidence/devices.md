@@ -164,8 +164,15 @@ of 1959 and the one in the
 [Cryptography Museum](https://commons.wikimedia.org/wiki/File:Ural-1_computer_in_the_Cryptography_Museum_in_Moscow.jpg)
 show the same clock. It has running seconds in the centre, a dial marked
 СЕКУНДОМЕР with two hands, a red left knob and a right knob with an arrow.
-The dial, knobs and case outline match a
-[123ЧС](https://zapadpribor.com/123-chs/) technical clock from Chelyabinsk.
+The dial and knobs match a group of technical clocks built on the АЧС-1 movement
+in Chelyabinsk: the [123ЧС](https://zapadpribor.com/123-chs/), the
+[59ЧП](https://zapadpribor.com/59-chp/), which also switches external circuits,
+and the [61ЧП](https://zapadpribor.com/61-chp/) in a different case.
+
+The older [АЧХ](https://ltl-man.wixsite.com/hour-x/post/%D0%B0%D1%87%D1%85-%D0%B0%D0%B2%D0%B8%D0%B0%D1%86%D0%B8%D0%BE%D0%BD%D0%BD%D1%8B%D0%B5-%D1%87%D0%B0%D1%81%D1%8B-%D1%85%D1%80%D0%BE%D0%BD%D0%BE%D0%B3%D1%80%D0%B0%D1%84)
+looks similar, but its central hand belongs to the stopwatch and its small dial
+is numbered counterclockwise. The small dials in both photographs and in
+fig. II.7 (M329) are numbered clockwise.
 
 | Control of the 123ЧС | Action | On the page |
 |---|---|---|
@@ -181,11 +188,10 @@ Strela computer has an АЧС-1 on its
 [central console](https://polymus.ru/collection/detail/panel-tsentralnogo-pulta-upravleniya-evm-strela).
 The stopwatch counts to 60 minutes.
 
-**Open.** The type of the clock is `unresolved`. No photograph shows the marking
-on its back, and no source dates the name 123ЧС to the 1950s. One seller lists
-the same dial as [122ЧС](http://petroslav.ru/chasy-pribornye-122-chs), but the
-[122ЧС passport](https://doc.vintagetorg.com/watch/741-chasy-122-chs.html) of 1981
-describes no stopwatch. Fig. II.7 (M329) draws the same three central hands and
+**Open.** The type of the clock is `unresolved`. The front does not separate the
+models of this group. No photograph shows the marking on the back, and no source
+found dates these names to the 1950s. Sellers and collectors also disagree on
+which numbers have a stopwatch. Fig. II.7 (M329) draws the same three central hands and
 two knobs, with a simpler small dial. The 1957 views keep that dial and assume
 the same mechanism. The list that names the 36 contacts of ПII is missing. The racks hold
 27 numbered rectifiers (fig. 14.22, B28–29), so some contacts must measure something

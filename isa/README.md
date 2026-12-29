@@ -7,8 +7,8 @@ reconstruction. The preamble says what comes from the books of the 1950s and
 
 | | English | Russian |
 |---|---|---|
-| Manual | [PDF](https://github.com/ddanila/ural-1/releases/download/isa-v0.1.4/ural-isa.pdf) · [HTML](https://github.com/ddanila/ural-1/releases/download/isa-v0.1.4/ural-isa.html) | [PDF](https://github.com/ddanila/ural-1/releases/download/isa-v0.1.4/ural-isa-ru.pdf) · [HTML](https://github.com/ddanila/ural-1/releases/download/isa-v0.1.4/ural-isa-ru.html) |
-| Two-page card | [PDF](https://github.com/ddanila/ural-1/releases/download/isa-v0.1.4/ural-card.pdf) · [HTML](https://github.com/ddanila/ural-1/releases/download/isa-v0.1.4/ural-card.html) | [PDF](https://github.com/ddanila/ural-1/releases/download/isa-v0.1.4/ural-card-ru.pdf) · [HTML](https://github.com/ddanila/ural-1/releases/download/isa-v0.1.4/ural-card-ru.html) |
+| Manual | [PDF](https://github.com/ddanila/ural-1/releases/download/isa-v0.1.5/ural-isa.pdf) · [HTML](https://github.com/ddanila/ural-1/releases/download/isa-v0.1.5/ural-isa.html) | [PDF](https://github.com/ddanila/ural-1/releases/download/isa-v0.1.5/ural-isa-ru.pdf) · [HTML](https://github.com/ddanila/ural-1/releases/download/isa-v0.1.5/ural-isa-ru.html) |
+| Two-page card | [PDF](https://github.com/ddanila/ural-1/releases/download/isa-v0.1.5/ural-card.pdf) · [HTML](https://github.com/ddanila/ural-1/releases/download/isa-v0.1.5/ural-card.html) | [PDF](https://github.com/ddanila/ural-1/releases/download/isa-v0.1.5/ural-card-ru.pdf) · [HTML](https://github.com/ddanila/ural-1/releases/download/isa-v0.1.5/ural-card-ru.html) |
 
 ## Sources of the text
 

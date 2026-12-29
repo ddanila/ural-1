@@ -2,8 +2,6 @@
 
 FIGURE state
 
-The arrows show how data moves, not how the machine is wired.
-
 | Name | Width | Meaning |
 |---|---|---|
 | S | 37 bits | Accumulator, modified ones’ complement with a sign and an overflow place |

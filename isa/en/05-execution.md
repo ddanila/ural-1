@@ -6,6 +6,8 @@ A tact is one turn of the drum. At 6000 turns a minute it lasts 10 ms, so the ma
 
 During the tact the drum supplies the operand and, separately, the next command (B312). The arithmetic unit works through signals И1–И5. The counter then moves to the next address, modulo 3777 + 1.
 
+At a stop the counter and the command register therefore show the next command, and the decoder lamps still show the previous one (Z15). The entries in this manual describe the state after the operation is complete.
+
 ## Commands that take longer
 
 | Command | Tacts | Reason |
@@ -24,4 +26,4 @@ Smolnikov counts one tact for MOD and does not count the second fetch. This manu
 
 The four zones of the drum pass in the first 7.9 ms. A wide gap of about 2.1 ms follows (T14). A clock track gives 53 pulses a turn. Fifty intervals last 190 µs, two last 150 µs and one lasts 200 µs, which makes 10,000 µs in all (T15).
 
-Sources · T14 T15 T147 K28 B55 B312 B323 B328 B443 B445 B450 Y198
+Sources · T14 T15 T147 K28 B55 B312 B323 B328 B443 B445 B450 Y198 Z15

@@ -15,6 +15,7 @@ import tempfile
 
 from catalog import CREDIT, ISA, REPOSITORY, ROOT
 from isa_entries import ENTRIES, PROGRAMS
+from isa_figures import FIGURES
 from isa_text import ABOUT, BOOKS, CARD, CARDKEY, GLOSSARY, GUIDE, LABELS, MAP, NOTATION, OPEN
 
 DIR, OUT = ROOT / "isa", ROOT / "build/isa"
@@ -200,6 +201,7 @@ def prose(name, lang, seen):
 
     body = chapter(lang, name)
     body = re.sub(r"^PROGRAM (\w+)$", lambda m: listing(m[1], lang), body, flags=re.M)
+    body = re.sub(r"^FIGURE (\w+)$", lambda m: FIGURES[m[1]](lang), body, flags=re.M)
     body = re.sub(r"^(Sources|Источники) · (.*)$", lambda m: f'<p class="quiet">{m[1]} · {m[2]}</p>', body, flags=re.M)
     return cited(markdown.markdown(body, extensions=["tables"]), seen)
 

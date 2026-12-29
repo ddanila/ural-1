@@ -7,8 +7,8 @@ reconstruction. The preamble says what comes from the books of the 1950s and
 
 | | English | Russian |
 |---|---|---|
-| Manual | [PDF](https://github.com/ddanila/ural-1/releases/download/isa-v0.1.3/ural-isa.pdf) · [HTML](https://github.com/ddanila/ural-1/releases/download/isa-v0.1.3/ural-isa.html) | [PDF](https://github.com/ddanila/ural-1/releases/download/isa-v0.1.3/ural-isa-ru.pdf) · [HTML](https://github.com/ddanila/ural-1/releases/download/isa-v0.1.3/ural-isa-ru.html) |
-| Two-page card | [PDF](https://github.com/ddanila/ural-1/releases/download/isa-v0.1.3/ural-card.pdf) · [HTML](https://github.com/ddanila/ural-1/releases/download/isa-v0.1.3/ural-card.html) | [PDF](https://github.com/ddanila/ural-1/releases/download/isa-v0.1.3/ural-card-ru.pdf) · [HTML](https://github.com/ddanila/ural-1/releases/download/isa-v0.1.3/ural-card-ru.html) |
+| Manual | [PDF](https://github.com/ddanila/ural-1/releases/download/isa-v0.1.4/ural-isa.pdf) · [HTML](https://github.com/ddanila/ural-1/releases/download/isa-v0.1.4/ural-isa.html) | [PDF](https://github.com/ddanila/ural-1/releases/download/isa-v0.1.4/ural-isa-ru.pdf) · [HTML](https://github.com/ddanila/ural-1/releases/download/isa-v0.1.4/ural-isa-ru.html) |
+| Two-page card | [PDF](https://github.com/ddanila/ural-1/releases/download/isa-v0.1.4/ural-card.pdf) · [HTML](https://github.com/ddanila/ural-1/releases/download/isa-v0.1.4/ural-card.html) | [PDF](https://github.com/ddanila/ural-1/releases/download/isa-v0.1.4/ural-card-ru.pdf) · [HTML](https://github.com/ddanila/ural-1/releases/download/isa-v0.1.4/ural-card-ru.html) |
 
 ## Sources of the text
 
@@ -17,6 +17,7 @@ reconstruction. The preamble says what comes from the books of the 1950s and
 | [instructions.json](instructions.json) | Codes, names, flags, times and cited pages, shared with the assembler |
 | [en](en) and [ru](ru) | Chapters |
 | [isa_entries.py](../tools/isa_entries.py) | Effects, notes, worked examples and the two programs |
+| [isa_figures.py](../tools/isa_figures.py) | Drawings of the registers and of direct addressing |
 | [isa_text.py](../tools/isa_text.py) | Preamble, notation, glossary and open points |
 | [card.md](card.md) and [index.html](index.html) | Short tables made by `make catalog` |
 

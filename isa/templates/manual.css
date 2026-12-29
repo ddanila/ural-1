@@ -30,6 +30,18 @@ tr:nth-child(even){background:var(--mist)}
 .cover p{max-width:30em;font-size:1.1em}
 .cover svg{width:100%;margin:1em 0}
 svg{max-width:100%;height:auto}
+figure{margin:1em 0}
+figure svg{display:block;width:100%}
+figure rect{fill:var(--paper);stroke:var(--ink);stroke-width:1.2}
+figure .unit{fill:var(--mist);stroke:var(--line)}
+figure .drum,figure .on{fill:#cae8df}
+figure polyline{fill:none;stroke:var(--sea);stroke-width:1.5}
+figure polygon{fill:var(--sea)}
+figure text{fill:var(--ink);font-size:14px}
+figure .name{font-weight:bold}
+figure .small{font-size:12.5px}
+@media screen and (max-width:720px){figure{overflow-x:auto}figure svg{min-width:640px}}
+@media print{#\30 2-state td{padding-block:.2em}}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:1.5em}
 .contents a{display:block;text-decoration:none;border-bottom:1px solid var(--line);padding:.4em 0}
 .contents b{color:var(--rust);display:inline-block;width:2.8em}

@@ -158,9 +158,17 @@ step (B6 p. 6). The initial reset is needed after switching on (B431), and the
 page does it. The page keeps the other registers, whose real state would be random.
 
 **Clock.** It has a seconds hand and serves to time a program (Z16 p. 15). It
-shows the local time of the visitor.
+shows the local time of the visitor. Fig. II.7 (M329) also draws a thin central
+hand at 12 and a round fitting at each lower corner. The page treats these as a
+stopwatch hand and two knobs. The left knob pulls out to set the hands, and the
+right one starts, stops and zeroes the stopwatch, as on the
+[АЧХО aircraft clock](https://vzletim.ru/upload/iblock/d85/navigation02.pdf) (fig. 6).
 
-**Open.** The list that names the 36 contacts of ПII is missing. The racks hold
+**Open.** The books do not name the clock or explain its fittings, so the use
+of its knobs is `unresolved`. The АЧХО has a dial for flight time that fig. II.7
+lacks, and its lower dial counts stopwatch minutes. Here the lower dial shows
+running seconds, because the figure draws its hand away from zero while the
+central hand is at 12. The list that names the 36 contacts of ПII is missing. The racks hold
 27 numbered rectifiers (fig. 14.22, B28–29), so some contacts must measure something
 else. All show 140 V as an estimate. In position 6 the drawing has no link
 to the third phase, although positions 4 and 5 have theirs. It is read as

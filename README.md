@@ -10,10 +10,10 @@ is available as PDF and HTML in English and Russian. Run `make evidence-check` w
 or later to check the registers.
 
 [Operate the Ural-1 in DAC](https://ddanila.github.io/dac/ural-1.html).
-[Download Ural-1 v1.0.1](https://github.com/ddanila/dac/releases/download/ural-1-v1.0.1/ural-1.html) for
+[Download Ural-1 v1.0.2](https://github.com/ddanila/dac/releases/download/ural-1-v1.0.2/ural-1.html) for
 offline use. Open the HTML file in a desktop browser without a server or
 internet connection. The guides, program library and tape controls work offline.
-[Release notes and checksum](https://github.com/ddanila/dac/releases/tag/ural-1-v1.0.1)
+[Release notes and checksum](https://github.com/ddanila/dac/releases/tag/ural-1-v1.0.2)
 
 [Download the Linux x86-64 executable](https://github.com/ddanila/dac/releases/download/ural-1-linux-v1.0.0/ural-1-linux-x86_64)
 for X11 or XWayland. Run `chmod +x ural-1-linux-x86_64` and then

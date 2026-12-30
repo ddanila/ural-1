@@ -15,6 +15,12 @@ offline use. Open the HTML file in a desktop browser without a server or
 internet connection. The guides, program library and tape controls work offline.
 [Release notes and checksum](https://github.com/ddanila/dac/releases/tag/ural-1-v1.0.0)
 
+[Download the Linux x86-64 executable](https://github.com/ddanila/dac/releases/download/ural-1-linux-v1.0.0/ural-1-linux-x86_64)
+for X11 or XWayland. Run `chmod +x ural-1-linux-x86_64` and then
+`./ural-1-linux-x86_64`. It includes the same offline HTML and a modified
+Tilefinch engine. The emulator core remains MIT licensed. See the
+[Linux checksum and separate license terms](https://github.com/ddanila/dac/releases/tag/ural-1-linux-v1.0.0).
+
 See [punched input, magnetic recording and the browser build](evidence/devices.md)
 for milestones 4–6.
 

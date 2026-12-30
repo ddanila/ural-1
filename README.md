@@ -27,6 +27,12 @@ Windows may warn about the publisher. Compare the output of
 `Get-FileHash .\ural-1-windows-x86_64.exe` in PowerShell with the
 [Windows SHA-256 checksum and see the license terms](https://github.com/ddanila/dac/releases/tag/ural-1-windows-v1.0.0).
 
+[Experimental 32-bit Windows download](https://github.com/ddanila/dac/releases/download/ural-1-windows-x86-legacy-v1.0.0-rc.1/ural-1-windows-x86-legacy.exe)
+targets Windows XP SP3 and Pentium III PCs with 512 MB RAM. Genuine XP
+and physical Pentium III hardware remain unverified. Keep vintage machines
+offline. Verify the unsigned executable against the
+[prerelease SHA-256 checksum](https://github.com/ddanila/dac/releases/tag/ural-1-windows-x86-legacy-v1.0.0-rc.1).
+
 See [punched input, magnetic recording and the browser build](evidence/devices.md)
 for milestones 4–6.
 

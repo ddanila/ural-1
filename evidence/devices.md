@@ -108,12 +108,14 @@ The surviving heater caption takes the place of the figure's punch lamp.
 Its nameplate is simplified.
 
 The **1957** view uses Smolnikov (1961) II.7–8, M329–330, including
-the illustrated nameplate date and number. The colour view takes the
-plate's layout from the owner's photograph of a surviving brass plate,
-1957 г., № 004: corner screws, three rules either side of the script, a
-solid star, a boxed year, the САМ monogram and a stamped number field. Its
-wording matches II.8. The drawing is original and keeps the book's № 009.
-The photograph is not published. See the [plate inventory,
+the illustrated nameplate date and number. The colour view draws the
+plate as an original vector after the owner's photograph of a surviving
+brass plate, 1957 г., № 004, whose wording matches II.8. The «Урал» script
+and the САМ monogram are outlines redrawn over the straightened photograph.
+The capitals are constructed on the plate's measured grid from stems, bars
+and rounded bowls, because no available typeface matched the arched А and Л.
+The drawing keeps the book's № 009. The photograph is not published.
+See the [plate inventory,
 desk replay and errata](../reference/transcriptions.md#m94104-and-m329331--smolnikov-1961).
 Both views share one C core. The 1957 magnetic lamp combines recording
 and playback. Perforation replaces the heater and follows punched output.

@@ -249,7 +249,10 @@ add the desk controls that the pinned tape needs.
 - **Function.** Follow Zhdanyuk’s manual for what each control does, with
   figure 1 (scan Z23) for locations and figure 6 (Z22) for indications.
   Record differences between the book and the machine.
-- **Rights.** Do not trace or embed the photographs or EMURAL’s panel images.
+- **Rights.** Do not embed the photographs, and do not trace them or
+  EMURAL’s panel images. The one exception is the 1957 nameplate, whose
+  «Урал» script and САМ monogram are redrawn as outlines over the owner’s
+  photograph of the plate.
   A photograph may appear beside the drawing as a view of the real machine
   once its author and terms are known and permit it.
 - **Faithful parts.** Keep the order of the lamp rows, the groups of three
